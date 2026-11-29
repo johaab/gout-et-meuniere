@@ -1,0 +1,22 @@
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Secrets
+.env
+.env.*
+.envrc
+
+# OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Working docs (brainstorm, design, setup notes) stay local
+docs/
+
+# Raw form exports (personal data: names/emails of tasters)
+*.csv
