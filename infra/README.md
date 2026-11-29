@@ -1,6 +1,6 @@
 # infra/
 
-Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and the official `cloudflare/cloudflare` provider (v5). Plans and applies run in **GitHub Actions** ([`.github/workflows/infra.yml`](../.github/workflows/infra.yml)).
+Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and the official `cloudflare/cloudflare` provider (v5). Plans and applies run in **GitHub Actions** ([`.github/workflows/infra.yml`](../.github/workflows/infra.yml)); on PRs it's called by [`ci.yml`](../.github/workflows/ci.yml).
 
 | File | What |
 |---|---|
@@ -15,14 +15,18 @@ Not managed here: nameservers and DNSSEC DS record at the registrar (Infomaniak)
 
 ```mermaid
 flowchart LR
-    pr[Any PR] --> plan[fmt · validate · plan<br/>repo secrets, read-only]
+    pr[Any PR] --> changes{infra/ changed?}
+    changes -->|yes| plan[fmt · validate · plan<br/>repo secrets, read-only]
     plan --> comment[Plan posted as PR comment]
+    changes --> gate[ci: required check<br/>fails if any job failed]
+    plan --> gate
     merge[Merge to main] --> apply[tofu apply, automatic<br/>env: infra, write tokens]
     cron[Mondays 06:00 UTC] --> drift[plan -detailed-exitcode]
     drift -->|changes| fail[Run fails: drift]
 ```
 
 - **The PR is the review**: merging to `main` applies automatically, no extra approval.
+- `ci` is the only required check: skipped jobs count as passed, so non-infra PRs aren't blocked. New PR checks join it as `needs`.
 - Fork PRs are skipped (no secrets).
 - One run at a time (`concurrency: infra`), since the R2 backend has no state locking.
 
@@ -69,7 +73,7 @@ The first plan should show **17 to add (12 records, 4 zone settings, DNSSEC), 0 
 ### 5. Protect `main`
 Since merging = applying, `main` must only change through reviewed PRs. Repo → Settings → Rules → **Rulesets** → new branch ruleset on `main`:
 - Require a pull request before merging
-- Require status checks to pass: `plan`
+- Require status checks to pass: `ci`
 - Block force pushes and deletions
 
 ## DNSSEC
