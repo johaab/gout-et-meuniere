@@ -1,6 +1,6 @@
 # infra/
 
-Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and the official `cloudflare/cloudflare` provider (v5). Plans and applies run in **GitHub Actions** ([`.github/workflows/infra.yml`](../.github/workflows/infra.yml)); on PRs it's called by [`ci.yml`](../.github/workflows/ci.yml).
+Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and the official `cloudflare/cloudflare` provider (v5). Plans and applies run in **GitHub Actions**: [`infra-plan.yml`](../.github/workflows/infra-plan.yml) (called by [`ci.yml`](../.github/workflows/ci.yml) on PRs, plus weekly drift check) and [`infra-apply.yml`](../.github/workflows/infra-apply.yml) (push to `main`).
 
 | File | What |
 |---|---|

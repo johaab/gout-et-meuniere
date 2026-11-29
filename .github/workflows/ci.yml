@@ -18,12 +18,12 @@ jobs:
       - id: diff
         run: |
           files=$(git diff --name-only HEAD^1 HEAD)
-          echo "infra=$(grep -qE '^(infra/|\.github/workflows/(infra|ci)\.yml$)' <<<"$files" && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "infra=$(grep -qE '^(infra/|\.github/workflows/(infra-plan|infra-apply|ci)\.yml$)' <<<"$files" && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
   infra:
     needs: changes
     if: needs.changes.outputs.infra == 'true'
-    uses: ./.github/workflows/infra.yml
+    uses: ./.github/workflows/infra-plan.yml
     secrets: inherit
     permissions:
       contents: read
