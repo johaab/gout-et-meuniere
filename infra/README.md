@@ -1,6 +1,6 @@
 # infra/
 
-Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and the official `cloudflare/cloudflare` provider (v5). Plans and applies run in **GitHub Actions** ([`.github/workflows/infra.yml`](../.github/workflows/infra.yml)).
+Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and the official `cloudflare/cloudflare` provider (v5). Plans and applies run in **GitHub Actions** ([`.github/workflows/infra.yml`](../.github/workflows/infra.yml)); on PRs it's called by [`ci.yml`](../.github/workflows/ci.yml).
 
 | File | What |
 |---|---|
@@ -15,14 +15,18 @@ Not managed here: nameservers and DNSSEC DS record at the registrar (Infomaniak)
 
 ```mermaid
 flowchart LR
-    pr[PR touching infra/] --> plan[fmt · validate · plan<br/>env: plan, read-only]
+    pr[Any PR] --> changes{infra/ changed?}
+    changes -->|yes| plan[fmt · validate · plan<br/>repo secrets, read-only]
     plan --> comment[Plan posted as PR comment]
-    merge[Merge to main] --> apply[tofu apply, automatic<br/>env: production, write tokens]
+    changes --> gate[ci: required check<br/>fails if any job failed]
+    plan --> gate
+    merge[Merge to main] --> apply[tofu apply, automatic<br/>env: infra, write tokens]
     cron[Mondays 06:00 UTC] --> drift[plan -detailed-exitcode]
     drift -->|changes| fail[Run fails: drift]
 ```
 
 - **The PR is the review**: merging to `main` applies automatically, no extra approval.
+- `ci` is the only required check: skipped jobs count as passed, so non-infra PRs aren't blocked. New PR checks join it as `needs`.
 - Fork PRs are skipped (no secrets).
 - One run at a time (`concurrency: infra`), since the R2 backend has no state locking.
 
@@ -41,23 +45,24 @@ Dashboard → My Profile → API Tokens (custom tokens, scoped to zone `goutetme
 
 Add scopes later (Workers, D1, Access) as we add resources.
 
-### 3. GitHub environments, secrets and variables
-Repo → Settings → Environments:
+### 3. GitHub secrets, variables and environment
+Read-only tokens are **repo secrets**; write tokens live in the **`infra` environment** (deployment branch: `main` only, no reviewer: the PR is the review), so no other branch can use them. Other environments are for the website's deployments.
 
-| Environment | Protection | Secrets |
-|---|---|---|
-| `plan` | none | `CLOUDFLARE_API_TOKEN`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (read-only tokens) |
-| `production` | No reviewer (the PR is the review); **deployment branch: `main` only** | same names, write tokens |
+| Where | Secrets |
+|---|---|
+| Repo | `CLOUDFLARE_API_TOKEN_RO`, `R2_ACCESS_KEY_ID_RO`, `R2_SECRET_ACCESS_KEY_RO` |
+| Environment `infra` | `CLOUDFLARE_API_TOKEN`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` |
 
-Repo → Settings → Secrets and variables → Actions → **Variables**: `CLOUDFLARE_ACCOUNT_ID` (not secret).
+Repo variable (not secret): `CLOUDFLARE_ACCOUNT_ID`.
 
-With the GitHub CLI (`brew install gh`):
 ```sh
 gh variable set CLOUDFLARE_ACCOUNT_ID --body "<account id>"
-gh secret set CLOUDFLARE_API_TOKEN --env plan        # prompts for the value
-gh secret set R2_ACCESS_KEY_ID --env plan
-gh secret set R2_SECRET_ACCESS_KEY --env plan
-# repeat for --env production with the write tokens
+gh secret set CLOUDFLARE_API_TOKEN_RO          # prompts for the value
+gh secret set R2_ACCESS_KEY_ID_RO
+gh secret set R2_SECRET_ACCESS_KEY_RO
+gh secret set CLOUDFLARE_API_TOKEN --env infra
+gh secret set R2_ACCESS_KEY_ID --env infra
+gh secret set R2_SECRET_ACCESS_KEY --env infra
 ```
 
 ### 4. Clear the hand-made mail records
@@ -68,7 +73,7 @@ The first plan should show **17 to add (12 records, 4 zone settings, DNSSEC), 0 
 ### 5. Protect `main`
 Since merging = applying, `main` must only change through reviewed PRs. Repo → Settings → Rules → **Rulesets** → new branch ruleset on `main`:
 - Require a pull request before merging
-- Require status checks to pass: `plan`
+- Require status checks to pass: `ci`
 - Block force pushes and deletions
 
 ## DNSSEC
