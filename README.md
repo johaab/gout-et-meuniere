@@ -23,7 +23,8 @@ This repository hosts the website: **[goutetmeuniere.ch](https://goutetmeuniere.
 ## Repository layout
 
 ```
-infra/   OpenTofu: DNS, zone settings, (later) D1, R2, Access
+.devcontainer/   Dev environment (Node, pnpm, OpenTofu, gh, Claude Code)
+infra/           OpenTofu: DNS, zone settings, (later) D1, R2, Access
 ```
 
 The application code will come next.
