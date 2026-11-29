@@ -1,0 +1,27 @@
+{
+  "name": "gout-et-meuniere",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "node",
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "mounts": [
+    "source=gout-et-meuniere-claude,target=/home/node/.claude,type=volume",
+    "source=gout-et-meuniere-secrets,target=/home/node/.secrets,type=volume"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/node/.claude"
+  },
+  "remoteEnv": {
+    "SSH_AUTH_SOCK": ""
+  },
+  "postAttachCommand": "rm -f /tmp/vscode-ssh-auth-*.sock",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "opentofu.vscode-opentofu",
+        "bierner.markdown-mermaid"
+      ]
+    }
+  }
+}
