@@ -1,4 +1,4 @@
-name: infra-plan
+name: infra
 
 on:
   pull_request:
