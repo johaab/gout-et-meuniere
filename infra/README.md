@@ -1,6 +1,6 @@
 # infra/
 
-Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and the official `cloudflare/cloudflare` provider (v5). Plans and applies run in **GitHub Actions**: [`infra-plan.yml`](../.github/workflows/infra-plan.yml) (called by [`ci.yml`](../.github/workflows/ci.yml) on PRs, plus weekly drift check) and [`infra-apply.yml`](../.github/workflows/infra-apply.yml) (push to `main`).
+Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and the official `cloudflare/cloudflare` provider (v5). Plans and applies run in **GitHub Actions**: [`infra-plan.yml`](../.github/workflows/infra-plan.yml) (PRs touching `infra/`, plus weekly drift check) and [`infra-apply.yml`](../.github/workflows/infra-apply.yml) (push to `main`).
 
 | File | What |
 |---|---|
@@ -15,18 +15,15 @@ Not managed here: nameservers and DNSSEC DS record at the registrar (Infomaniak)
 
 ```mermaid
 flowchart LR
-    pr[Any PR] --> changes{infra/ changed?}
-    changes -->|yes| plan[fmt · validate · plan<br/>repo secrets, read-only]
+    pr[PR touching infra/] --> plan[fmt · validate · plan<br/>repo secrets, read-only]
     plan --> comment[Plan posted as PR comment]
-    changes --> gate[ci: required check<br/>fails if any job failed]
-    plan --> gate
     merge[Merge to main] --> apply[tofu apply, automatic<br/>env: infra, write tokens]
     cron[Mondays 06:00 UTC] --> drift[plan -detailed-exitcode]
     drift -->|changes| fail[Run fails: drift]
 ```
 
 - **The PR is the review**: merging to `main` applies automatically, no extra approval.
-- `ci` is the only required check: skipped jobs count as passed, so non-infra PRs aren't blocked. New PR checks join it as `needs`.
+- **No required check** (a path-filtered check would block non-infra PRs): don't merge an infra PR whose plan failed.
 - Fork PRs are skipped (no secrets).
 - One run at a time (`concurrency: infra`), since the R2 backend has no state locking.
 
@@ -73,7 +70,6 @@ The first plan should show **17 to add (12 records, 4 zone settings, DNSSEC), 0 
 ### 5. Protect `main`
 Since merging = applying, `main` must only change through reviewed PRs. Repo → Settings → Rules → **Rulesets** → new branch ruleset on `main`:
 - Require a pull request before merging
-- Require status checks to pass: `ci`
 - Block force pushes and deletions
 
 ## DNSSEC

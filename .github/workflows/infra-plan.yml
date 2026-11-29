@@ -1,7 +1,8 @@
 name: infra-plan
 
 on:
-  workflow_call: # from ci.yml, on PRs touching infra
+  pull_request:
+    paths: ["infra/**", ".github/workflows/infra-plan.yml"]
   schedule:
     - cron: "0 6 * * 1" # drift detection
   workflow_dispatch:
