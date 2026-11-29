@@ -1,4 +1,4 @@
-name: infra-apply
+name: infra
 
 on:
   push:
