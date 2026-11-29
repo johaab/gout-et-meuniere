@@ -2,7 +2,7 @@ name: infra
 
 on:
   pull_request:
-    paths: ["infra/**", ".github/workflows/infra-plan.yml"]
+    paths: ["infra/**", "!infra/**/*.md", ".github/workflows/infra-plan.yml"]
   schedule:
     - cron: "0 6 * * 1" # drift detection
   workflow_dispatch:

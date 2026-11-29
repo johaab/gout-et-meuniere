@@ -20,3 +20,7 @@ docs/
 
 # Raw form exports (personal data: names/emails of tasters)
 *.csv
+
+# Wrangler
+.wrangler/
+node_modules/

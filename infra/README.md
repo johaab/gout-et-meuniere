@@ -9,7 +9,7 @@ Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and
 | `dns-mail.tf` | Infomaniak kSuite mail records (MX, SPF, DKIM, DMARC, SRV…) |
 | `outputs.tf` | Zone ID, nameservers, DNSSEC DS values for Infomaniak |
 
-Not managed here: nameservers and DNSSEC DS record at the registrar (Infomaniak), and Worker code deploys (Wrangler, later).
+Not managed here: nameservers and DNSSEC DS record at the registrar (Infomaniak), and Worker deploys (Wrangler, see `site/`).
 
 ## CI workflow
 
