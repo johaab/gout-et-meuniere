@@ -3,7 +3,7 @@ name: infra
 on:
   push:
     branches: [main]
-    paths: ["infra/**", ".github/workflows/infra-apply.yml"]
+    paths: ["infra/**", "!infra/**/*.md", ".github/workflows/infra-apply.yml"]
 
 permissions:
   contents: read
