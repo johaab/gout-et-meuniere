@@ -25,6 +25,7 @@ This repository hosts the website: **[goutetmeuniere.ch](https://goutetmeuniere.
 ```
 .devcontainer/   Dev environment (Node, pnpm, OpenTofu, gh, Claude Code)
 infra/           OpenTofu: DNS, zone settings, (later) D1, R2, Access
+site/            Website (Cloudflare Worker, static assets for now)
 ```
 
 The application code will come next.
