@@ -10,7 +10,10 @@
 
 <main class="page">
 	<header class="page-header">
-		<h1>{r.name}</h1>
+		<div class="title-row">
+			<h1>{r.name}</h1>
+			<a class="button secondary" href="/restaurants/{r.id}/edit">Modifier</a>
+		</div>
 		{#if r.address}<p>{r.address}</p>{/if}
 		{#if r.website}
 			<a href={r.website} rel="noopener noreferrer" target="_blank">Site web ↗</a>

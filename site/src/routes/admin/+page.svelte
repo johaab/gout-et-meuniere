@@ -1,8 +1,16 @@
 <script lang="ts">
-	import { formatDate } from '#lib/labels.js';
+	import { formatDate, statusLabels, wouldReturnLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	let tabs = $derived([
+		{ id: 'members', label: 'Membres', count: data.members.length },
+		{ id: 'restaurants', label: 'Restaurants', count: data.restaurants.length },
+		{ id: 'visits', label: 'Visites', count: data.visits.length },
+		{ id: 'reviews', label: 'Critiques', count: data.reviews.length }
+	]);
+	const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-CH');
 </script>
 
 <main class="page">
@@ -10,37 +18,136 @@
 		<h1>Administration</h1>
 	</header>
 
-	<section>
-		<h2>Tous les brouillons ({data.drafts.length})</h2>
-		{#if data.drafts.length}
-			<ul class="cards">
-				{#each data.drafts as d (d.id)}
-					<li>
-						<a class="card" href="/visits/{d.id}">
-							<strong>{d.restaurant}</strong>
-							<span class="hint">{formatDate(d.date)}</span>
-							<span class="hint">Créé par {d.creator}</span>
-						</a>
-					</li>
-				{/each}
-			</ul>
+	<nav class="tabs" aria-label="Sections">
+		{#each tabs as t (t.id)}
+			<a href="?tab={t.id}" aria-current={data.tab === t.id ? 'page' : undefined}>
+				{t.label} <span class="hint">{t.count}</span>
+			</a>
+		{/each}
+	</nav>
+
+	<section class="table-wrap">
+		{#if data.tab === 'members'}
+			<table>
+				<thead><tr><th>Surnom</th><th>E-mail</th><th class="num">Critiques</th></tr></thead>
+				<tbody>
+					{#each data.members as m (m.id)}
+						<tr>
+							<td><a href="/admin/critics/{m.id}">{m.nickname}</a></td>
+							<td>{m.email}</td>
+							<td class="num">{m.reviews}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		{:else if data.tab === 'restaurants'}
+			<table>
+				<thead><tr><th>Nom</th><th>Adresse</th><th class="num">Visites</th><th></th></tr></thead>
+				<tbody>
+					{#each data.restaurants as r (r.id)}
+						<tr>
+							<td><a href="/restaurants/{r.id}">{r.name}</a></td>
+							<td>{r.address ?? 'Non renseignée'}</td>
+							<td class="num">{r.visits}</td>
+							<td><a href="/restaurants/{r.id}/edit">Modifier</a></td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		{:else if data.tab === 'visits'}
+			<table>
+				<thead>
+					<tr
+						><th>Date</th><th>Restaurant</th><th>Statut</th><th>Créée par</th><th class="num"
+							>Critiques</th
+						></tr
+					>
+				</thead>
+				<tbody>
+					{#each data.visits as v (v.id)}
+						<tr>
+							<td><a href="/visits/{v.id}" title={formatDate(v.date)}>{shortDate(v.date)}</a></td>
+							<td>{v.restaurant}</td>
+							<td>{statusLabels[v.status]}</td>
+							<td>{v.creator}</td>
+							<td class="num">{v.reviews}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
 		{:else}
-			<p class="hint">Aucun brouillon.</p>
+			<table>
+				<thead>
+					<tr
+						><th>Date</th><th>Restaurant</th><th>Membre</th><th class="num">Filets</th><th
+							>Y retourner</th
+						></tr
+					>
+				</thead>
+				<tbody>
+					{#each data.reviews as r (r.id)}
+						<tr>
+							<td><a href="/visits/{r.visitId}">{shortDate(r.date)}</a></td>
+							<td>{r.restaurant}</td>
+							<td><a href="/admin/critics/{r.criticId}">{r.critic}</a></td>
+							<td class="num">{r.fish}</td>
+							<td>{wouldReturnLabels[r.wouldReturn]}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
 		{/if}
 	</section>
-
-	<section>
-		<h2>Membres ({data.critics.length})</h2>
-		<ul class="cards">
-			{#each data.critics as c (c.id)}
-				<li>
-					<a class="card" href="/admin/critics/{c.id}">
-						<strong>{c.nickname ?? 'Sans surnom'}</strong>
-						<span class="hint">{c.email}</span>
-						<span class="hint">{c.reviews} critique{c.reviews === 1 ? '' : 's'}</span>
-					</a>
-				</li>
-			{/each}
-		</ul>
-	</section>
 </main>
+
+<style>
+	.tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1);
+		border-bottom: 1px solid var(--line);
+	}
+	.tabs a {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-height: var(--tap);
+		padding: 0 var(--space-3);
+		text-decoration: none;
+		border-bottom: 2px solid transparent;
+		margin-bottom: -1px;
+	}
+	.tabs a[aria-current='page'] {
+		color: var(--accent);
+		border-bottom-color: var(--accent);
+		font-weight: 600;
+	}
+	.table-wrap {
+		overflow-x: auto;
+	}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+	}
+	th,
+	td {
+		text-align: left;
+		padding: var(--space-2) var(--space-3);
+		border-bottom: 1px solid var(--line);
+		white-space: nowrap;
+	}
+	th {
+		font-size: var(--text-sm);
+		color: var(--muted);
+		font-weight: 600;
+	}
+	tbody tr:last-child td {
+		border-bottom: 0;
+	}
+	.num {
+		text-align: right;
+	}
+</style>

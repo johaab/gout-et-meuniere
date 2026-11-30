@@ -1,35 +1,68 @@
 import { error } from '@sveltejs/kit';
-import { asc, desc, eq } from 'drizzle-orm';
+import { asc, desc } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
-import { critic, visit } from '#lib/server/db/schema.js';
+import { critic, restaurant, visit } from '#lib/server/db/schema.js';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals }) => {
+const tabs = ['members', 'restaurants', 'visits', 'reviews'] as const;
+
+export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.isAdmin) error(403, 'Réservé aux admins.');
-	const [drafts, critics] = await Promise.all([
-		db.query.visit.findMany({
-			where: eq(visit.status, 'draft'),
-			orderBy: desc(visit.date),
-			with: { restaurant: { columns: { name: true } }, creator: { columns: { nickname: true } } }
-		}),
+	const tab = tabs.find((t) => t === url.searchParams.get('tab')) ?? 'members';
+
+	const [critics, restaurants, visits] = await Promise.all([
 		db.query.critic.findMany({
 			orderBy: asc(critic.nickname),
 			with: { ratings: { columns: { id: true } } }
+		}),
+		db.query.restaurant.findMany({
+			orderBy: asc(restaurant.name),
+			with: { visits: { columns: { id: true } } }
+		}),
+		db.query.visit.findMany({
+			orderBy: desc(visit.date),
+			with: {
+				restaurant: { columns: { name: true } },
+				creator: { columns: { nickname: true } },
+				ratings: { with: { critic: { columns: { nickname: true } } } }
+			}
 		})
 	]);
+
 	return {
 		crumbs: [{ href: '/admin', label: 'Administration' }],
-		drafts: drafts.map((d) => ({
-			id: d.id,
-			date: d.date,
-			restaurant: d.restaurant.name,
-			creator: d.creator.nickname
-		})),
-		critics: critics.map((c) => ({
+		tab,
+		members: critics.map((c) => ({
 			id: c.id,
-			nickname: c.nickname,
+			nickname: c.nickname ?? 'Sans surnom',
 			email: c.email,
 			reviews: c.ratings.length
-		}))
+		})),
+		restaurants: restaurants.map((r) => ({
+			id: r.id,
+			name: r.name,
+			address: r.address,
+			visits: r.visits.length
+		})),
+		visits: visits.map((v) => ({
+			id: v.id,
+			date: v.date,
+			restaurant: v.restaurant.name,
+			status: v.status,
+			creator: v.creator.nickname ?? 'Sans surnom',
+			reviews: v.ratings.length
+		})),
+		reviews: visits.flatMap((v) =>
+			v.ratings.map((r) => ({
+				id: r.id,
+				visitId: v.id,
+				date: v.date,
+				restaurant: v.restaurant.name,
+				critic: r.critic.nickname ?? 'Sans surnom',
+				criticId: r.criticId,
+				fish: r.fish,
+				wouldReturn: r.wouldReturn
+			}))
+		)
 	};
 };
