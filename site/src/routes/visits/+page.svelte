@@ -15,7 +15,10 @@
 	<header class="page-header">
 		<div class="title-row">
 			<h1>Visites</h1>
-			<a class="button" href="/visits/new">Ajouter une visite</a>
+			<a class="button compact" href="/visits/new" aria-label="Ajouter une visite">
+				<span class="icon" aria-hidden="true">+</span>
+				<span class="label">Ajouter une visite</span>
+			</a>
 		</div>
 		<p class="hint">Choisis une visite ouverte pour ajouter ta critique.</p>
 	</header>
