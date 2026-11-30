@@ -5,7 +5,7 @@
 	let { data, form }: PageProps = $props();
 </script>
 
-<main class="page">
+<main class="page narrow">
 	<header class="page-header">
 		<a class="back" href="/">← Accueil</a>
 		<h1>Mon profil</h1>

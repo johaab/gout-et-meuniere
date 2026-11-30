@@ -13,27 +13,31 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && (open = false)} />
 
+{#snippet linkList()}
+	<ul>
+		{#each links as link (link.href)}
+			<li>
+				<a
+					href={link.href}
+					aria-current={page.url.pathname === link.href ? 'page' : undefined}
+					onclick={() => (open = false)}>{link.label}</a
+				>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
 <header>
 	<a class="brand" href="/">Goût&amp;Meunière</a>
+	<!-- Wide screens: inline links. Narrow screens: burger + side drawer. -->
+	<nav class="inline" aria-label="Menu principal">{@render linkList()}</nav>
 	<details bind:open>
 		<summary aria-label="Menu">
 			<span class="bars" aria-hidden="true"></span>
 		</summary>
 		<button class="backdrop" aria-hidden="true" tabindex="-1" onclick={() => (open = false)}
 		></button>
-		<nav aria-label="Menu principal">
-			<ul>
-				{#each links as link (link.href)}
-					<li>
-						<a
-							href={link.href}
-							aria-current={page.url.pathname === link.href ? 'page' : undefined}
-							onclick={() => (open = false)}>{link.label}</a
-						>
-					</li>
-				{/each}
-			</ul>
-		</nav>
+		<nav class="drawer" aria-label="Menu principal">{@render linkList()}</nav>
 	</details>
 </header>
 
@@ -102,7 +106,7 @@
 		transform: translateY(-7px) rotate(-45deg);
 	}
 	/* Side drawer from the right, full height. */
-	nav {
+	.drawer {
 		position: fixed;
 		top: 0;
 		right: 0;
@@ -131,7 +135,7 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		nav {
+		.drawer {
 			animation: none;
 		}
 	}
@@ -140,7 +144,30 @@
 		margin: 0;
 		padding: var(--space-2) 0;
 	}
-	nav a {
+	.inline {
+		display: none;
+	}
+	.inline ul {
+		display: flex;
+		gap: var(--space-2);
+		padding: 0;
+	}
+	.inline a {
+		display: flex;
+		align-items: center;
+		min-height: var(--tap);
+		padding: 0 var(--space-3);
+		text-decoration: none;
+	}
+	@media (min-width: 48rem) {
+		.inline {
+			display: block;
+		}
+		details {
+			display: none;
+		}
+	}
+	.drawer a {
 		display: flex;
 		align-items: center;
 		min-height: var(--tap);

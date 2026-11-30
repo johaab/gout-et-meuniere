@@ -38,85 +38,89 @@
 	{/if}
 	{#if form?.error}<p class="error">{form.error}</p>{/if}
 
-	<section>
-		<h2>Le menu</h2>
-		<dl class="card">
-			<dt>Prix</dt>
-			<dd>{v.priceChf === null ? '—' : `CHF ${v.priceChf}`}</dd>
-			<dt>Origine des perches</dt>
-			<dd>{v.perchOrigin ? countryName(v.perchOrigin) : 'On ne sait pas'}</dd>
-			<dt>Cuisson</dt>
-			<dd>{v.cooking ? cookingLabels[v.cooking] : '—'}</dd>
-			<dt>Sauces</dt>
-			<dd>{v.sauces?.length ? v.sauces.map((s) => sauceLabels[s]).join(', ') : '—'}</dd>
-			<dt>Frites</dt>
-			<dd>{yesNo(v.hasFries)}</dd>
-			<dt>Autres accompagnements</dt>
-			<dd>{v.otherSides ?? '—'}</dd>
-			<dt>Entrée</dt>
-			<dd>{v.starter ? starterLabels[v.starter] : '—'}</dd>
-			{#if v.preparationNotes}
-				<dt>Précisions</dt>
-				<dd>{v.preparationNotes}</dd>
-			{/if}
-		</dl>
-	</section>
+	<div class="columns">
+		<section>
+			<h2>Le menu</h2>
+			<dl class="card">
+				<dt>Prix</dt>
+				<dd>{v.priceChf === null ? '—' : `CHF ${v.priceChf}`}</dd>
+				<dt>Origine des perches</dt>
+				<dd>{v.perchOrigin ? countryName(v.perchOrigin) : 'On ne sait pas'}</dd>
+				<dt>Cuisson</dt>
+				<dd>{v.cooking ? cookingLabels[v.cooking] : '—'}</dd>
+				<dt>Sauces</dt>
+				<dd>{v.sauces?.length ? v.sauces.map((s) => sauceLabels[s]).join(', ') : '—'}</dd>
+				<dt>Frites</dt>
+				<dd>{yesNo(v.hasFries)}</dd>
+				<dt>Autres accompagnements</dt>
+				<dd>{v.otherSides ?? '—'}</dd>
+				<dt>Entrée</dt>
+				<dd>{v.starter ? starterLabels[v.starter] : '—'}</dd>
+				{#if v.preparationNotes}
+					<dt>Précisions</dt>
+					<dd>{v.preparationNotes}</dd>
+				{/if}
+			</dl>
+		</section>
 
-	<section>
-		<h2>Le restaurant</h2>
-		<div class="card">
-			{#if v.restaurant.address}<p>{v.restaurant.address}</p>{/if}
-			{#if v.restaurant.website}
-				<a href={v.restaurant.website} rel="noopener noreferrer" target="_blank">Site web ↗</a>
+		<div class="side">
+			<section>
+				<h2>Le restaurant</h2>
+				<div class="card">
+					{#if v.restaurant.address}<p>{v.restaurant.address}</p>{/if}
+					{#if v.restaurant.website}
+						<a href={v.restaurant.website} rel="noopener noreferrer" target="_blank">Site web ↗</a>
+					{/if}
+				</div>
+			</section>
+
+			<section>
+				<h2>Critiques ({v.ratings.length})</h2>
+				{#if v.ratings.length}
+					<ul class="cards">
+						{#each v.ratings as r (r.id)}
+							<li class="card">{r.nickname}{r.mine ? ' (toi)' : ''}</li>
+						{/each}
+					</ul>
+				{:else if v.status === 'draft'}
+					<p class="hint">Les critiques seront possibles une fois la visite ouverte.</p>
+				{:else}
+					<p class="hint">Aucune critique pour l’instant.</p>
+				{/if}
+			</section>
+
+			{#if (data.canManage && v.status !== 'closed') || (data.isAdmin && v.status === 'closed')}
+				<section>
+					<h2>Gestion</h2>
+					<p class="hint">Créée par {v.creator}.</p>
+					<div class="actions">
+						{#if v.status !== 'closed'}
+							<a class="button secondary" href="/visits/{v.id}/edit">Modifier la visite</a>
+						{/if}
+						{#if v.status === 'open'}
+							<form method="POST" action="?/status" use:enhance>
+								<button class="secondary" name="to" value="closed">Fermer la visite</button>
+							</form>
+						{:else if v.status === 'closed'}
+							<form method="POST" action="?/status" use:enhance>
+								<button class="secondary" name="to" value="open">Rouvrir (admin)</button>
+							</form>
+						{:else if confirmDelete}
+							<form method="POST" action="?/delete" use:enhance>
+								<button class="danger">Confirmer la suppression</button>
+							</form>
+							<button class="secondary" onclick={() => (confirmDelete = false)}>Annuler</button>
+						{:else}
+							<button class="secondary" onclick={() => (confirmDelete = true)}>Supprimer</button>
+						{/if}
+					</div>
+					{#if v.status === 'open'}
+						<p class="hint">Une fois fermée, la visite est figée et pourra être publiée.</p>
+					{/if}
+				</section>
 			{/if}
 		</div>
-	</section>
-
-	<section>
-		<h2>Critiques ({v.ratings.length})</h2>
-		{#if v.ratings.length}
-			<ul class="cards">
-				{#each v.ratings as r (r.id)}
-					<li class="card">{r.nickname}{r.mine ? ' (toi)' : ''}</li>
-				{/each}
-			</ul>
-		{:else if v.status === 'draft'}
-			<p class="hint">Les critiques seront possibles une fois la visite ouverte.</p>
-		{:else}
-			<p class="hint">Aucune critique pour l’instant.</p>
-		{/if}
-	</section>
-
-	{#if (data.canManage && v.status !== 'closed') || (data.isAdmin && v.status === 'closed')}
-		<section>
-			<h2>Gestion</h2>
-			<p class="hint">Créée par {v.creator}.</p>
-			<div class="actions">
-				{#if v.status !== 'closed'}
-					<a class="button secondary" href="/visits/{v.id}/edit">Modifier la visite</a>
-				{/if}
-				{#if v.status === 'open'}
-					<form method="POST" action="?/status" use:enhance>
-						<button class="secondary" name="to" value="closed">Fermer la visite</button>
-					</form>
-				{:else if v.status === 'closed'}
-					<form method="POST" action="?/status" use:enhance>
-						<button class="secondary" name="to" value="open">Rouvrir (admin)</button>
-					</form>
-				{:else if confirmDelete}
-					<form method="POST" action="?/delete" use:enhance>
-						<button class="danger">Confirmer la suppression</button>
-					</form>
-					<button class="secondary" onclick={() => (confirmDelete = false)}>Annuler</button>
-				{:else}
-					<button class="secondary" onclick={() => (confirmDelete = true)}>Supprimer</button>
-				{/if}
-			</div>
-			{#if v.status === 'open'}
-				<p class="hint">Une fois fermée, la visite est figée et pourra être publiée.</p>
-			{/if}
-		</section>
-	{/if}
+	</div>
 </main>
 
 <style>
@@ -124,6 +128,10 @@
 		grid-template-columns: max-content 1fr;
 		gap: var(--space-2) var(--space-3);
 		margin: 0;
+	}
+	.side {
+		display: grid;
+		gap: var(--space-5);
 	}
 	dt {
 		color: var(--muted);

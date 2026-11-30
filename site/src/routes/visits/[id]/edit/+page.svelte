@@ -5,7 +5,7 @@
 	let { data, form }: PageProps = $props();
 </script>
 
-<main class="page">
+<main class="page narrow">
 	<header class="page-header">
 		<a class="back" href="/visits/{data.id}">← Retour à la visite</a>
 		<h1>Modifier la visite</h1>
