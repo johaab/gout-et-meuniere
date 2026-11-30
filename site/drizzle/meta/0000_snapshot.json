@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "7ed6ad7b-6839-46fa-a312-b30aab9dbed6",
+  "id": "e292c664-fd3f-4b9f-a78e-ea50e67eaba6",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "critic": {
@@ -271,6 +271,13 @@
         },
         "address": {
           "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "website": {
+          "name": "website",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

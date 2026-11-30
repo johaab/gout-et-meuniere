@@ -23,6 +23,7 @@ export const restaurant = sqliteTable('restaurant', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	name: text('name').notNull(),
 	address: text('address'),
+	website: text('website'),
 	lat: real('lat'),
 	lng: real('lng'),
 	...timestamps

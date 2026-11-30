@@ -40,6 +40,7 @@ CREATE TABLE `restaurant` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`name` text NOT NULL,
 	`address` text,
+	`website` text,
 	`lat` real,
 	`lng` real,
 	`created_at` integer DEFAULT (unixepoch()) NOT NULL,

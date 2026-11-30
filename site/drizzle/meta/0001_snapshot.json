@@ -1,6 +1,6 @@
 {
-  "id": "160f2d6a-f9b0-4f88-9c6b-c66d307f248f",
-  "prevId": "7ed6ad7b-6839-46fa-a312-b30aab9dbed6",
+  "id": "d9132cf5-375e-4e34-9277-fb4b2bdee1d3",
+  "prevId": "e292c664-fd3f-4b9f-a78e-ea50e67eaba6",
   "version": "6",
   "dialect": "sqlite",
   "tables": {
@@ -271,6 +271,13 @@
         },
         "address": {
           "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "website": {
+          "name": "website",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
