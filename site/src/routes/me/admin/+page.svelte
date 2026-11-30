@@ -32,10 +32,6 @@
 
 	<section>
 		<h2>Critiques inscrits ({data.critics.length})</h2>
-		<p class="hint">
-			Pour ajouter ou retirer quelqu’un, modifie les secrets CRITIC_EMAILS et ADMIN_EMAILS sur
-			GitHub.
-		</p>
 		<ul class="cards">
 			{#each data.critics as c (c.id)}
 				<li class="card">
