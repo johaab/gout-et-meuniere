@@ -20,6 +20,8 @@
 		<summary aria-label="Menu">
 			<span class="bars" aria-hidden="true"></span>
 		</summary>
+		<button class="backdrop" aria-hidden="true" tabindex="-1" onclick={() => (open = false)}
+		></button>
 		<nav aria-label="Menu principal">
 			<ul>
 				{#each links as link (link.href)}
@@ -48,12 +50,15 @@
 	.brand {
 		font-weight: 700;
 		text-decoration: none;
+		color: var(--accent);
 	}
 	details {
 		position: relative;
 	}
 	/* Burger icon: three bars drawn with one element and its shadows. */
 	summary {
+		position: relative;
+		z-index: 30; /* stays clickable above the drawer, as its close button */
 		list-style: none;
 		display: grid;
 		place-items: center;
@@ -97,16 +102,39 @@
 	details[open] .bars::after {
 		transform: translateY(-7px) rotate(-45deg);
 	}
+	/* Side drawer from the right, full height. */
 	nav {
-		position: absolute;
+		position: fixed;
+		top: 0;
 		right: 0;
-		top: calc(100% + var(--space-2));
-		z-index: 10;
-		min-width: 14rem;
+		bottom: 0;
+		z-index: 20;
+		width: min(18rem, 85vw);
+		padding-top: calc(var(--tap) + var(--space-4));
 		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		box-shadow: 0 4px 16px #0002;
+		border-left: 1px solid var(--line);
+		box-shadow: -4px 0 24px #0002;
+		animation: slide-in 0.2s ease-out;
+	}
+	.backdrop {
+		position: fixed;
+		inset: 0;
+		z-index: 10;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: #0004;
+		cursor: default;
+	}
+	@keyframes slide-in {
+		from {
+			transform: translateX(100%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		nav {
+			animation: none;
+		}
 	}
 	ul {
 		list-style: none;
@@ -117,7 +145,8 @@
 		display: flex;
 		align-items: center;
 		min-height: var(--tap);
-		padding: 0 var(--space-3);
+		padding: 0 var(--space-4);
+		font-size: var(--text-lg);
 		text-decoration: none;
 	}
 	nav a[aria-current='page'] {
