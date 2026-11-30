@@ -4,7 +4,6 @@
 	const links = [
 		{ href: '/', label: 'Accueil' },
 		{ href: '/visits', label: 'Visites' },
-		{ href: '/visits/new', label: 'Nouvelle visite' },
 		{ href: '/me', label: 'Mon profil' }
 	];
 
