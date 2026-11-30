@@ -69,7 +69,6 @@
 
 		<section>
 			<h2>Mes visites ({data.visits.length})</h2>
-			<p class="hint">Les visites que tu as créées, brouillons compris.</p>
 			{#if data.visits.length}
 				<ul class="cards">
 					{#each data.visits as v (v.id)}
