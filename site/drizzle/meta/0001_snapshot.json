@@ -1,6 +1,6 @@
 {
-  "id": "d9132cf5-375e-4e34-9277-fb4b2bdee1d3",
-  "prevId": "e292c664-fd3f-4b9f-a78e-ea50e67eaba6",
+  "id": "788b657c-7834-4e0b-a7ce-3a3e654c332e",
+  "prevId": "6adfa4ac-1282-4de1-9401-0f8de121996b",
   "version": "6",
   "dialect": "sqlite",
   "tables": {
@@ -27,14 +27,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "is_admin": {
-          "name": "is_admin",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
         },
         "created_at": {
           "name": "created_at",

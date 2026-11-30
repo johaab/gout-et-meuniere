@@ -15,7 +15,6 @@ export const critic = sqliteTable('critic', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	email: text('email').notNull().unique(), // login only, never rendered
 	nickname: text('nickname').unique(), // public; null until set on /me
-	isAdmin: integer('is_admin', { mode: 'boolean' }).notNull().default(false),
 	...timestamps
 });
 
