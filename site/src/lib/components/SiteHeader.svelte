@@ -43,7 +43,7 @@
 		justify-content: space-between;
 		padding: var(--space-2) var(--space-3);
 		border-bottom: 1px solid var(--line);
-		background: var(--bg);
+		background: var(--surface);
 	}
 	.brand {
 		font-weight: 700;
