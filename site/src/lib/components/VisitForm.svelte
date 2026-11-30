@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import TextArea from '#lib/components/TextArea.svelte';
 	import { cookings, sauces, starters } from '#lib/enums.js';
 	import {
 		cookingLabels,
@@ -134,11 +135,13 @@
 				{/each}
 			</select>
 		</label>
-		<label>
-			Précisions
-			<textarea name="preparationNotes" maxlength="500" rows="2">{v('preparationNotes')}</textarea>
-			<span class="hint">Pour tout « autre » ci-dessus.</span>
-		</label>
+		<TextArea
+			name="preparationNotes"
+			label="Précisions"
+			hint="Pour tout « autre » ci-dessus."
+			value={v('preparationNotes')}
+			maxlength={500}
+		/>
 	</fieldset>
 
 	<button>{submitLabel}</button>

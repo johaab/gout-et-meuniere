@@ -1,0 +1,48 @@
+<script lang="ts">
+	let {
+		name,
+		label,
+		value = '',
+		maxlength,
+		placeholder,
+		hint
+	}: {
+		name: string;
+		label: string;
+		value?: string;
+		maxlength: number;
+		placeholder?: string;
+		hint?: string;
+	} = $props();
+
+	let text = $derived(value); // writable: follows the prop, editable by the user
+	let nearLimit = $derived(text.length > maxlength * 0.9);
+</script>
+
+<label>
+	{label}
+	{#if hint}<span class="hint">{hint}</span>{/if}
+	<textarea {name} {maxlength} {placeholder} rows="3" bind:value={text}></textarea>
+	<span class={['count', nearLimit && 'near']} aria-live="polite">
+		{text.length} / {maxlength}
+	</span>
+</label>
+
+<style>
+	textarea {
+		resize: vertical;
+		min-height: 6rem;
+		field-sizing: content; /* grows with the text where supported */
+		max-height: 20rem;
+		line-height: 1.5;
+	}
+	.count {
+		justify-self: end;
+		font-size: var(--text-sm);
+		font-weight: 400;
+		color: var(--muted);
+	}
+	.near {
+		color: var(--danger);
+	}
+</style>

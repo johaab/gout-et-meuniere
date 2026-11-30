@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import ScorePicker from '#lib/components/ScorePicker.svelte';
+	import TextArea from '#lib/components/TextArea.svelte';
 	import { wouldReturnAnswers } from '#lib/enums.js';
 	import { formatDate, scoreLabels, wouldReturnLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
@@ -57,14 +58,19 @@
 				{#if errors.wouldReturn}<p class="error">{errors.wouldReturn}</p>{/if}
 			</fieldset>
 
-			<label>
-				Commentaire
-				<textarea name="comment" rows="4" maxlength="2000">{values.comment ?? ''}</textarea>
-			</label>
-			<label>
-				À l’issue de cette dégustation, estimes-tu que ces perches ont accompli leur destinée ?
-				<textarea name="destiny" rows="2" maxlength="500">{values.destiny ?? ''}</textarea>
-			</label>
+			<TextArea
+				name="comment"
+				label="Commentaire"
+				value={values.comment}
+				maxlength={2000}
+				placeholder="Cuisson, sauce, frites, ambiance… tout ce qui t’a marqué."
+			/>
+			<TextArea
+				name="destiny"
+				label="À l’issue de cette dégustation, estimes-tu que ces perches ont accompli leur destinée ?"
+				value={values.destiny}
+				maxlength={500}
+			/>
 
 			<button>Enregistrer ma critique</button>
 		</form>

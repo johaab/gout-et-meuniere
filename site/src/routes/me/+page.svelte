@@ -15,12 +15,12 @@
 	</header>
 
 	<section class="narrow">
-		<h2>Mon profil</h2>
+		<h2 id="nickname-title">Mon surnom</h2>
 		<form method="POST" class="stack" use:enhance>
 			<label>
-				Surnom
 				<input
 					name="nickname"
+					aria-labelledby="nickname-title"
 					value={form?.nickname ?? data.nickname ?? ''}
 					required
 					minlength="2"
