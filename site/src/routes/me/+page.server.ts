@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { db } from '#lib/server/db/index.js';
 import { critic, rating, visit } from '#lib/server/db/schema.js';
 import type { Actions, PageServerLoad } from './$types';
+import { profileCrumb } from '#lib/crumbs.js';
 
 const nicknameSchema = z
 	.string()
@@ -36,6 +37,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		return Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10;
 	};
 	return {
+		crumbs: [profileCrumb],
 		nickname: me.nickname,
 		reviews: reviews
 			.map((r) => ({

@@ -4,12 +4,14 @@ import { rating } from '#lib/server/db/schema.js';
 import { fieldErrors, formValues, reviewSchema } from '#lib/server/validation.js';
 import { getVisit } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
+import { visitCrumbs } from '#lib/crumbs.js';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
 	const mine = v.ratings.find((r) => r.criticId === locals.critic!.id);
 	const asText = (n: number | null | undefined) => (n == null ? '' : String(n));
 	return {
+		crumbs: [...visitCrumbs(v), { href: `/visits/${v.id}/review`, label: 'Ma critique' }],
 		visit: {
 			id: v.id,
 			date: v.date,

@@ -11,6 +11,7 @@ import {
 	toVisitColumns
 } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
+import { visitCrumbs } from '#lib/crumbs.js';
 
 // Editable while draft or open, by its creator or an admin.
 async function editableVisit(id: string, locals: App.Locals) {
@@ -21,7 +22,12 @@ async function editableVisit(id: string, locals: App.Locals) {
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await editableVisit(params.id, locals);
-	return { id: v.id, values: toFormValues(v), restaurants: await listRestaurants() };
+	return {
+		crumbs: [...visitCrumbs(v), { href: `/visits/${v.id}/edit`, label: 'Modifier' }],
+		id: v.id,
+		values: toFormValues(v),
+		restaurants: await listRestaurants()
+	};
 };
 
 export const actions: Actions = {

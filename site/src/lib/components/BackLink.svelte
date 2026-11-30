@@ -21,7 +21,7 @@
 		place-items: center;
 		width: var(--tap);
 		height: var(--tap);
-		margin-left: calc(-1 * var(--space-2)); /* icon aligns with the title below */
+		margin-left: calc(-1 * var(--space-2)); /* icon edge aligns with the content */
 		border-radius: var(--radius);
 		color: var(--muted);
 	}

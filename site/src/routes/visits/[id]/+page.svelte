@@ -21,12 +21,10 @@
 
 <main class="page">
 	<header class="page-header">
-		{#if v.status === 'draft'}
-			<BackLink href="/me" />
-		{:else}
-			<BackLink href="/visits" />
-		{/if}
-		<h1>{v.restaurant.name}</h1>
+		<div class="title-line">
+			<BackLink href={v.status === 'draft' ? '/me' : '/visits'} />
+			<h1>{v.restaurant.name}</h1>
+		</div>
 		<p>{formatDate(v.date)}</p>
 		<span class={['badge', v.status === 'open' && 'accent']}>{statusLabels[v.status]}</span>
 	</header>

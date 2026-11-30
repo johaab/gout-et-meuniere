@@ -4,11 +4,13 @@ import { db } from '#lib/server/db/index.js';
 import { visit } from '#lib/server/db/schema.js';
 import { canManage, getVisit } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
+import { visitCrumbs } from '#lib/crumbs.js';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
 	const me = locals.critic!.id;
 	return {
+		crumbs: visitCrumbs(v),
 		visit: {
 			...v,
 			creator: v.creator.nickname,

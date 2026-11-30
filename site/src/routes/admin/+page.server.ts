@@ -18,6 +18,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		})
 	]);
 	return {
+		crumbs: [{ href: '/admin', label: 'Administration' }],
 		drafts: drafts.map((d) => ({
 			id: d.id,
 			date: d.date,

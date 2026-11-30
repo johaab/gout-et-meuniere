@@ -4,8 +4,10 @@ import { visit } from '#lib/server/db/schema.js';
 import { fieldErrors, formValues, visitSchema } from '#lib/server/validation.js';
 import { listRestaurants, toVisitColumns } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
+import { visitsCrumb } from '#lib/crumbs.js';
 
 export const load: PageServerLoad = async () => ({
+	crumbs: [visitsCrumb, { href: '/visits/new', label: 'Nouvelle visite' }],
 	restaurants: await listRestaurants(),
 	today: new Date().toISOString().slice(0, 10)
 });

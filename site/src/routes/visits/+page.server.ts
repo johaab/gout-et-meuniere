@@ -2,6 +2,7 @@ import { desc, ne } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { visit } from '#lib/server/db/schema.js';
 import type { PageServerLoad } from './$types';
+import { visitsCrumb } from '#lib/crumbs.js';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const visits = await db.query.visit.findMany({
@@ -11,6 +12,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	});
 	const me = locals.critic!.id;
 	return {
+		crumbs: [visitsCrumb],
 		visits: visits.map((v) => ({
 			id: v.id,
 			date: v.date,

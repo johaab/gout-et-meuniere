@@ -8,8 +8,10 @@
 
 <main class="page">
 	<header class="page-header">
-		<BackLink href="/me" />
-		<h1>Administration</h1>
+		<div class="title-line">
+			<BackLink href="/me" />
+			<h1>Administration</h1>
+		</div>
 	</header>
 
 	<section>

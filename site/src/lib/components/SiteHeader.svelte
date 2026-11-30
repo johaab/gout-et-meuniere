@@ -30,7 +30,24 @@
 {/snippet}
 
 <header>
-	<a class="brand" href="/">Goût&amp;Meunière</a>
+	<div class="left">
+		<a class="brand" href="/">Goût&amp;Meunière</a>
+		{#if page.data.crumbs?.length}
+			<nav class="crumbs" aria-label="Fil d’Ariane">
+				<ol>
+					{#each page.data.crumbs as crumb, i (crumb.href)}
+						<li>
+							{#if i === page.data.crumbs.length - 1}
+								<span aria-current="page">{crumb.label}</span>
+							{:else}
+								<a href={crumb.href}>{crumb.label}</a>
+							{/if}
+						</li>
+					{/each}
+				</ol>
+			</nav>
+		{/if}
+	</div>
 	<!-- Wide screens: inline links. Narrow screens: burger + side drawer. -->
 	<div class="right">
 		<nav class="inline" aria-label="Menu principal">{@render linkList()}</nav>
@@ -69,6 +86,43 @@
 		border-bottom: 1px solid var(--line);
 		background: var(--surface);
 	}
+	.crumbs {
+		min-width: 0;
+	}
+	.crumbs ol {
+		display: flex;
+		align-items: center;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		color: var(--muted);
+		white-space: nowrap;
+	}
+	.crumbs li {
+		display: flex;
+		min-width: 0;
+	}
+	.crumbs li::before {
+		content: '›';
+		padding: 0 var(--space-2);
+	}
+	.crumbs a,
+	.crumbs span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.crumbs a {
+		text-decoration: none;
+	}
+	.crumbs [aria-current] {
+		color: var(--ink);
+	}
+	/* Phones: only the current page after the brand. */
+	@media (max-width: 47.99rem) {
+		.crumbs li:not(:last-child) {
+			display: none;
+		}
+	}
 	.right {
 		display: flex;
 		align-items: center;
@@ -86,7 +140,14 @@
 	.admin[aria-current='page'] {
 		color: var(--accent);
 	}
+	.left {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-width: 0; /* lets long crumbs shrink instead of pushing the menu */
+	}
 	.brand {
+		flex-shrink: 0;
 		font-weight: 700;
 		text-decoration: none;
 		color: var(--accent);

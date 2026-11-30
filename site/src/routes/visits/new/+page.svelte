@@ -8,8 +8,10 @@
 
 <main class="page narrow">
 	<header class="page-header">
-		<BackLink href="/visits" />
-		<h1>Nouvelle visite</h1>
+		<div class="title-line">
+			<BackLink href="/visits" />
+			<h1>Nouvelle visite</h1>
+		</div>
 	</header>
 	<VisitForm
 		restaurants={data.restaurants}

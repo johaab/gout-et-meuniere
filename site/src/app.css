@@ -261,6 +261,11 @@ ul.cards > li {
 .actions:empty {
 	display: none;
 }
+.title-line {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+}
 .title-row {
 	display: flex;
 	flex-wrap: wrap;

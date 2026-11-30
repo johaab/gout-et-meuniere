@@ -19,8 +19,10 @@
 
 <main class="page narrow">
 	<header class="page-header">
-		<BackLink href="/visits/{data.visit.id}" />
-		<h1>Ma critique</h1>
+		<div class="title-line">
+			<BackLink href="/visits/{data.visit.id}" />
+			<h1>Ma critique</h1>
+		</div>
 		<p><strong>{data.visit.restaurant}</strong> · {formatDate(data.visit.date)}</p>
 		<p class="hint">Notes de 1 (immangeable) à 5 (sublime).</p>
 	</header>

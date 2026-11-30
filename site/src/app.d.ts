@@ -9,6 +9,9 @@ declare global {
 	}
 
 	namespace App {
+		interface PageData {
+			crumbs?: import('#lib/crumbs.js').Crumb[];
+		}
 		interface Locals {
 			critic: Critic | null; // set on protected routes only
 			isAdmin: boolean;
