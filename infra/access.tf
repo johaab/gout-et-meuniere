@@ -1,5 +1,17 @@
 # Login for critics: Cloudflare Access with one-time codes by email.
 
+# Created by the Zero Trust sign-up, adopted here.
+import {
+  to = cloudflare_zero_trust_organization.main
+  id = var.account_id
+}
+
+resource "cloudflare_zero_trust_organization" "main" {
+  account_id  = var.account_id
+  name        = "Goût&Meunière"
+  auth_domain = "goutetmeuniere.cloudflareaccess.com"
+}
+
 resource "cloudflare_zero_trust_access_identity_provider" "otp" {
   account_id = var.account_id
   name       = "One-time PIN"
