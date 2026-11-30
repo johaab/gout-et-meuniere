@@ -54,7 +54,7 @@
 					</button>
 				{/if}
 			</div>
-			<p class="hint">Possible tant qu’aucune visite n’y est liée.</p>
+			<p class="hint">Réservé aux admins, tant qu’aucune visite n’y est liée.</p>
 		</section>
 	{/if}
 </main>

@@ -5,7 +5,7 @@ import { db } from '#lib/server/db/index.js';
 import { restaurant, visit } from '#lib/server/db/schema.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params }) => {
+export const load: PageServerLoad = async ({ params, locals }) => {
 	const r = await db.query.restaurant.findFirst({
 		where: eq(restaurant.id, Number(params.id)),
 		with: { visits: { with: { ratings: { columns: { id: true } } } } }
@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ params }) => {
 	return {
 		crumbs: [restaurantsCrumb, { href: `/restaurants/${r.id}`, label: r.name }],
 		restaurant: { id: r.id, name: r.name, address: r.address, website: r.website },
-		deletable: r.visits.length === 0, // drafts count too
+		deletable: locals.isAdmin && r.visits.length === 0, // drafts count too
 		visits: r.visits
 			.filter((v) => v.status !== 'draft')
 			.map((v) => ({ id: v.id, date: v.date, status: v.status, reviews: v.ratings.length }))
@@ -23,8 +23,9 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 
 export const actions: Actions = {
-	// Only a restaurant no visit uses (drafts included) can be deleted.
-	delete: async ({ params }) => {
+	// Admins only, and only a restaurant no visit uses (drafts included).
+	delete: async ({ params, locals }) => {
+		if (!locals.isAdmin) error(403, 'Réservé aux admins.');
 		const id = Number(params.id);
 		const used = await db.query.visit.findFirst({ where: eq(visit.restaurantId, id) });
 		if (used)
