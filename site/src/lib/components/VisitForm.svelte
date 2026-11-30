@@ -87,13 +87,13 @@
 		<label>
 			Cuisson
 			<select name="cooking" value={v('cooking')}>
-				<option value="">—</option>
+				<option value="">Non renseigné</option>
 				{#each cookings as c (c)}
 					<option value={c}>{cookingLabels[c]}</option>
 				{/each}
 			</select>
 		</label>
-		<fieldset>
+		<fieldset class="group">
 			<legend>Sauces</legend>
 			{#each sauces as s (s)}
 				<label class="inline">
@@ -102,7 +102,7 @@
 				</label>
 			{/each}
 		</fieldset>
-		<fieldset>
+		<fieldset class="group">
 			<legend>Servi avec des frites ?</legend>
 			<div class="actions">
 				<label class="inline"
@@ -128,7 +128,7 @@
 		<label>
 			Entrée
 			<select name="starter" value={v('starter')}>
-				<option value="">—</option>
+				<option value="">Non renseigné</option>
 				{#each starters as s (s)}
 					<option value={s}>{starterLabels[s]}</option>
 				{/each}

@@ -4,7 +4,7 @@
 	const links = [
 		{ href: '/', label: 'Accueil' },
 		{ href: '/visits', label: 'Visites' },
-		{ href: '/me', label: 'Paramètres' }
+		{ href: '/me', label: 'Mon profil' }
 	];
 
 	// <details> opens and closes without JavaScript; with JS we also close it on navigation.

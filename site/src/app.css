@@ -129,7 +129,20 @@ fieldset {
 }
 legend {
 	font-weight: 600;
+	font-size: var(--text-lg);
 	padding: 0 var(--space-1);
+}
+/* A choice group (radios, checkboxes, scores) reads like a single field:
+   no box, legend styled as a label, options close to it. */
+fieldset.group {
+	border: 0;
+	padding: 0;
+	gap: var(--space-1);
+}
+fieldset.group > legend {
+	padding: 0;
+	margin-bottom: var(--space-1);
+	font-weight: 500;
 }
 label {
 	display: grid;
@@ -251,4 +264,7 @@ ul.cards {
 }
 ul.cards > li {
 	display: grid; /* cards in a row share the same height */
+}
+.actions:empty {
+	display: none;
 }

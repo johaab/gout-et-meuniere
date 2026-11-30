@@ -7,7 +7,7 @@
 	}: { name: string; label: string; value?: string; error?: string } = $props();
 </script>
 
-<fieldset class="score">
+<fieldset class="group">
 	<legend>{label}</legend>
 	<div class="options">
 		{#each [1, 2, 3, 4, 5] as n (n)}

@@ -20,6 +20,7 @@
 		<a class="back" href="/visits/{data.visit.id}">← Retour à la visite</a>
 		<h1>Ma critique</h1>
 		<p><strong>{data.visit.restaurant}</strong> · {formatDate(data.visit.date)}</p>
+		<p class="hint">Notes de 1 (immangeable) à 5 (sublime).</p>
 	</header>
 
 	{#if data.visit.status !== 'open'}
@@ -27,7 +28,6 @@
 	{:else}
 		{#if form?.error}<p class="error">{form.error}</p>{/if}
 		<form method="POST" class="stack" use:enhance>
-			<p class="hint">De 1 (immangeable) à 5 (sublime).</p>
 			{#each scores as key (key)}
 				<ScorePicker name={key} label={scoreLabels[key]} value={values[key]} error={errors[key]} />
 			{/each}
@@ -38,7 +38,7 @@
 				{#if errors.filletCount}<p class="error">{errors.filletCount}</p>{/if}
 			</label>
 
-			<fieldset>
+			<fieldset class="group">
 				<legend>Est-ce que tu y retournerais pour des filets de perche ?</legend>
 				<div class="actions">
 					{#each wouldReturnAnswers as a (a)}

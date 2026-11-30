@@ -15,13 +15,13 @@
 	let myReview = $derived(v.ratings.some((r) => r.mine));
 	let confirmDelete = $state(false);
 
-	const yesNo = (b: boolean | null) => (b === null ? '—' : b ? 'Oui' : 'Non');
+	const yesNo = (b: boolean | null) => (b === null ? 'Non renseigné' : b ? 'Oui' : 'Non');
 </script>
 
 <main class="page">
 	<header class="page-header">
 		{#if v.status === 'draft'}
-			<a class="back" href="/me">← Paramètres</a>
+			<a class="back" href="/visits/drafts">← Brouillons</a>
 		{:else}
 			<a class="back" href="/visits">← Visites</a>
 		{/if}
@@ -31,15 +31,17 @@
 	</header>
 
 	<!-- One primary action, depending on the status. -->
-	{#if v.status === 'open'}
-		<a class="button" href="/visits/{v.id}/review">
-			{myReview ? 'Modifier ma critique' : 'Ajouter ma critique'}
-		</a>
-	{:else if v.status === 'draft' && data.canManage}
-		<form method="POST" action="?/status" use:enhance>
-			<button name="to" value="open">Ouvrir aux critiques</button>
-		</form>
-	{/if}
+	<div class="actions">
+		{#if v.status === 'open'}
+			<a class="button" href="/visits/{v.id}/review">
+				{myReview ? 'Modifier ma critique' : 'Ajouter ma critique'}
+			</a>
+		{:else if v.status === 'draft' && data.canManage}
+			<form method="POST" action="?/status" use:enhance>
+				<button name="to" value="open">Ouvrir aux critiques</button>
+			</form>
+		{/if}
+	</div>
 	{#if form?.error}<p class="error">{form.error}</p>{/if}
 
 	<div class="columns">
@@ -47,19 +49,21 @@
 			<h2>Le menu</h2>
 			<dl class="card">
 				<dt>Prix</dt>
-				<dd>{v.priceChf === null ? '—' : `CHF ${v.priceChf}`}</dd>
+				<dd>{v.priceChf === null ? 'Non renseigné' : `CHF ${v.priceChf}`}</dd>
 				<dt>Origine des perches</dt>
 				<dd>{v.perchOrigin ? countryName(v.perchOrigin) : 'On ne sait pas'}</dd>
 				<dt>Cuisson</dt>
-				<dd>{v.cooking ? cookingLabels[v.cooking] : '—'}</dd>
+				<dd>{v.cooking ? cookingLabels[v.cooking] : 'Non renseigné'}</dd>
 				<dt>Sauces</dt>
-				<dd>{v.sauces?.length ? v.sauces.map((s) => sauceLabels[s]).join(', ') : '—'}</dd>
+				<dd>
+					{v.sauces?.length ? v.sauces.map((s) => sauceLabels[s]).join(', ') : 'Non renseigné'}
+				</dd>
 				<dt>Frites</dt>
 				<dd>{yesNo(v.hasFries)}</dd>
 				<dt>Autres accompagnements</dt>
-				<dd>{v.otherSides ?? '—'}</dd>
+				<dd>{v.otherSides ?? 'Non renseigné'}</dd>
 				<dt>Entrée</dt>
-				<dd>{v.starter ? starterLabels[v.starter] : '—'}</dd>
+				<dd>{v.starter ? starterLabels[v.starter] : 'Non renseigné'}</dd>
 				{#if v.preparationNotes}
 					<dt>Précisions</dt>
 					<dd>{v.preparationNotes}</dd>
