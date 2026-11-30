@@ -40,6 +40,7 @@ resource "cloudflare_zero_trust_access_application" "site" {
   destinations = [
     { type = "public", uri = "${var.zone_name}/visits" },
     { type = "public", uri = "${var.zone_name}/me" },
+    { type = "public", uri = "${var.zone_name}/admin" },
   ]
 
   policies = [{ id = cloudflare_zero_trust_access_policy.critics.id, precedence = 1 }]
