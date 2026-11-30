@@ -13,12 +13,12 @@
 
 <main class="page">
 	<header class="page-header">
-		<h1>Visites</h1>
+		<div class="title-row">
+			<h1>Visites</h1>
+			<a class="button" href="/visits/new">Ajouter une visite</a>
+		</div>
 		<p class="hint">Choisis une visite ouverte pour ajouter ta critique.</p>
 	</header>
-	<div class="actions end">
-		<a class="button" href="/visits/new">Ajouter une visite</a>
-	</div>
 
 	{#each sections as section (section.status)}
 		{@const visits = data.visits.filter((v) => v.status === section.status)}
