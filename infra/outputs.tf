@@ -15,3 +15,13 @@ output "dnssec_ds" {
     digest      = cloudflare_zone_dnssec.main.digest
   }
 }
+
+# For site/wrangler.jsonc (not secret).
+output "d1_database_id" {
+  value = cloudflare_d1_database.main.uuid
+}
+
+# Audience the Worker checks in the Access JWT.
+output "access_aud" {
+  value = cloudflare_zero_trust_access_application.site.aud
+}
