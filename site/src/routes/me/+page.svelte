@@ -16,8 +16,8 @@
 
 	<section class="narrow">
 		<h2 id="nickname-title">Mon surnom</h2>
-		<form method="POST" class="stack" use:enhance>
-			<label>
+		<form method="POST" use:enhance>
+			<div class="inline-field">
 				<input
 					name="nickname"
 					aria-labelledby="nickname-title"
@@ -29,13 +29,12 @@
 					aria-invalid={form?.error ? 'true' : undefined}
 					aria-describedby={form?.error ? 'nickname-error' : undefined}
 				/>
-				{#if form?.error}
-					<span id="nickname-error" class="error">{form.error}</span>
-				{/if}
-			</label>
-			<button>Enregistrer</button>
-			{#if form?.saved}
-				<p role="status">Enregistré.</p>
+				<button>Enregistrer</button>
+			</div>
+			{#if form?.error}
+				<p id="nickname-error" class="error">{form.error}</p>
+			{:else if form?.saved}
+				<p class="hint" role="status">Enregistré.</p>
 			{/if}
 		</form>
 	</section>
@@ -98,5 +97,17 @@
 <style>
 	.narrow {
 		max-width: 40rem;
+	}
+	/* Input and its button on one line. */
+	.inline-field {
+		display: flex;
+		gap: var(--space-2);
+	}
+	.inline-field input {
+		flex: 1;
+		min-width: 0;
+	}
+	form > p {
+		margin-top: var(--space-1);
 	}
 </style>
