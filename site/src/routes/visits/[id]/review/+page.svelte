@@ -64,12 +64,24 @@
 				maxlength={2000}
 				placeholder="Cuisson, sauce, frites, ambiance… tout ce qui t’a marqué."
 			/>
-			<TextArea
-				name="destiny"
-				label="À l’issue de cette dégustation, estimes-tu que ces perches ont accompli leur destinée ?"
-				value={values.destiny}
-				maxlength={500}
-			/>
+			<fieldset class="group">
+				<legend>
+					À l’issue de cette dégustation, estimes-tu que ces perches ont accompli leur destinée ?
+				</legend>
+				{#each data.destinyAnswers as answer (answer.id)}
+					<label class="inline">
+						<input
+							type="radio"
+							name="destinyId"
+							value={answer.id}
+							checked={values.destinyId === String(answer.id)}
+							required
+						/>
+						{answer.label}
+					</label>
+				{/each}
+				{#if errors.destinyId}<p class="error">{errors.destinyId}</p>{/if}
+			</fieldset>
 
 			<button>Enregistrer ma critique</button>
 		</form>

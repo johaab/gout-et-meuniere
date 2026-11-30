@@ -5,15 +5,22 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1796073692807,
+      "when": 1796079478281,
       "tag": "0000_init",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "6",
-      "when": 1796073693743,
+      "when": 1796079478958,
       "tag": "0001_seed_restaurants",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796079479692,
+      "tag": "0002_seed_destiny_answers",
       "breakpoints": true
     }
   ]

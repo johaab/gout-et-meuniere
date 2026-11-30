@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "6adfa4ac-1282-4de1-9401-0f8de121996b",
+  "id": "4d902bc4-1abf-42fd-8629-d5abc5a46412",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "critic": {
@@ -57,6 +57,61 @@
           "name": "critic_nickname_unique",
           "columns": [
             "nickname"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "destiny_answer": {
+      "name": "destiny_answer",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        }
+      },
+      "indexes": {
+        "destiny_answer_label_unique": {
+          "name": "destiny_answer_label_unique",
+          "columns": [
+            "label"
           ],
           "isUnique": true
         }
@@ -153,9 +208,9 @@
           "notNull": false,
           "autoincrement": false
         },
-        "destiny": {
-          "name": "destiny",
-          "type": "text",
+        "destiny_id": {
+          "name": "destiny_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -207,6 +262,19 @@
           "tableTo": "critic",
           "columnsFrom": [
             "critic_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "rating_destiny_id_destiny_answer_id_fk": {
+          "name": "rating_destiny_id_destiny_answer_id_fk",
+          "tableFrom": "rating",
+          "tableTo": "destiny_answer",
+          "columnsFrom": [
+            "destiny_id"
           ],
           "columnsTo": [
             "id"

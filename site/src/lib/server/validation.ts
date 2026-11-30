@@ -54,7 +54,7 @@ export const reviewSchema = z.object({
 	filletCount: optional(z.coerce.number().int().min(0).max(30)),
 	wouldReturn: z.enum(wouldReturnAnswers),
 	comment: optionalText(2000),
-	destiny: optionalText(500)
+	destinyId: z.coerce.number({ error: 'Choisis une réponse.' }).int().positive()
 });
 
 /** FormData → plain object; `arrays` lists multi-value fields (checkboxes). */

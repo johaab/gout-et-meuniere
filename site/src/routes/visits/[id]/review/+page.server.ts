@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { asc, eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
-import { rating } from '#lib/server/db/schema.js';
+import { destinyAnswer, rating } from '#lib/server/db/schema.js';
 import { fieldErrors, formValues, reviewSchema } from '#lib/server/validation.js';
 import { getVisit } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -10,7 +11,12 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
 	const mine = v.ratings.find((r) => r.criticId === locals.critic!.id);
 	const asText = (n: number | null | undefined) => (n == null ? '' : String(n));
+	const destinyAnswers = await db.query.destinyAnswer.findMany({
+		columns: { id: true, label: true },
+		orderBy: asc(destinyAnswer.position)
+	});
 	return {
+		destinyAnswers,
 		crumbs: [...visitCrumbs(v), { href: `/visits/${v.id}/review`, label: 'Ma critique' }],
 		visit: {
 			id: v.id,
@@ -29,7 +35,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			filletCount: asText(mine.filletCount),
 			wouldReturn: mine.wouldReturn,
 			comment: mine.comment ?? '',
-			destiny: mine.destiny ?? ''
+			destinyId: asText(mine.destinyId)
 		}
 	};
 };
@@ -43,6 +49,11 @@ export const actions: Actions = {
 		const values = formValues(await request.formData()) as Record<string, string>; // no multi-value fields
 		const parsed = reviewSchema.safeParse(values);
 		if (!parsed.success) return fail(400, { values, errors: fieldErrors(parsed.error) });
+
+		const answer = await db.query.destinyAnswer.findFirst({
+			where: eq(destinyAnswer.id, parsed.data.destinyId)
+		});
+		if (!answer) return fail(400, { values, errors: { destinyId: 'Choisis une réponse.' } });
 
 		const data = { ...parsed.data, fries: v.hasFries === false ? null : parsed.data.fries };
 		await db

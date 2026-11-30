@@ -53,6 +53,14 @@ export const visit = sqliteTable('visit', {
 const score = (name: string) => integer(name);
 const scoreCheck = (col: string) => sql.raw(`${col} IS NULL OR ${col} BETWEEN 1 AND 5`);
 
+// Answers to "did the perch fulfil their destiny?", shown in `position` order.
+export const destinyAnswer = sqliteTable('destiny_answer', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	label: text('label').notNull().unique(),
+	position: integer('position').notNull(),
+	...timestamps
+});
+
 export const rating = sqliteTable(
 	'rating',
 	{
@@ -72,7 +80,7 @@ export const rating = sqliteTable(
 		filletCount: integer('fillet_count'),
 		wouldReturn: text('would_return', { enum: wouldReturnAnswers }).notNull(),
 		comment: text('comment'),
-		destiny: text('destiny'),
+		destinyId: integer('destiny_id').references(() => destinyAnswer.id),
 		...timestamps
 	},
 	(t) => [
@@ -93,5 +101,6 @@ export const visitRelations = relations(visit, ({ one, many }) => ({
 }));
 export const ratingRelations = relations(rating, ({ one }) => ({
 	visit: one(visit, { fields: [rating.visitId], references: [visit.id] }),
+	destiny: one(destinyAnswer, { fields: [rating.destinyId], references: [destinyAnswer.id] }),
 	critic: one(critic, { fields: [rating.criticId], references: [critic.id] })
 }));
