@@ -1,8 +1,8 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { and, eq, ne } from 'drizzle-orm';
+import { and, desc, eq, ne } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '#lib/server/db/index.js';
-import { critic } from '#lib/server/db/schema.js';
+import { critic, rating, visit } from '#lib/server/db/schema.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const nicknameSchema = z
@@ -16,9 +16,46 @@ const nicknameSchema = z
 const safeNext = (next: string | null) =>
 	next?.startsWith('/') && !next.startsWith('//') ? next : null;
 
-export const load: PageServerLoad = ({ locals }) => ({
-	nickname: locals.critic!.nickname
-});
+export const load: PageServerLoad = async ({ locals }) => {
+	const me = locals.critic!;
+	const [reviews, visits] = await Promise.all([
+		db.query.rating.findMany({
+			where: eq(rating.criticId, me.id),
+			with: { visit: { with: { restaurant: { columns: { name: true } } } } }
+		}),
+		db.query.visit.findMany({
+			where: eq(visit.createdBy, me.id),
+			orderBy: desc(visit.date),
+			with: { restaurant: { columns: { name: true } } }
+		})
+	]);
+	const average = (r: (typeof reviews)[number]) => {
+		const scores = [r.fish, r.fries, r.sides, r.quantity, r.value, r.service].filter(
+			(n): n is number => n !== null
+		);
+		return Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10;
+	};
+	return {
+		nickname: me.nickname,
+		isAdmin: locals.isAdmin,
+		reviews: reviews
+			.map((r) => ({
+				visitId: r.visitId,
+				restaurant: r.visit.restaurant.name,
+				date: r.visit.date,
+				status: r.visit.status,
+				average: average(r),
+				wouldReturn: r.wouldReturn
+			}))
+			.sort((a, b) => b.date.localeCompare(a.date)),
+		visits: visits.map((v) => ({
+			id: v.id,
+			restaurant: v.restaurant.name,
+			date: v.date,
+			status: v.status
+		}))
+	};
+};
 
 export const actions: Actions = {
 	default: async ({ request, locals, url }) => {
