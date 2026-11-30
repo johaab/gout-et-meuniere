@@ -13,45 +13,38 @@
 </script>
 
 <main class="page">
-	<p><a href="/">← Accueil</a></p>
-	<h1>Visites</h1>
-	<p><a class="button" href="/visits/new">Nouvelle visite</a></p>
+	<header class="page-header">
+		<a class="back" href="/">← Accueil</a>
+		<h1>Visites</h1>
+	</header>
+	<a class="button" href="/visits/new">+ Nouvelle visite</a>
 
 	{#each sections as section (section.status)}
 		{@const visits = data.visits.filter((v) => v.status === section.status)}
-		<h2>{section.title}</h2>
-		{#if visits.length === 0}
-			<p class="hint">{section.empty}</p>
-		{:else}
-			<ul>
-				{#each visits as v (v.id)}
-					<li class="card">
-						<a href="/visits/{v.id}"><strong>{v.restaurant}</strong></a>
-						<span class="hint">{formatDate(v.date)}</span>
-						<span class="hint">
-							{v.reviews} critique{v.reviews === 1 ? '' : 's'}{v.reviewedByMe
-								? ' · dont la tienne'
-								: ''}
-						</span>
-						{#if v.status === 'open' && !v.reviewedByMe}
-							<a class="button" href="/visits/{v.id}/review">Ajouter ma critique</a>
-						{/if}
-					</li>
-				{/each}
-			</ul>
-		{/if}
+		<section>
+			<h2>{section.title}</h2>
+			{#if visits.length === 0}
+				<p class="hint">{section.empty}</p>
+			{:else}
+				<ul class="cards">
+					{#each visits as v (v.id)}
+						<li>
+							<a class="card" href="/visits/{v.id}">
+								<strong>{v.restaurant}</strong>
+								<span class="hint">{formatDate(v.date)}</span>
+								<span class="hint">
+									{v.reviews} critique{v.reviews === 1 ? '' : 's'}{v.reviewedByMe
+										? ' · dont la tienne'
+										: ''}
+								</span>
+								{#if v.status === 'open' && !v.reviewedByMe}
+									<span class="badge accent">À critiquer</span>
+								{/if}
+							</a>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
 	{/each}
 </main>
-
-<style>
-	ul {
-		list-style: none;
-		padding: 0;
-		display: grid;
-		gap: 0.75rem;
-	}
-	li {
-		display: grid;
-		gap: 0.25rem;
-	}
-</style>

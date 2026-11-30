@@ -6,8 +6,10 @@
 </script>
 
 <main class="page">
-	<p><a href="/visits/{data.id}">← Retour à la visite</a></p>
-	<h1>Modifier la visite</h1>
+	<header class="page-header">
+		<a class="back" href="/visits/{data.id}">← Retour à la visite</a>
+		<h1>Modifier la visite</h1>
+	</header>
 	<VisitForm
 		restaurants={data.restaurants}
 		values={form?.values ?? data.values}

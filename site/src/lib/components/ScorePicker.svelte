@@ -23,7 +23,7 @@
 <style>
 	.options {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--space-2);
 	}
 	label {
 		display: block;
@@ -35,16 +35,18 @@
 	span {
 		display: grid;
 		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border-radius: 50%;
-		border: 1px solid #c9c0ad;
-		background: white;
+		width: var(--tap);
+		height: var(--tap);
+		border-radius: var(--radius);
+		border: 1px solid var(--line);
+		background: #fff;
+		font-weight: 600;
 		cursor: pointer;
 	}
 	input:checked + span {
 		background: var(--accent);
-		color: var(--bg);
+		border-color: var(--accent);
+		color: var(--accent-ink);
 	}
 	input:focus-visible + span {
 		outline: 2px solid var(--accent);

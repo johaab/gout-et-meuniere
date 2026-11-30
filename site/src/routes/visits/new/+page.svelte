@@ -6,11 +6,13 @@
 </script>
 
 <main class="page">
-	<p><a href="/visits">← Visites</a></p>
-	<h1>Nouvelle visite</h1>
-	<p class="hint">
-		Elle sera créée en brouillon ; ouvre-la ensuite pour que chacun puisse la critiquer.
-	</p>
+	<header class="page-header">
+		<a class="back" href="/visits">← Visites</a>
+		<h1>Nouvelle visite</h1>
+		<p class="hint">
+			Elle sera créée en brouillon ; ouvre-la ensuite pour que chacun puisse la critiquer.
+		</p>
+	</header>
 	<VisitForm
 		restaurants={data.restaurants}
 		values={form?.values ?? { date: data.today }}

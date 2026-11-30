@@ -16,9 +16,11 @@
 </script>
 
 <main class="page">
-	<p><a href="/visits/{data.visit.id}">← Retour à la visite</a></p>
-	<h1>Ma critique</h1>
-	<p><strong>{data.visit.restaurant}</strong> · {formatDate(data.visit.date)}</p>
+	<header class="page-header">
+		<a class="back" href="/visits/{data.visit.id}">← Retour à la visite</a>
+		<h1>Ma critique</h1>
+		<p><strong>{data.visit.restaurant}</strong> · {formatDate(data.visit.date)}</p>
+	</header>
 
 	{#if data.visit.status !== 'open'}
 		<p class="error">Cette visite n’est pas ouverte aux critiques.</p>
