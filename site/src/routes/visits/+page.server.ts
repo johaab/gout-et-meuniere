@@ -5,7 +5,7 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const visits = await db.query.visit.findMany({
-		where: ne(visit.status, 'draft'), // drafts live in the settings page
+		where: ne(visit.status, 'draft'), // drafts are listed on the profile and admin pages
 		orderBy: desc(visit.date),
 		with: { restaurant: { columns: { name: true } }, ratings: { columns: { criticId: true } } }
 	});

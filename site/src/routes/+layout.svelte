@@ -4,7 +4,7 @@
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
 </script>
 
 <svelte:head>
@@ -12,5 +12,5 @@
 	<title>Goût&amp;Meunière</title>
 </svelte:head>
 
-<SiteHeader />
+<SiteHeader isAdmin={data.isAdmin} />
 {@render children()}

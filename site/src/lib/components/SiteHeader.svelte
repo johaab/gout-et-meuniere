@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 
+	let { isAdmin }: { isAdmin: boolean } = $props();
+
 	const links = [
 		{ href: '/', label: 'Accueil' },
 		{ href: '/visits', label: 'Visites' },
@@ -30,15 +32,32 @@
 <header>
 	<a class="brand" href="/">Goût&amp;Meunière</a>
 	<!-- Wide screens: inline links. Narrow screens: burger + side drawer. -->
-	<nav class="inline" aria-label="Menu principal">{@render linkList()}</nav>
-	<details bind:open>
-		<summary aria-label="Menu">
-			<span class="bars" aria-hidden="true"></span>
-		</summary>
-		<button class="backdrop" aria-hidden="true" tabindex="-1" onclick={() => (open = false)}
-		></button>
-		<nav class="drawer" aria-label="Menu principal">{@render linkList()}</nav>
-	</details>
+	<div class="right">
+		<nav class="inline" aria-label="Menu principal">{@render linkList()}</nav>
+		{#if isAdmin}
+			<a
+				class="admin"
+				href="/me/admin"
+				aria-label="Administration"
+				aria-current={page.url.pathname === '/me/admin' ? 'page' : undefined}
+			>
+				<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+					<path
+						fill="currentColor"
+						d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"
+					/>
+				</svg>
+			</a>
+		{/if}
+		<details bind:open>
+			<summary aria-label="Menu">
+				<span class="bars" aria-hidden="true"></span>
+			</summary>
+			<button class="backdrop" aria-hidden="true" tabindex="-1" onclick={() => (open = false)}
+			></button>
+			<nav class="drawer" aria-label="Menu principal">{@render linkList()}</nav>
+		</details>
+	</div>
 </header>
 
 <style>
@@ -49,6 +68,23 @@
 		padding: var(--space-2) var(--space-3);
 		border-bottom: 1px solid var(--line);
 		background: var(--surface);
+	}
+	.right {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+	}
+	.admin {
+		display: grid;
+		place-items: center;
+		width: var(--tap);
+		height: var(--tap);
+		border-radius: var(--radius);
+		color: var(--ink);
+	}
+	.admin:hover,
+	.admin[aria-current='page'] {
+		color: var(--accent);
 	}
 	.brand {
 		font-weight: 700;

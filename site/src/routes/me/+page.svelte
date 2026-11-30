@@ -86,9 +86,6 @@
 			{:else}
 				<p class="hint">Aucune visite créée.</p>
 			{/if}
-			{#if data.isAdmin}
-				<a href="/visits/drafts">Tous les brouillons (admin)</a>
-			{/if}
 		</section>
 	{/if}
 </main>

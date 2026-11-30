@@ -37,7 +37,6 @@ export const load: PageServerLoad = async ({ locals }) => {
 	};
 	return {
 		nickname: me.nickname,
-		isAdmin: locals.isAdmin,
 		reviews: reviews
 			.map((r) => ({
 				visitId: r.visitId,
