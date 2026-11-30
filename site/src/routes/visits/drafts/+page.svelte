@@ -7,14 +7,14 @@
 
 <main class="page">
 	<header class="page-header">
-		<a class="back" href="/visits">← Visites</a>
-		<h1>Brouillons</h1>
+		<a class="back" href="/me">← Mon profil</a>
+		<h1>Mes brouillons</h1>
 		<p class="hint">
 			Visites préparées à l’avance. Ouvre-les le jour J pour que chacun puisse les critiquer.
 		</p>
 	</header>
 	<div class="actions">
-		<a class="button" href="/visits/new">+ Ajouter une visite</a>
+		<a class="button" href="/visits/new">Ajouter une visite</a>
 	</div>
 
 	<section>

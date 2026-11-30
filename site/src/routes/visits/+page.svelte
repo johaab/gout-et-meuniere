@@ -17,8 +17,7 @@
 		<p class="hint">Choisis une visite ouverte pour ajouter ta critique.</p>
 	</header>
 	<div class="actions">
-		<a class="button" href="/visits/new">+ Ajouter une visite</a>
-		<a class="button secondary" href="/visits/drafts">Brouillons</a>
+		<a class="button" href="/visits/new">Ajouter une visite</a>
 	</div>
 
 	{#each sections as section (section.status)}

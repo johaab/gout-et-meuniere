@@ -39,4 +39,8 @@
 			{/if}
 		</form>
 	</section>
+
+	<section>
+		<a class="button secondary" href="/visits/drafts">Mes brouillons</a>
+	</section>
 </main>

@@ -21,7 +21,7 @@
 <main class="page">
 	<header class="page-header">
 		{#if v.status === 'draft'}
-			<a class="back" href="/visits/drafts">← Brouillons</a>
+			<a class="back" href="/visits/drafts">← Mes brouillons</a>
 		{:else}
 			<a class="back" href="/visits">← Visites</a>
 		{/if}
