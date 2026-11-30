@@ -3,5 +3,7 @@
   "name": "gout-et-meuniere",
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./public" },
+  "workers_dev": false, // only reachable via our domain, behind Access
+  "preview_urls": false,
   "routes": [{ "pattern": "goutetmeuniere.ch", "custom_domain": true }]
 }

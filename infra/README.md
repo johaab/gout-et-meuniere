@@ -7,7 +7,9 @@ Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and
 | `versions.tf` | OpenTofu + provider versions, R2 state backend |
 | `zone.tf` | Zone lookup, zone settings (TLS/HTTPS), DNSSEC |
 | `dns-mail.tf` | Infomaniak kSuite mail records (MX, SPF, DKIM, DMARC, SRV…) |
-| `outputs.tf` | Zone ID, nameservers, DNSSEC DS values for Infomaniak |
+| `d1.tf` | D1 database (EU jurisdiction) |
+| `access.tf` | Cloudflare Access: one-time-code login for critics on `/visits` and `/me` |
+| `outputs.tf` | Zone ID, nameservers, DNSSEC DS values, D1 ID, Access audience |
 
 Not managed here: nameservers and DNSSEC DS record at the registrar (Infomaniak), and Worker deploys (Wrangler, see `site/`).
 
@@ -37,17 +39,17 @@ Dashboard → My Profile → API Tokens (custom tokens, scoped to zone `goutetme
 
 | Token | Cloudflare permissions | R2 permissions |
 |---|---|---|
-| **plan** (read-only) | `Zone: Read`, `DNS: Read`, `Zone Settings: Read` | *Object Read* |
-| **apply** (write) | `Zone: Read`, `Zone: Edit` (DNSSEC), `DNS: Edit`, `Zone Settings: Edit` | *Object Read & Write* |
+| **plan** (read-only) | `Zone: Read`, `DNS: Read`, `Zone Settings: Read`; account: `D1: Read`, `Access: Apps and Policies: Read`, `Access: Organizations, Identity Providers, and Groups: Read` | *Object Read* |
+| **apply** (write) | `Zone: Read`, `Zone: Edit` (DNSSEC), `DNS: Edit`, `Zone Settings: Edit`; account: `D1: Edit`, `Access: Apps and Policies: Edit`, `Access: Organizations, Identity Providers, and Groups: Edit` | *Object Read & Write* |
 
-Add scopes later (Workers, D1, Access) as we add resources.
+Add scopes as we add resources.
 
 ### 3. GitHub secrets, variables and environment
 Read-only tokens are **repo secrets**; write tokens live in the **`infra` environment** (deployment branch: `main` only, no reviewer: the PR is the review), so no other branch can use them. Other environments are for the website's deployments.
 
 | Where | Secrets |
 |---|---|
-| Repo | `CLOUDFLARE_API_TOKEN_RO`, `R2_ACCESS_KEY_ID_RO`, `R2_SECRET_ACCESS_KEY_RO` |
+| Repo | `CLOUDFLARE_API_TOKEN_RO`, `R2_ACCESS_KEY_ID_RO`, `R2_SECRET_ACCESS_KEY_RO`, `CRITIC_EMAILS` (JSON list, e.g. `["a@x.ch","b@y.ch"]`: personal data, the variable is `sensitive` so plans never print it) |
 | Environment `infra` | `CLOUDFLARE_API_TOKEN`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` |
 
 Repo variable (not secret): `CLOUDFLARE_ACCOUNT_ID`.
@@ -57,6 +59,7 @@ gh variable set CLOUDFLARE_ACCOUNT_ID --body "<account id>"
 gh secret set CLOUDFLARE_API_TOKEN_RO          # prompts for the value
 gh secret set R2_ACCESS_KEY_ID_RO
 gh secret set R2_SECRET_ACCESS_KEY_RO
+gh secret set CRITIC_EMAILS
 gh secret set CLOUDFLARE_API_TOKEN --env infra
 gh secret set R2_ACCESS_KEY_ID --env infra
 gh secret set R2_SECRET_ACCESS_KEY --env infra
@@ -71,6 +74,9 @@ The first plan should show **17 to add (12 records, 4 zone settings, DNSSEC), 0 
 Since merging = applying, `main` must only change through reviewed PRs. Repo → Settings → Rules → **Rulesets** → new branch ruleset on `main`:
 - Require a pull request before merging
 - Block force pushes and deletions
+
+### 6. Zero Trust (for Access)
+Dashboard → Zero Trust → pick a team name (`<team>.cloudflareaccess.com`) and the **Free** plan (up to 50 users; may ask for a card). If Settings → Authentication → Login methods already lists a **One-time PIN**, delete it so OpenTofu can create its own.
 
 ## DNSSEC
 
