@@ -1,6 +1,6 @@
 <main class="home">
 	<h1>Goût&amp;Meunière</h1>
-	<p class="tagline">Filets de perche autour de Lausanne. Bientôt.</p>
+	<p class="tagline">Des amis et des filets de perche autour de Lausanne</p>
 	<a class="button" href="/visits">Ajouter une critique</a>
 </main>
 
