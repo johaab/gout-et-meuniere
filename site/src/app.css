@@ -268,3 +268,6 @@ ul.cards > li {
 .actions:empty {
 	display: none;
 }
+.actions.end {
+	justify-content: flex-end;
+}

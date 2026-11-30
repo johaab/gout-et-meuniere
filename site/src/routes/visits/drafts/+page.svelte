@@ -13,7 +13,7 @@
 			Visites préparées à l’avance. Ouvre-les le jour J pour que chacun puisse les critiquer.
 		</p>
 	</header>
-	<div class="actions">
+	<div class="actions end">
 		<a class="button" href="/visits/new">Ajouter une visite</a>
 	</div>
 

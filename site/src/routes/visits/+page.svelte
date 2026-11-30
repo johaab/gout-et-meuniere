@@ -16,7 +16,7 @@
 		<h1>Visites</h1>
 		<p class="hint">Choisis une visite ouverte pour ajouter ta critique.</p>
 	</header>
-	<div class="actions">
+	<div class="actions end">
 		<a class="button" href="/visits/new">Ajouter une visite</a>
 	</div>
 
