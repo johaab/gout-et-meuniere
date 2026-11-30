@@ -1,0 +1,7 @@
+# Supply-chain safety: only install versions published at least 14 days ago.
+minimumReleaseAge: 20160
+
+# Packages allowed to run install scripts (native binaries).
+allowBuilds:
+  esbuild: true
+  workerd: true
