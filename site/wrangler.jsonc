@@ -8,6 +8,10 @@
 	"workers_dev": false, // only reachable via our domain, behind Access
 	"preview_urls": false,
 	"routes": [{ "pattern": "goutetmeuniere.ch", "custom_domain": true }],
+	"vars": {
+		"ACCESS_TEAM_DOMAIN": "https://goutetmeuniere.cloudflareaccess.com",
+		"ACCESS_AUD": "de7bc449d7a0a87e6d2b76b38210334758478f2a3558b0a5cef7b9ea3b98b8b9" // infra output access_aud
+	},
 	"d1_databases": [
 		{
 			"binding": "DB",

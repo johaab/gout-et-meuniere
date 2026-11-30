@@ -1,4 +1,5 @@
+import { env } from 'cloudflare:workers';
 import { drizzle } from 'drizzle-orm/d1';
-import * as schema from './schema';
+import * as schema from './schema.js';
 
-export const getDb = (d1: D1Database) => drizzle(d1, { schema });
+export const db = drizzle(env.DB, { schema });

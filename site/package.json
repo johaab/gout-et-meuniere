@@ -30,12 +30,14 @@
 		"@types/node": "^24",
 		"drizzle-kit": "^0.31.10",
 		"drizzle-orm": "^0.45.2",
+		"jose": "^6.2.17",
 		"prettier": "^3.8.3",
 		"prettier-plugin-svelte": "^4.1.0",
 		"svelte": "^5.57.2",
 		"svelte-check": "^4.6.0",
 		"typescript": "^6.0.3",
 		"vite": "^8.3.0",
-		"wrangler": "^4.97.0"
+		"wrangler": "^4.97.0",
+		"zod": "^4.6.7"
 	}
 }
