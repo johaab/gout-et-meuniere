@@ -24,7 +24,7 @@ resource "cloudflare_zero_trust_access_policy" "critics" {
   name             = "Critics"
   decision         = "allow"
   session_duration = "720h"
-  include          = [for email in var.critic_emails : { email = { email = email } }]
+  include          = [for email in compact(split(",", replace(var.critic_emails, " ", ""))) : { email = { email = email } }]
 }
 
 resource "cloudflare_zero_trust_access_application" "site" {

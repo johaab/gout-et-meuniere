@@ -10,7 +10,7 @@ variable "account_id" {
 }
 
 variable "critic_emails" {
-  description = "Emails allowed to log in (TF_VAR_critic_emails, JSON list). Personal data: never in git."
-  type        = list(string)
+  description = "Comma-separated emails allowed to log in (TF_VAR_critic_emails). Personal data: never in git."
+  type        = string
   sensitive   = true
 }

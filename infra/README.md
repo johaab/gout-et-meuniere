@@ -49,7 +49,7 @@ Read-only tokens are **repo secrets**; write tokens live in the **`infra` enviro
 
 | Where | Secrets |
 |---|---|
-| Repo | `CLOUDFLARE_API_TOKEN_RO`, `R2_ACCESS_KEY_ID_RO`, `R2_SECRET_ACCESS_KEY_RO`, `CRITIC_EMAILS` (JSON list, e.g. `["a@x.ch","b@y.ch"]`: personal data, the variable is `sensitive` so plans never print it) |
+| Repo | `CLOUDFLARE_API_TOKEN_RO`, `R2_ACCESS_KEY_ID_RO`, `R2_SECRET_ACCESS_KEY_RO`, `CRITIC_EMAILS` (comma-separated, e.g. `a@x.ch, b@y.ch`: personal data, the variable is `sensitive` so plans never print it) |
 | Environment `infra` | `CLOUDFLARE_API_TOKEN`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` |
 
 Repo variable (not secret): `CLOUDFLARE_ACCOUNT_ID`.
