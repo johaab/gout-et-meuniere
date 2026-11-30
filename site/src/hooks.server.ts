@@ -13,16 +13,22 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.isAdmin = false;
 	const { pathname } = event.url;
 	const isProtected = PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-	if (!isProtected) return resolve(event);
 
-	const token = event.request.headers.get('cf-access-jwt-assertion');
+	// Protected paths: Access adds a JWT header. Public paths: a logged-in visitor
+	// still sends Access's CF_Authorization cookie, holding the same JWT.
+	const token =
+		event.request.headers.get('cf-access-jwt-assertion') ?? event.cookies.get('CF_Authorization');
 	const email = dev ? DEV_EMAIL : token && (await verifyAccessJwt(token));
-	if (!email) error(403, 'Accès refusé');
+	if (!email) {
+		if (isProtected) error(403, 'Accès refusé');
+		return resolve(event);
+	}
+	event.locals.isAdmin = dev || isAdmin(email);
+	if (!isProtected) return resolve(event); // no DB access needed on public pages
 
 	const critic = await getOrCreateCritic(email);
 	if (!critic) error(500, 'Critic not found');
 	event.locals.critic = critic;
-	event.locals.isAdmin = dev || isAdmin(email);
 
 	// A nickname is required before anything else.
 	if (!critic.nickname && pathname !== '/me') {
