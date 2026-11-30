@@ -1,9 +1,11 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { formatDate, statusLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 	let r = $derived(data.restaurant);
+	let confirmDelete = $state(false);
 </script>
 
 <main class="page">
@@ -35,4 +37,24 @@
 			<p class="hint">Pas encore visité.</p>
 		{/if}
 	</section>
+
+	{#if data.deletable}
+		<section>
+			<h2>Gestion</h2>
+			{#if form?.error}<p class="error">{form.error}</p>{/if}
+			<div class="actions">
+				{#if confirmDelete}
+					<form method="POST" action="?/delete" use:enhance>
+						<button class="danger">Confirmer la suppression</button>
+					</form>
+					<button class="secondary" onclick={() => (confirmDelete = false)}>Annuler</button>
+				{:else}
+					<button class="secondary" onclick={() => (confirmDelete = true)}>
+						Supprimer le restaurant
+					</button>
+				{/if}
+			</div>
+			<p class="hint">Possible tant qu’aucune visite n’y est liée.</p>
+		</section>
+	{/if}
 </main>

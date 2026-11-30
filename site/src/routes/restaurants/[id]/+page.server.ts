@@ -1,9 +1,9 @@
-import { error } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { restaurantsCrumb } from '#lib/crumbs.js';
 import { db } from '#lib/server/db/index.js';
-import { restaurant } from '#lib/server/db/schema.js';
-import type { PageServerLoad } from './$types';
+import { restaurant, visit } from '#lib/server/db/schema.js';
+import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
 	const r = await db.query.restaurant.findFirst({
@@ -14,9 +14,22 @@ export const load: PageServerLoad = async ({ params }) => {
 	return {
 		crumbs: [restaurantsCrumb, { href: `/restaurants/${r.id}`, label: r.name }],
 		restaurant: { id: r.id, name: r.name, address: r.address, website: r.website },
+		deletable: r.visits.length === 0, // drafts count too
 		visits: r.visits
 			.filter((v) => v.status !== 'draft')
 			.map((v) => ({ id: v.id, date: v.date, status: v.status, reviews: v.ratings.length }))
 			.sort((a, b) => b.date.localeCompare(a.date))
 	};
+};
+
+export const actions: Actions = {
+	// Only a restaurant no visit uses (drafts included) can be deleted.
+	delete: async ({ params }) => {
+		const id = Number(params.id);
+		const used = await db.query.visit.findFirst({ where: eq(visit.restaurantId, id) });
+		if (used)
+			return fail(409, { error: 'Ce restaurant a des visites et ne peut pas être supprimé.' });
+		await db.delete(restaurant).where(eq(restaurant.id, id));
+		redirect(303, '/restaurants');
+	}
 };
