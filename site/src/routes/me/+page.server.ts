@@ -1,5 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { and, desc, eq, ne } from 'drizzle-orm';
+import { and, desc, eq, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '#lib/server/db/index.js';
 import { safeNext } from '#lib/server/redirect.js';
@@ -65,7 +65,7 @@ export const actions: Actions = {
 		}
 
 		const taken = await db.query.critic.findFirst({
-			where: and(eq(critic.nickname, parsed.data), ne(critic.id, me.id))
+			where: and(sql`lower(${critic.nickname}) = lower(${parsed.data})`, ne(critic.id, me.id))
 		});
 		if (taken) return fail(400, { nickname: parsed.data, error: 'Ce surnom est déjà pris.' });
 

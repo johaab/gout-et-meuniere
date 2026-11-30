@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { restaurant } from '#lib/server/db/schema.js';
 import { restaurantsCrumb } from '#lib/crumbs.js';
@@ -15,6 +16,11 @@ export const actions: Actions = {
 		const values = formValues(await request.formData()) as Record<string, string>;
 		const parsed = restaurantSchema.safeParse(values);
 		if (!parsed.success) return fail(400, { values, errors: fieldErrors(parsed.error) });
+
+		const twin = await db.query.restaurant.findFirst({
+			where: sql`lower(${restaurant.name}) = lower(${parsed.data.name})`
+		});
+		if (twin) return fail(400, { values, errors: { name: 'Ce restaurant existe déjà.' } });
 
 		const [created] = await db
 			.insert(restaurant)

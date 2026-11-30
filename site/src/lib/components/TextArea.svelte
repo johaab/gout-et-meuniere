@@ -5,7 +5,8 @@
 		value = '',
 		maxlength,
 		placeholder,
-		hint
+		hint,
+		error
 	}: {
 		name: string;
 		label: string;
@@ -13,6 +14,7 @@
 		maxlength: number;
 		placeholder?: string;
 		hint?: string;
+		error?: string;
 	} = $props();
 
 	let text = $derived(value); // writable: follows the prop, editable by the user
@@ -22,7 +24,14 @@
 <label>
 	{label}
 	{#if hint}<span class="hint">{hint}</span>{/if}
-	<textarea {name} {maxlength} {placeholder} rows="3" bind:value={text}></textarea>
+	<textarea
+		{name}
+		{maxlength}
+		{placeholder}
+		rows="3"
+		bind:value={text}
+		aria-invalid={error ? 'true' : undefined}></textarea>
+	{#if error}<span class="error">{error}</span>{/if}
 	<span class={['count', nearLimit && 'near']} aria-live="polite">
 		{text.length} / {maxlength}
 	</span>

@@ -3,7 +3,13 @@ import { eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { visit } from '#lib/server/db/schema.js';
 import { fieldErrors, formValues, visitSchema } from '#lib/server/validation.js';
-import { canManage, getVisit, listRestaurants, toFormValues } from '#lib/server/visits.js';
+import {
+	canManage,
+	getVisit,
+	listRestaurants,
+	toFormValues,
+	visitErrors
+} from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
 
@@ -34,6 +40,8 @@ export const actions: Actions = {
 		const values = formValues(await request.formData(), ['sauces']);
 		const parsed = visitSchema.safeParse(values);
 		if (!parsed.success) return fail(400, { values, errors: fieldErrors(parsed.error) });
+		const dbErrors = await visitErrors(parsed.data, v.id);
+		if (dbErrors) return fail(400, { values, errors: dbErrors });
 
 		await db.update(visit).set(parsed.data).where(eq(visit.id, v.id));
 		redirect(303, `/visits/${v.id}`);

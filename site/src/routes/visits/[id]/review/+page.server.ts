@@ -48,7 +48,12 @@ export const actions: Actions = {
 
 		const values = formValues(await request.formData()) as Record<string, string>; // no multi-value fields
 		const parsed = reviewSchema.safeParse(values);
-		if (!parsed.success) return fail(400, { values, errors: fieldErrors(parsed.error) });
+		const friesMissing = v.hasFries === true && !values.fries;
+		if (!parsed.success || friesMissing) {
+			const errors = parsed.success ? {} : fieldErrors(parsed.error);
+			if (friesMissing) errors.fries = 'Choisis une note de 1 à 5.';
+			return fail(400, { values, errors });
+		}
 
 		const answer = await db.query.destinyAnswer.findFirst({
 			where: eq(destinyAnswer.id, parsed.data.destinyId)

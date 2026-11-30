@@ -40,7 +40,14 @@
 
 			<label>
 				Nombre de filets dans mon assiette
-				<input name="filletCount" type="number" min="0" max="30" value={values.filletCount ?? ''} />
+				<input
+					name="filletCount"
+					type="number"
+					min="1"
+					max="30"
+					inputmode="numeric"
+					value={values.filletCount ?? ''}
+				/>
 				{#if errors.filletCount}<p class="error">{errors.filletCount}</p>{/if}
 			</label>
 
@@ -68,6 +75,7 @@
 				label="Commentaire"
 				value={values.comment}
 				maxlength={2000}
+				error={errors.comment}
 				placeholder="Cuisson, sauce, frites, ambiance… tout ce qui t’a marqué."
 			/>
 			<fieldset class="group">

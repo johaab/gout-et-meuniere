@@ -59,7 +59,7 @@ export const perchOrigins = [
 	'FR',
 	'IT',
 	'KZ'
-];
+] as const;
 const regionNames = new Intl.DisplayNames(['fr'], { type: 'region' });
 export const countryName = (code: string) => regionNames.of(code) ?? code;
 

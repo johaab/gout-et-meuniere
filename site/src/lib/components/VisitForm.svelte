@@ -52,12 +52,20 @@
 		</label>
 		<label>
 			Date
-			<input name="date" type="date" value={v('date')} required />
+			<input name="date" type="date" value={v('date')} min="2026-01-01" required />
 			{@render err('date')}
 		</label>
 		<label>
 			Prix du menu (CHF)
-			<input name="priceChf" type="number" min="0" max="500" step="0.5" value={v('priceChf')} />
+			<input
+				name="priceChf"
+				type="number"
+				min="5"
+				max="200"
+				step="0.05"
+				inputmode="decimal"
+				value={v('priceChf')}
+			/>
 			{@render err('priceChf')}
 		</label>
 	</fieldset>
@@ -72,6 +80,7 @@
 					<option value={code}>{countryName(code)}</option>
 				{/each}
 			</select>
+			{@render err('perchOrigin')}
 		</label>
 		<label>
 			Cuisson
@@ -81,6 +90,7 @@
 					<option value={c}>{cookingLabels[c]}</option>
 				{/each}
 			</select>
+			{@render err('cooking')}
 		</label>
 		<fieldset class="group">
 			<legend>Sauces</legend>
@@ -90,6 +100,7 @@
 					{sauceLabels[s]}
 				</label>
 			{/each}
+			{@render err('sauces')}
 		</fieldset>
 		<fieldset class="group">
 			<legend>Servi avec des frites ?</legend>
@@ -113,6 +124,7 @@
 				maxlength="200"
 				placeholder="salade, légumes…"
 			/>
+			{@render err('otherSides')}
 		</label>
 		<label>
 			Entrée
@@ -122,6 +134,7 @@
 					<option value={s}>{starterLabels[s]}</option>
 				{/each}
 			</select>
+			{@render err('starter')}
 		</label>
 		<TextArea
 			name="preparationNotes"
@@ -129,6 +142,7 @@
 			hint="Pour tout « autre » ci-dessus."
 			value={v('preparationNotes')}
 			maxlength={500}
+			error={errors.preparationNotes}
 		/>
 	</fieldset>
 
