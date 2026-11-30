@@ -33,10 +33,12 @@
 		<h2>Critiques inscrits ({data.critics.length})</h2>
 		<ul class="cards">
 			{#each data.critics as c (c.id)}
-				<li class="card">
-					<strong>{c.nickname ?? 'Sans surnom'}</strong>
-					<span class="hint">{c.email}</span>
-					<span class="hint">{c.reviews} critique{c.reviews === 1 ? '' : 's'}</span>
+				<li>
+					<a class="card" href="/admin/critics/{c.id}">
+						<strong>{c.nickname ?? 'Sans surnom'}</strong>
+						<span class="hint">{c.email}</span>
+						<span class="hint">{c.reviews} critique{c.reviews === 1 ? '' : 's'}</span>
+					</a>
 				</li>
 			{/each}
 		</ul>
