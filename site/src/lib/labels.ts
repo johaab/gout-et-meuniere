@@ -30,13 +30,17 @@ export const wouldReturnLabels: Record<(typeof wouldReturnAnswers)[number], stri
 	maybe: 'Peut-être',
 	no: 'Non'
 };
+// Each score: a short title and the points it covers.
 export const scoreLabels = {
-	fish: 'Filets de perche (fraîcheur, cuisson, texture, goût)',
-	fries: 'Frites',
-	sides: 'Autres accompagnements (sauce, légumes, équilibre)',
-	quantity: 'Quantité (portion, satiété)',
-	value: 'Rapport qualité-prix',
-	service: 'Service et ambiance'
+	fish: { label: 'Filets de perche', points: ['Fraîcheur', 'Cuisson', 'Texture', 'Goût'] },
+	fries: { label: 'Frites', points: [] },
+	sides: {
+		label: 'Autres accompagnements',
+		points: ['Sauce', 'Légumes', 'Équilibre de l’assiette']
+	},
+	quantity: { label: 'Quantité', points: ['Portion', 'Satiété'] },
+	value: { label: 'Rapport qualité-prix', points: ['Le repas vaut-il son prix ?'] },
+	service: { label: 'Service et ambiance', points: ['Accueil', 'Rapidité', 'Cadre'] }
 } as const;
 
 // Common perch origins first; ISO 3166 codes, names from the browser/runtime.

@@ -20,7 +20,7 @@
 	<header class="page-header">
 		<h1>Ma critique</h1>
 		<p><strong>{data.visit.restaurant}</strong> · {formatDate(data.visit.date)}</p>
-		<p class="hint">Notes de 1 (immangeable) à 5 (sublime).</p>
+		<p class="hint">1 (pas top) à 5 (sublime)</p>
 	</header>
 
 	{#if data.visit.status !== 'open'}
@@ -29,7 +29,13 @@
 		{#if form?.error}<p class="error">{form.error}</p>{/if}
 		<form method="POST" class="stack" use:enhance>
 			{#each scores as key (key)}
-				<ScorePicker name={key} label={scoreLabels[key]} value={values[key]} error={errors[key]} />
+				<ScorePicker
+					name={key}
+					label={scoreLabels[key].label}
+					points={scoreLabels[key].points}
+					value={values[key]}
+					error={errors[key]}
+				/>
 			{/each}
 
 			<label>

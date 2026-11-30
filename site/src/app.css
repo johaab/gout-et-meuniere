@@ -122,7 +122,6 @@ fieldset {
 }
 legend {
 	font-weight: 600;
-	font-size: var(--text-lg);
 	padding: 0 var(--space-1);
 }
 /* A choice group (radios, checkboxes, scores) reads like a single field:

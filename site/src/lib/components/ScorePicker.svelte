@@ -2,13 +2,25 @@
 	let {
 		name,
 		label,
+		points = [],
 		value,
 		error
-	}: { name: string; label: string; value?: string; error?: string } = $props();
+	}: {
+		name: string;
+		label: string;
+		points?: readonly string[];
+		value?: string;
+		error?: string;
+	} = $props();
 </script>
 
 <fieldset class="group">
 	<legend>{label}</legend>
+	{#if points.length}
+		<ul class="points hint">
+			{#each points as point (point)}<li>{point}</li>{/each}
+		</ul>
+	{/if}
 	<div class="options">
 		{#each [1, 2, 3, 4, 5] as n (n)}
 			<label>
@@ -21,6 +33,17 @@
 </fieldset>
 
 <style>
+	.points {
+		display: flex;
+		flex-wrap: wrap;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.points li + li::before {
+		content: '·';
+		padding: 0 var(--space-2);
+	}
 	.options {
 		display: flex;
 		gap: var(--space-2);
