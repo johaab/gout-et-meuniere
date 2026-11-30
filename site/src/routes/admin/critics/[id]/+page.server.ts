@@ -17,7 +17,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 			}
 		}
 	});
-	if (!found) error(404, 'Critique introuvable');
+	if (!found) error(404, 'Membre introuvable');
 	const visits = await db.query.visit.findMany({
 		where: eq(visit.createdBy, found.id),
 		orderBy: desc(visit.date),

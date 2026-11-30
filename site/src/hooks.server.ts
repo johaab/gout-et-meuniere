@@ -5,7 +5,7 @@ import { verifyAccessJwt } from '#lib/server/access.js';
 import { getOrCreateCritic, isAdmin } from '#lib/server/critic.js';
 
 // Must match the Access application's paths (infra/access.tf).
-const PROTECTED = ['/visits', '/me', '/admin'];
+const PROTECTED = ['/visits', '/me', '/admin', '/restaurants'];
 const DEV_EMAIL = 'dev@localhost'; // `dev` is false in production builds
 
 export const handle: Handle = async ({ event, resolve }) => {

@@ -2,11 +2,12 @@ import { fail, redirect } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.js';
 import { visit } from '#lib/server/db/schema.js';
 import { fieldErrors, formValues, visitSchema } from '#lib/server/validation.js';
-import { listRestaurants, toVisitColumns } from '#lib/server/visits.js';
+import { listRestaurants } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitsCrumb } from '#lib/crumbs.js';
 
-export const load: PageServerLoad = async () => ({
+export const load: PageServerLoad = async ({ url }) => ({
+	restaurantId: url.searchParams.get('restaurant') ?? '', // preselected after adding one
 	crumbs: [visitsCrumb, { href: '/visits/new', label: 'Nouvelle visite' }],
 	restaurants: await listRestaurants(),
 	today: new Date().toISOString().slice(0, 10)
@@ -20,7 +21,7 @@ export const actions: Actions = {
 
 		const [created] = await db
 			.insert(visit)
-			.values({ ...(await toVisitColumns(parsed.data)), createdBy: locals.critic!.id })
+			.values({ ...parsed.data, createdBy: locals.critic!.id })
 			.returning({ id: visit.id });
 		redirect(303, `/visits/${created.id}`);
 	}

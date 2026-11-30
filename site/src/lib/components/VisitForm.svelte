@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import TextArea from '#lib/components/TextArea.svelte';
 	import { cookings, sauces, starters } from '#lib/enums.js';
 	import {
@@ -24,7 +25,6 @@
 	} = $props();
 
 	const v = (key: string) => (values[key] as string | undefined) ?? '';
-	let restaurantId = $derived(v('restaurantId'));
 	let selectedSauces = $derived((values.sauces as string[] | undefined) ?? []);
 </script>
 
@@ -37,31 +37,19 @@
 		<legend>Où et quand</legend>
 		<label>
 			Restaurant
-			<select name="restaurantId" bind:value={restaurantId} required>
+			<select name="restaurantId" value={v('restaurantId')} required>
 				<option value="" disabled>Choisir…</option>
 				{#each restaurants as r (r.id)}
 					<option value={String(r.id)}>{r.name}</option>
 				{/each}
-				<option value="new">➕ Nouveau restaurant…</option>
 			</select>
 			{@render err('restaurantId')}
+			<span class="hint">
+				Absent de la liste ? <a href="/restaurants/new?next={page.url.pathname}"
+					>Ajouter un restaurant</a
+				>
+			</span>
 		</label>
-		{#if restaurantId === 'new'}
-			<label>
-				Nom du restaurant
-				<input name="newRestaurantName" value={v('newRestaurantName')} maxlength="100" required />
-				{@render err('newRestaurantName')}
-			</label>
-			<label>
-				Adresse
-				<input name="newRestaurantAddress" value={v('newRestaurantAddress')} maxlength="200" />
-			</label>
-			<label>
-				Site web
-				<input name="newRestaurantWebsite" type="url" value={v('newRestaurantWebsite')} />
-				{@render err('newRestaurantWebsite')}
-			</label>
-		{/if}
 		<label>
 			Date
 			<input name="date" type="date" value={v('date')} required />

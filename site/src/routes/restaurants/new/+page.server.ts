@@ -1,0 +1,26 @@
+import { fail, redirect } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.js';
+import { restaurant } from '#lib/server/db/schema.js';
+import { safeNext } from '#lib/server/redirect.js';
+import { fieldErrors, formValues, restaurantSchema } from '#lib/server/validation.js';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = () => ({
+	crumbs: [{ href: '/restaurants/new', label: 'Nouveau restaurant' }]
+});
+
+export const actions: Actions = {
+	default: async ({ request, url }) => {
+		const values = formValues(await request.formData()) as Record<string, string>;
+		const parsed = restaurantSchema.safeParse(values);
+		if (!parsed.success) return fail(400, { values, errors: fieldErrors(parsed.error) });
+
+		const [created] = await db
+			.insert(restaurant)
+			.values(parsed.data)
+			.returning({ id: restaurant.id });
+		// Back to the form we came from, with the new restaurant selected.
+		const next = safeNext(url.searchParams.get('next')) ?? '/visits/new';
+		redirect(303, `${next}?restaurant=${created.id}`);
+	}
+};

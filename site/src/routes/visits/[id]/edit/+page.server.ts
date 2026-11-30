@@ -3,13 +3,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { visit } from '#lib/server/db/schema.js';
 import { fieldErrors, formValues, visitSchema } from '#lib/server/validation.js';
-import {
-	canManage,
-	getVisit,
-	listRestaurants,
-	toFormValues,
-	toVisitColumns
-} from '#lib/server/visits.js';
+import { canManage, getVisit, listRestaurants, toFormValues } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
 
@@ -20,12 +14,16 @@ async function editableVisit(id: string, locals: App.Locals) {
 	return v;
 }
 
-export const load: PageServerLoad = async ({ params, locals }) => {
+export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const v = await editableVisit(params.id, locals);
 	return {
 		crumbs: [...visitCrumbs(v), { href: `/visits/${v.id}/edit`, label: 'Modifier' }],
 		id: v.id,
-		values: toFormValues(v),
+		values: {
+			...toFormValues(v),
+			// preselected after adding a restaurant
+			restaurantId: url.searchParams.get('restaurant') ?? String(v.restaurantId)
+		},
 		restaurants: await listRestaurants()
 	};
 };
@@ -37,10 +35,7 @@ export const actions: Actions = {
 		const parsed = visitSchema.safeParse(values);
 		if (!parsed.success) return fail(400, { values, errors: fieldErrors(parsed.error) });
 
-		await db
-			.update(visit)
-			.set(await toVisitColumns(parsed.data))
-			.where(eq(visit.id, v.id));
+		await db.update(visit).set(parsed.data).where(eq(visit.id, v.id));
 		redirect(303, `/visits/${v.id}`);
 	}
 };

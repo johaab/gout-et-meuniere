@@ -17,29 +17,27 @@ const optional = <T extends z.ZodType>(schema: T) =>
 		.optional()
 		.transform((v) => (v === '' || v === undefined ? null : (v as z.output<T>)));
 
-export const visitSchema = z
-	.object({
-		restaurantId: z.union([z.literal('new'), z.coerce.number().int().positive()]),
-		newRestaurantName: optionalText(100),
-		newRestaurantAddress: optionalText(200),
-		newRestaurantWebsite: optional(z.url({ protocol: /^https?$/ })),
-		date: z.iso.date(),
-		priceChf: optional(z.coerce.number().min(0).max(500)),
-		perchOrigin: optional(z.string().regex(/^[A-Z]{2}$/)),
-		hasFries: z
-			.enum(['', 'yes', 'no'])
-			.default('')
-			.transform((v) => (v ? v === 'yes' : null)),
-		otherSides: optionalText(200),
-		cooking: optional(z.enum(cookings)),
-		sauces: z.array(z.enum(sauces)),
-		starter: optional(z.enum(starters)),
-		preparationNotes: optionalText(500)
-	})
-	.refine((v) => v.restaurantId !== 'new' || v.newRestaurantName, {
-		path: ['newRestaurantName'],
-		message: 'Nom du restaurant requis.'
-	});
+export const restaurantSchema = z.object({
+	name: z.string().trim().min(1, 'Nom du restaurant requis.').max(100),
+	address: optionalText(200),
+	website: optional(z.url({ protocol: /^https?$/ }))
+});
+
+export const visitSchema = z.object({
+	restaurantId: z.coerce.number({ error: 'Choisis un restaurant.' }).int().positive(),
+	date: z.iso.date(),
+	priceChf: optional(z.coerce.number().min(0).max(500)),
+	perchOrigin: optional(z.string().regex(/^[A-Z]{2}$/)),
+	hasFries: z
+		.enum(['', 'yes', 'no'])
+		.default('')
+		.transform((v) => (v ? v === 'yes' : null)),
+	otherSides: optionalText(200),
+	cooking: optional(z.enum(cookings)),
+	sauces: z.array(z.enum(sauces)),
+	starter: optional(z.enum(starters)),
+	preparationNotes: optionalText(500)
+});
 
 const scoreError = { error: 'Choisis une note de 1 à 5.' };
 const score = z.coerce.number(scoreError).int(scoreError).min(1, scoreError).max(5, scoreError);

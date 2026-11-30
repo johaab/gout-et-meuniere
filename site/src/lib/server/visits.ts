@@ -1,9 +1,7 @@
 import { error } from '@sveltejs/kit';
-import type { z } from 'zod';
 import { eq } from 'drizzle-orm';
 import { db } from './db/index.js';
 import { restaurant, visit } from './db/schema.js';
-import type { visitSchema } from './validation.js';
 
 export async function getVisit(id: string) {
 	const found = await db.query.visit.findFirst({
@@ -31,25 +29,6 @@ export const toFormValues = (v: typeof visit.$inferSelect) => ({
 	starter: v.starter ?? '',
 	preparationNotes: v.preparationNotes ?? ''
 });
-
-/** Validated VisitForm data → visit columns (creating the restaurant if new). */
-export async function toVisitColumns(data: z.infer<typeof visitSchema>) {
-	const { restaurantId, newRestaurantName, newRestaurantAddress, newRestaurantWebsite, ...rest } =
-		data;
-	let id = restaurantId;
-	if (id === 'new') {
-		const [created] = await db
-			.insert(restaurant)
-			.values({
-				name: newRestaurantName!,
-				address: newRestaurantAddress,
-				website: newRestaurantWebsite
-			})
-			.returning({ id: restaurant.id });
-		id = created.id;
-	}
-	return { ...rest, restaurantId: id };
-}
 
 export const listRestaurants = () =>
 	db.query.restaurant.findMany({ columns: { id: true, name: true }, orderBy: restaurant.name });

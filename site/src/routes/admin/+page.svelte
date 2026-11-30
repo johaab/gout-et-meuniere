@@ -30,7 +30,7 @@
 	</section>
 
 	<section>
-		<h2>Critiques inscrits ({data.critics.length})</h2>
+		<h2>Membres ({data.critics.length})</h2>
 		<ul class="cards">
 			{#each data.critics as c (c.id)}
 				<li>
