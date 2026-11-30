@@ -1,5 +1,4 @@
 <script lang="ts">
-	import BackLink from '#lib/components/BackLink.svelte';
 	import { formatDate } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
@@ -8,10 +7,7 @@
 
 <main class="page">
 	<header class="page-header">
-		<div class="title-line">
-			<BackLink href="/me" />
-			<h1>Administration</h1>
-		</div>
+		<h1>Administration</h1>
 	</header>
 
 	<section>

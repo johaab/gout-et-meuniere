@@ -1,5 +1,4 @@
 <script lang="ts">
-	import BackLink from '#lib/components/BackLink.svelte';
 	import { enhance } from '$app/forms';
 	import ScorePicker from '#lib/components/ScorePicker.svelte';
 	import TextArea from '#lib/components/TextArea.svelte';
@@ -19,10 +18,7 @@
 
 <main class="page narrow">
 	<header class="page-header">
-		<div class="title-line">
-			<BackLink href="/visits/{data.visit.id}" />
-			<h1>Ma critique</h1>
-		</div>
+		<h1>Ma critique</h1>
 		<p><strong>{data.visit.restaurant}</strong> · {formatDate(data.visit.date)}</p>
 		<p class="hint">Notes de 1 (immangeable) à 5 (sublime).</p>
 	</header>
