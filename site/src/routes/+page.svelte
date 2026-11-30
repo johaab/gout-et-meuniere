@@ -10,7 +10,7 @@
 
 <style>
 	.home {
-		min-height: 100vh;
+		min-height: calc(100dvh - 3.75rem); /* minus the header */
 		box-sizing: border-box;
 		display: grid;
 		place-content: center;

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -11,4 +12,5 @@
 	<title>Goût&amp;Meunière</title>
 </svelte:head>
 
+<SiteHeader />
 {@render children()}
