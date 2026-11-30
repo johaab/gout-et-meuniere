@@ -7,17 +7,15 @@
 
 	const sections: { status: VisitStatus; title: string; empty: string }[] = [
 		{ status: 'open', title: 'Ouvertes aux critiques', empty: 'Aucune visite ouverte.' },
-		{ status: 'draft', title: 'En préparation', empty: 'Aucun brouillon.' },
 		{ status: 'closed', title: 'Terminées', empty: 'Aucune visite terminée.' }
 	];
 </script>
 
 <main class="page">
 	<header class="page-header">
-		<a class="back" href="/">← Accueil</a>
 		<h1>Visites</h1>
+		<p class="hint">Choisis une visite ouverte pour ajouter ta critique.</p>
 	</header>
-	<a class="button" href="/visits/new">+ Nouvelle visite</a>
 
 	{#each sections as section (section.status)}
 		{@const visits = data.visits.filter((v) => v.status === section.status)}
@@ -29,7 +27,7 @@
 				<ul class="cards">
 					{#each visits as v (v.id)}
 						<li>
-							<a class="card" href="/visits/{v.id}">
+							<a class={['card', v.status === 'closed' && 'closed']} href="/visits/{v.id}">
 								<strong>{v.restaurant}</strong>
 								<span class="hint">{formatDate(v.date)}</span>
 								<span class="hint">
@@ -48,3 +46,14 @@
 		</section>
 	{/each}
 </main>
+
+<style>
+	/* Finished visits: still reachable, visually in the background. */
+	.closed {
+		opacity: 0.55;
+		filter: grayscale(1);
+	}
+	.closed:hover {
+		opacity: 0.8;
+	}
+</style>

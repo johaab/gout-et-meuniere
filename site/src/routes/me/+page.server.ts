@@ -1,8 +1,8 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { and, eq, ne } from 'drizzle-orm';
+import { and, desc, eq, ne } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '#lib/server/db/index.js';
-import { critic } from '#lib/server/db/schema.js';
+import { critic, visit } from '#lib/server/db/schema.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const nicknameSchema = z
@@ -16,9 +16,21 @@ const nicknameSchema = z
 const safeNext = (next: string | null) =>
 	next?.startsWith('/') && !next.startsWith('//') ? next : null;
 
-export const load: PageServerLoad = ({ locals }) => ({
-	nickname: locals.critic!.nickname
-});
+export const load: PageServerLoad = async ({ locals }) => {
+	const me = locals.critic!;
+	// Drafts I can manage: mine, or all of them for admins.
+	const drafts = await db.query.visit.findMany({
+		where: locals.isAdmin
+			? eq(visit.status, 'draft')
+			: and(eq(visit.status, 'draft'), eq(visit.createdBy, me.id)),
+		orderBy: desc(visit.date),
+		with: { restaurant: { columns: { name: true } } }
+	});
+	return {
+		nickname: me.nickname,
+		drafts: drafts.map((d) => ({ id: d.id, date: d.date, restaurant: d.restaurant.name }))
+	};
+};
 
 export const actions: Actions = {
 	default: async ({ request, locals, url }) => {

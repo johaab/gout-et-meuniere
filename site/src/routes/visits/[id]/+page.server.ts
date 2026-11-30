@@ -39,6 +39,6 @@ export const actions: Actions = {
 		const v = await getVisit(params.id);
 		if (v.status !== 'draft' || !canManage(v, locals)) error(403, 'Action non autorisée.');
 		await db.delete(visit).where(eq(visit.id, v.id));
-		redirect(303, '/visits');
+		redirect(303, '/me');
 	}
 };

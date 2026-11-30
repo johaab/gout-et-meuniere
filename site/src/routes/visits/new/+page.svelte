@@ -7,7 +7,7 @@
 
 <main class="page narrow">
 	<header class="page-header">
-		<a class="back" href="/visits">← Visites</a>
+		<a class="back" href="/me">← Paramètres</a>
 		<h1>Nouvelle visite</h1>
 		<p class="hint">
 			Elle sera créée en brouillon ; ouvre-la ensuite pour que chacun puisse la critiquer.

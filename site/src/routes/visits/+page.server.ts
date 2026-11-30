@@ -1,10 +1,11 @@
-import { desc } from 'drizzle-orm';
+import { desc, ne } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { visit } from '#lib/server/db/schema.js';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const visits = await db.query.visit.findMany({
+		where: ne(visit.status, 'draft'), // drafts live in the settings page
 		orderBy: desc(visit.date),
 		with: { restaurant: { columns: { name: true } }, ratings: { columns: { criticId: true } } }
 	});

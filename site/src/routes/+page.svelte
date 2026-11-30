@@ -1,6 +1,7 @@
 <main class="home">
 	<h1>Goût&amp;Meunière</h1>
 	<p class="tagline">Filets de perche autour de Lausanne. Bientôt.</p>
+	<a class="button" href="/visits">Ajouter une critique</a>
 </main>
 
 <style>
@@ -20,5 +21,9 @@
 	.tagline {
 		color: var(--muted);
 		font-size: var(--text-lg);
+	}
+	.button {
+		justify-self: center;
+		margin-top: var(--space-4);
 	}
 </style>

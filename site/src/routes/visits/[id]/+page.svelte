@@ -20,7 +20,11 @@
 
 <main class="page">
 	<header class="page-header">
-		<a class="back" href="/visits">← Visites</a>
+		{#if v.status === 'draft'}
+			<a class="back" href="/me">← Paramètres</a>
+		{:else}
+			<a class="back" href="/visits">← Visites</a>
+		{/if}
 		<h1>{v.restaurant.name}</h1>
 		<p>{formatDate(v.date)}</p>
 		<span class={['badge', v.status === 'open' && 'accent']}>{statusLabels[v.status]}</span>
