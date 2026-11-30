@@ -37,9 +37,9 @@
 		{#if isAdmin}
 			<a
 				class="admin"
-				href="/me/admin"
+				href="/admin"
 				aria-label="Administration"
-				aria-current={page.url.pathname === '/me/admin' ? 'page' : undefined}
+				aria-current={page.url.pathname === '/admin' ? 'page' : undefined}
 			>
 				<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
 					<path
