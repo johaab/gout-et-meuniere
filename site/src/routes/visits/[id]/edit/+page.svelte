@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BackLink from '#lib/components/BackLink.svelte';
 	import VisitForm from '#lib/components/VisitForm.svelte';
 	import type { PageProps } from './$types';
 
@@ -7,7 +8,7 @@
 
 <main class="page narrow">
 	<header class="page-header">
-		<a class="back" href="/visits/{data.id}">← Retour à la visite</a>
+		<BackLink href="/visits/{data.id}" />
 		<h1>Modifier la visite</h1>
 	</header>
 	<VisitForm

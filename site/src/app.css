@@ -101,13 +101,6 @@ a {
 a:hover {
 	color: var(--accent);
 }
-.back {
-	display: inline-flex;
-	align-items: center;
-	min-height: var(--tap);
-	text-decoration: none;
-	color: var(--muted);
-}
 
 :focus-visible {
 	outline: 2px solid var(--accent);

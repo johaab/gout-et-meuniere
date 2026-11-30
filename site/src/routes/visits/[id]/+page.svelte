@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BackLink from '#lib/components/BackLink.svelte';
 	import { enhance } from '$app/forms';
 	import {
 		cookingLabels,
@@ -21,9 +22,9 @@
 <main class="page">
 	<header class="page-header">
 		{#if v.status === 'draft'}
-			<a class="back" href="/me">← Mon profil</a>
+			<BackLink href="/me" />
 		{:else}
-			<a class="back" href="/visits">← Visites</a>
+			<BackLink href="/visits" />
 		{/if}
 		<h1>{v.restaurant.name}</h1>
 		<p>{formatDate(v.date)}</p>
