@@ -1,12 +1,13 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.js';
 import { restaurant } from '#lib/server/db/schema.js';
+import { restaurantsCrumb } from '#lib/crumbs.js';
 import { safeNext } from '#lib/server/redirect.js';
 import { fieldErrors, formValues, restaurantSchema } from '#lib/server/validation.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => ({
-	crumbs: [{ href: '/restaurants/new', label: 'Nouveau restaurant' }]
+	crumbs: [restaurantsCrumb, { href: '/restaurants/new', label: 'Nouveau restaurant' }]
 });
 
 export const actions: Actions = {
@@ -19,8 +20,8 @@ export const actions: Actions = {
 			.insert(restaurant)
 			.values(parsed.data)
 			.returning({ id: restaurant.id });
-		// Back to the form we came from, with the new restaurant selected.
-		const next = safeNext(url.searchParams.get('next')) ?? '/visits/new';
-		redirect(303, `${next}?restaurant=${created.id}`);
+		// Back to the visit form we came from with the new restaurant selected, else to its page.
+		const next = safeNext(url.searchParams.get('next'));
+		redirect(303, next ? `${next}?restaurant=${created.id}` : `/restaurants/${created.id}`);
 	}
 };
