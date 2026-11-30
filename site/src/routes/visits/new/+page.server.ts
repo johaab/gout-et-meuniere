@@ -1,0 +1,25 @@
+import { fail, redirect } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.js';
+import { visit } from '#lib/server/db/schema.js';
+import { fieldErrors, formValues, visitSchema } from '#lib/server/validation.js';
+import { listRestaurants, toVisitColumns } from '#lib/server/visits.js';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async () => ({
+	restaurants: await listRestaurants(),
+	today: new Date().toISOString().slice(0, 10)
+});
+
+export const actions: Actions = {
+	default: async ({ request, locals }) => {
+		const values = formValues(await request.formData(), ['sauces']);
+		const parsed = visitSchema.safeParse(values);
+		if (!parsed.success) return fail(400, { values, errors: fieldErrors(parsed.error) });
+
+		const [created] = await db
+			.insert(visit)
+			.values({ ...(await toVisitColumns(parsed.data)), createdBy: locals.critic!.id })
+			.returning({ id: visit.id });
+		redirect(303, `/visits/${created.id}`);
+	}
+};

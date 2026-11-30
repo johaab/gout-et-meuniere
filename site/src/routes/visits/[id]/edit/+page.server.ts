@@ -1,0 +1,40 @@
+import { error, fail, redirect } from '@sveltejs/kit';
+import { eq } from 'drizzle-orm';
+import { db } from '#lib/server/db/index.js';
+import { visit } from '#lib/server/db/schema.js';
+import { fieldErrors, formValues, visitSchema } from '#lib/server/validation.js';
+import {
+	canManage,
+	getVisit,
+	listRestaurants,
+	toFormValues,
+	toVisitColumns
+} from '#lib/server/visits.js';
+import type { Actions, PageServerLoad } from './$types';
+
+// Editable while draft or open, by its creator or an admin.
+async function editableVisit(id: string, locals: App.Locals) {
+	const v = await getVisit(id);
+	if (v.status === 'closed' || !canManage(v, locals)) error(403, 'Modification non autorisée.');
+	return v;
+}
+
+export const load: PageServerLoad = async ({ params, locals }) => {
+	const v = await editableVisit(params.id, locals);
+	return { id: v.id, values: toFormValues(v), restaurants: await listRestaurants() };
+};
+
+export const actions: Actions = {
+	default: async ({ params, locals, request }) => {
+		const v = await editableVisit(params.id, locals);
+		const values = formValues(await request.formData(), ['sauces']);
+		const parsed = visitSchema.safeParse(values);
+		if (!parsed.success) return fail(400, { values, errors: fieldErrors(parsed.error) });
+
+		await db
+			.update(visit)
+			.set(await toVisitColumns(parsed.data))
+			.where(eq(visit.id, v.id));
+		redirect(303, `/visits/${v.id}`);
+	}
+};

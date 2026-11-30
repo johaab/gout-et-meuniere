@@ -1,0 +1,44 @@
+import { error, fail, redirect } from '@sveltejs/kit';
+import { eq } from 'drizzle-orm';
+import { db } from '#lib/server/db/index.js';
+import { visit } from '#lib/server/db/schema.js';
+import { canManage, getVisit } from '#lib/server/visits.js';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ params, locals }) => {
+	const v = await getVisit(params.id);
+	const me = locals.critic!.id;
+	return {
+		visit: {
+			...v,
+			creator: v.creator.nickname,
+			ratings: v.ratings.map((r) => ({
+				id: r.id,
+				nickname: r.critic.nickname,
+				mine: r.criticId === me
+			}))
+		},
+		canManage: canManage(v, locals),
+		isAdmin: locals.isAdmin
+	};
+};
+
+export const actions: Actions = {
+	// draft → open (manager), open → closed (manager), closed → open (admin only).
+	status: async ({ params, locals, request }) => {
+		const v = await getVisit(params.id);
+		const to = (await request.formData()).get('to');
+		const allowed =
+			(to === 'open' && v.status === 'draft' && canManage(v, locals)) ||
+			(to === 'closed' && v.status === 'open' && canManage(v, locals)) ||
+			(to === 'open' && v.status === 'closed' && locals.isAdmin);
+		if (!allowed) return fail(403, { error: 'Action non autorisée.' });
+		await db.update(visit).set({ status: to }).where(eq(visit.id, v.id));
+	},
+	delete: async ({ params, locals }) => {
+		const v = await getVisit(params.id);
+		if (v.status !== 'draft' || !canManage(v, locals)) error(403, 'Action non autorisée.');
+		await db.delete(visit).where(eq(visit.id, v.id));
+		redirect(303, '/visits');
+	}
+};

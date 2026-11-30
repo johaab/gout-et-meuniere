@@ -1,0 +1,22 @@
+import { desc } from 'drizzle-orm';
+import { db } from '#lib/server/db/index.js';
+import { visit } from '#lib/server/db/schema.js';
+import type { PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ locals }) => {
+	const visits = await db.query.visit.findMany({
+		orderBy: desc(visit.date),
+		with: { restaurant: { columns: { name: true } }, ratings: { columns: { criticId: true } } }
+	});
+	const me = locals.critic!.id;
+	return {
+		visits: visits.map((v) => ({
+			id: v.id,
+			date: v.date,
+			status: v.status,
+			restaurant: v.restaurant.name,
+			reviews: v.ratings.length,
+			reviewedByMe: v.ratings.some((r) => r.criticId === me)
+		}))
+	};
+};

@@ -1,0 +1,52 @@
+import { fail, redirect } from '@sveltejs/kit';
+import { db } from '#lib/server/db/index.js';
+import { rating } from '#lib/server/db/schema.js';
+import { fieldErrors, formValues, reviewSchema } from '#lib/server/validation.js';
+import { getVisit } from '#lib/server/visits.js';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ params, locals }) => {
+	const v = await getVisit(params.id);
+	const mine = v.ratings.find((r) => r.criticId === locals.critic!.id);
+	const asText = (n: number | null | undefined) => (n == null ? '' : String(n));
+	return {
+		visit: {
+			id: v.id,
+			date: v.date,
+			status: v.status,
+			hasFries: v.hasFries,
+			restaurant: v.restaurant.name
+		},
+		values: mine && {
+			fish: asText(mine.fish),
+			fries: asText(mine.fries),
+			sides: asText(mine.sides),
+			quantity: asText(mine.quantity),
+			value: asText(mine.value),
+			service: asText(mine.service),
+			filletCount: asText(mine.filletCount),
+			wouldReturn: mine.wouldReturn,
+			comment: mine.comment ?? '',
+			destiny: mine.destiny ?? ''
+		}
+	};
+};
+
+export const actions: Actions = {
+	default: async ({ params, locals, request }) => {
+		const v = await getVisit(params.id);
+		if (v.status !== 'open')
+			return fail(403, { error: 'Cette visite n’est pas ouverte aux critiques.' });
+
+		const values = formValues(await request.formData()) as Record<string, string>; // no multi-value fields
+		const parsed = reviewSchema.safeParse(values);
+		if (!parsed.success) return fail(400, { values, errors: fieldErrors(parsed.error) });
+
+		const data = { ...parsed.data, fries: v.hasFries === false ? null : parsed.data.fries };
+		await db
+			.insert(rating)
+			.values({ ...data, visitId: v.id, criticId: locals.critic!.id })
+			.onConflictDoUpdate({ target: [rating.visitId, rating.criticId], set: data });
+		redirect(303, `/visits/${v.id}`);
+	}
+};

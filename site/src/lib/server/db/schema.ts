@@ -1,5 +1,6 @@
-import { sql } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import { check, integer, real, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
+import { cookings, starters, visitStatuses, wouldReturnAnswers, type Sauce } from '../../enums.js';
 
 const timestamps = {
 	createdAt: integer('created_at', { mode: 'timestamp' })
@@ -28,11 +29,6 @@ export const restaurant = sqliteTable('restaurant', {
 	...timestamps
 });
 
-export const visitStatuses = ['draft', 'open', 'closed'] as const;
-export const cookings = ['meuniere', 'fried', 'other'] as const;
-export const sauces = ['tartare', 'lemon_butter', 'herb_butter', 'cream', 'none', 'other'] as const;
-export const starters = ['none', 'salad', 'soup', 'other'] as const;
-
 export const visit = sqliteTable('visit', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	restaurantId: integer('restaurant_id')
@@ -44,7 +40,7 @@ export const visit = sqliteTable('visit', {
 	hasFries: integer('has_fries', { mode: 'boolean' }),
 	otherSides: text('other_sides'),
 	cooking: text('cooking', { enum: cookings }),
-	sauces: text('sauces', { mode: 'json' }).$type<(typeof sauces)[number][]>(),
+	sauces: text('sauces', { mode: 'json' }).$type<Sauce[]>(),
 	starter: text('starter', { enum: starters }),
 	preparationNotes: text('preparation_notes'),
 	status: text('status', { enum: visitStatuses }).notNull().default('draft'),
@@ -53,8 +49,6 @@ export const visit = sqliteTable('visit', {
 		.references(() => critic.id),
 	...timestamps
 });
-
-export const wouldReturnAnswers = ['yes', 'maybe', 'no'] as const;
 
 const score = (name: string) => integer(name);
 const scoreCheck = (col: string) => sql.raw(`${col} IS NULL OR ${col} BETWEEN 1 AND 5`);
@@ -88,3 +82,16 @@ export const rating = sqliteTable(
 		)
 	]
 );
+
+// For relational queries (db.query.visit.findFirst({ with: { restaurant: true } })).
+export const criticRelations = relations(critic, ({ many }) => ({ ratings: many(rating) }));
+export const restaurantRelations = relations(restaurant, ({ many }) => ({ visits: many(visit) }));
+export const visitRelations = relations(visit, ({ one, many }) => ({
+	restaurant: one(restaurant, { fields: [visit.restaurantId], references: [restaurant.id] }),
+	creator: one(critic, { fields: [visit.createdBy], references: [critic.id] }),
+	ratings: many(rating)
+}));
+export const ratingRelations = relations(rating, ({ one }) => ({
+	visit: one(visit, { fields: [rating.visitId], references: [visit.id] }),
+	critic: one(critic, { fields: [rating.criticId], references: [critic.id] })
+}));

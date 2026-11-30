@@ -1,0 +1,70 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import ScorePicker from '#lib/components/ScorePicker.svelte';
+	import { wouldReturnAnswers } from '#lib/enums.js';
+	import { formatDate, scoreLabels, wouldReturnLabels } from '#lib/labels.js';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+	let values = $derived<Record<string, string>>(form?.values ?? data.values ?? {});
+	let errors = $derived<Record<string, string>>(form?.errors ?? {});
+	let scores = $derived(
+		(Object.keys(scoreLabels) as (keyof typeof scoreLabels)[]).filter(
+			(k) => k !== 'fries' || data.visit.hasFries !== false
+		)
+	);
+</script>
+
+<main class="page">
+	<p><a href="/visits/{data.visit.id}">← Retour à la visite</a></p>
+	<h1>Ma critique</h1>
+	<p><strong>{data.visit.restaurant}</strong> · {formatDate(data.visit.date)}</p>
+
+	{#if data.visit.status !== 'open'}
+		<p class="error">Cette visite n’est pas ouverte aux critiques.</p>
+	{:else}
+		{#if form?.error}<p class="error">{form.error}</p>{/if}
+		<form method="POST" class="stack" use:enhance>
+			<p class="hint">De 1 (immangeable) à 5 (sublime).</p>
+			{#each scores as key (key)}
+				<ScorePicker name={key} label={scoreLabels[key]} value={values[key]} error={errors[key]} />
+			{/each}
+
+			<label>
+				Nombre de filets dans mon assiette
+				<input name="filletCount" type="number" min="0" max="30" value={values.filletCount ?? ''} />
+				{#if errors.filletCount}<p class="error">{errors.filletCount}</p>{/if}
+			</label>
+
+			<fieldset>
+				<legend>Est-ce que tu y retournerais pour des filets de perche ?</legend>
+				<div class="actions">
+					{#each wouldReturnAnswers as a (a)}
+						<label class="inline">
+							<input
+								type="radio"
+								name="wouldReturn"
+								value={a}
+								checked={values.wouldReturn === a}
+								required
+							/>
+							{wouldReturnLabels[a]}
+						</label>
+					{/each}
+				</div>
+				{#if errors.wouldReturn}<p class="error">{errors.wouldReturn}</p>{/if}
+			</fieldset>
+
+			<label>
+				Commentaire
+				<textarea name="comment" rows="4" maxlength="2000">{values.comment ?? ''}</textarea>
+			</label>
+			<label>
+				À l’issue de cette dégustation, estimes-tu que ces perches ont accompli leur destinée ?
+				<textarea name="destiny" rows="2" maxlength="500">{values.destiny ?? ''}</textarea>
+			</label>
+
+			<button>Enregistrer ma critique</button>
+		</form>
+	{/if}
+</main>
