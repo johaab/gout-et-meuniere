@@ -20,7 +20,6 @@
 				<span class="label">Ajouter une visite</span>
 			</a>
 		</div>
-		<p class="hint">Choisis une visite ouverte pour ajouter ta critique.</p>
 	</header>
 
 	{#each sections as section (section.status)}
