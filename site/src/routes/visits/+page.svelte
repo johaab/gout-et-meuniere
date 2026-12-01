@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '#lib/components/Icon.svelte';
 	import type { VisitStatus } from '#lib/enums.js';
 	import { formatDate, reviewCount } from '#lib/labels.js';
 	import type { PageProps } from './$types';
@@ -15,10 +16,12 @@
 	<header class="page-header">
 		<div class="title-row">
 			<h1>Visites</h1>
-			<a class="button compact" href="/visits/new" aria-label="Ajouter une visite">
-				<span class="icon" aria-hidden="true">+</span>
-				<span class="label">Ajouter une visite</span>
-			</a>
+			<a
+				class="icon-button"
+				href="/visits/new"
+				aria-label="Ajouter une visite"
+				title="Ajouter une visite"><Icon name="plus" /></a
+			>
 		</div>
 	</header>
 

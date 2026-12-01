@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '#lib/components/Icon.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -8,10 +9,12 @@
 	<header class="page-header">
 		<div class="title-row">
 			<h1>Restaurants</h1>
-			<a class="button compact" href="/restaurants/new" aria-label="Ajouter un restaurant">
-				<span class="icon" aria-hidden="true">+</span>
-				<span class="label">Ajouter un restaurant</span>
-			</a>
+			<a
+				class="icon-button"
+				href="/restaurants/new"
+				aria-label="Ajouter un restaurant"
+				title="Ajouter un restaurant"><Icon name="plus" /></a
+			>
 		</div>
 	</header>
 
