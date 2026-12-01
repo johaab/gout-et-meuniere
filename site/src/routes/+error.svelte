@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ActionBar from '#lib/components/ActionBar.svelte';
 	import { page } from '$app/state';
 </script>
 
@@ -11,7 +12,8 @@
 	{:else}
 		<p class="joke">{page.error?.message}</p>
 	{/if}
-	<a class="button" href="/">Retour à l’accueil</a>
+	<a class="button wide-only" href="/">Retour à l’accueil</a>
+	<ActionBar><a class="button" href="/">Retour à l’accueil</a></ActionBar>
 </main>
 
 <style>

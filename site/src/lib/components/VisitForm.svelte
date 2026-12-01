@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import ActionBar from './ActionBar.svelte';
 	import { page } from '$app/state';
 	import ChoiceGroup from './ChoiceGroup.svelte';
 	import { dipSauces, fishSauces, preparations, sides, starters } from '#lib/enums.js';
@@ -28,6 +29,7 @@
 		errors?: Record<string, string>;
 		submitLabel: string;
 	} = $props();
+	const formId = $props.id();
 
 	const v = (key: string) => (values[key] as string | undefined) ?? '';
 	const list = (key: string) => (values[key] as string[] | undefined) ?? [];
@@ -38,7 +40,7 @@
 	{#if errors[key]}<span class="error">{errors[key]}</span>{/if}
 {/snippet}
 
-<form method="POST" class="stack" use:enhance>
+<form id={formId} method="POST" class="stack" use:enhance>
 	<fieldset>
 		<legend>Où et quand</legend>
 		<label>
@@ -171,5 +173,7 @@
 		/>
 	</fieldset>
 
-	<button>{submitLabel}</button>
+	<button class="wide-only">{submitLabel}</button>
 </form>
+
+<ActionBar><button form={formId}>{submitLabel}</button></ActionBar>

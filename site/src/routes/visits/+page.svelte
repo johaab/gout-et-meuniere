@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ActionBar from '#lib/components/ActionBar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import type { VisitStatus } from '#lib/enums.js';
 	import { formatDate, ratingCount } from '#lib/labels.js';
@@ -17,7 +18,7 @@
 		<div class="title-row">
 			<h1>Visites</h1>
 			<a
-				class="icon-button"
+				class="icon-button wide-only"
 				href="/visits/new"
 				aria-label="Ajouter une visite"
 				title="Ajouter une visite"><Icon name="plus" /></a
@@ -51,6 +52,10 @@
 			{/if}
 		</section>
 	{/each}
+	<ActionBar>
+		<a class="icon-button" href="/visits/new"><Icon name="plus" /><span>Ajouter une visite</span></a
+		>
+	</ActionBar>
 </main>
 
 <style>

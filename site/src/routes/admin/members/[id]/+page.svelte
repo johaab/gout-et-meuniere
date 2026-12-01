@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ActionBar from '#lib/components/ActionBar.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
 	import { formatDate, statusLabels, wouldReturnLabels } from '#lib/labels.js';
@@ -7,16 +8,23 @@
 	let { data }: PageProps = $props();
 </script>
 
+{#snippet pageActions(bar: boolean)}
+	<EditLink href="/admin/members/{data.member.id}/edit" label={data.member.name} />
+	{#if data.deletable}
+		<DeleteButton
+			action="?/delete"
+			id={data.member.id}
+			label={data.member.name}
+			text={bar ? 'Supprimer' : undefined}
+		/>
+	{/if}
+{/snippet}
+
 <main class="page">
 	<header class="page-header">
 		<div class="title-row">
 			<h1>{data.member.name}</h1>
-			<div class="icon-actions">
-				<EditLink href="/admin/members/{data.member.id}/edit" label={data.member.name} />
-				{#if data.deletable}
-					<DeleteButton action="?/delete" id={data.member.id} label={data.member.name} />
-				{/if}
-			</div>
+			<div class="icon-actions wide-only">{@render pageActions(false)}</div>
 		</div>
 		<p class="hint">{data.member.email}</p>
 		<p class="hint">Inscrit le {formatDate(data.member.since)}</p>
@@ -63,6 +71,7 @@
 			<p class="hint">Aucune visite créée.</p>
 		{/if}
 	</section>
+	<ActionBar>{@render pageActions(true)}</ActionBar>
 </main>
 
 <style>

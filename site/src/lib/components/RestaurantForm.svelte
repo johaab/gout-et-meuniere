@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import ActionBar from './ActionBar.svelte';
 
 	let {
 		values = {},
@@ -10,9 +11,10 @@
 		errors?: Record<string, string>;
 		submitLabel: string;
 	} = $props();
+	const formId = $props.id();
 </script>
 
-<form method="POST" class="stack" use:enhance>
+<form id={formId} method="POST" class="stack" use:enhance>
 	<label>
 		Nom
 		<input name="name" value={values.name ?? ''} minlength="2" maxlength="100" required />
@@ -38,5 +40,7 @@
 		/>
 		{#if errors.website}<span class="error">{errors.website}</span>{/if}
 	</label>
-	<button>{submitLabel}</button>
+	<button class="wide-only">{submitLabel}</button>
 </form>
+
+<ActionBar><button form={formId}>{submitLabel}</button></ActionBar>

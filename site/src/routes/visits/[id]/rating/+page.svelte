@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import ActionBar from '#lib/components/ActionBar.svelte';
 	import RatingFields from '#lib/components/RatingFields.svelte';
 	import { formatDate } from '#lib/labels.js';
 	import type { PageProps } from './$types';
@@ -17,14 +18,15 @@
 		<p class="error">Cette visite n’est pas ouverte aux avis.</p>
 	{:else}
 		{#if form?.error}<p class="error">{form.error}</p>{/if}
-		<form method="POST" class="stack" use:enhance>
+		<form id="rating-form" method="POST" class="stack" use:enhance>
 			<RatingFields
 				values={form?.values ?? data.values}
 				errors={form?.errors}
 				destinyAnswers={data.destinyAnswers}
 				friesApply={data.visit.friesApply}
 			/>
-			<button>Enregistrer mon avis</button>
+			<button class="wide-only">Enregistrer mon avis</button>
 		</form>
+		<ActionBar><button form="rating-form">Enregistrer mon avis</button></ActionBar>
 	{/if}
 </main>

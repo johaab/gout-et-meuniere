@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ActionBar from '#lib/components/ActionBar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import type { PageProps } from './$types';
 
@@ -10,7 +11,7 @@
 		<div class="title-row">
 			<h1>Restaurants</h1>
 			<a
-				class="icon-button"
+				class="icon-button wide-only"
 				href="/restaurants/new"
 				aria-label="Ajouter un restaurant"
 				title="Ajouter un restaurant"><Icon name="plus" /></a
@@ -33,4 +34,9 @@
 			{/each}
 		</ul>
 	</section>
+	<ActionBar>
+		<a class="icon-button" href="/restaurants/new"
+			><Icon name="plus" /><span>Ajouter un restaurant</span></a
+		>
+	</ActionBar>
 </main>

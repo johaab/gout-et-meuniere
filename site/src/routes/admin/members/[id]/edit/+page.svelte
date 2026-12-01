@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import ActionBar from '#lib/components/ActionBar.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -9,7 +10,7 @@
 	<header class="page-header">
 		<h1>Modifier le membre</h1>
 	</header>
-	<form method="POST" class="stack" use:enhance>
+	<form id="member-form" method="POST" class="stack" use:enhance>
 		<label>
 			Surnom
 			<input
@@ -22,6 +23,7 @@
 			/>
 			{#if form?.error}<span class="error">{form.error}</span>{/if}
 		</label>
-		<button>Enregistrer</button>
+		<button class="wide-only">Enregistrer</button>
 	</form>
+	<ActionBar><button form="member-form">Enregistrer</button></ActionBar>
 </main>

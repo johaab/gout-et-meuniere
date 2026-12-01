@@ -25,7 +25,9 @@
 			bottom: 0;
 			z-index: 5;
 			display: flex;
+			align-items: center;
 			justify-content: space-around;
+			gap: var(--space-2);
 			padding: var(--space-1) var(--space-3) calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
 			background: var(--surface);
 			border-top: 1px solid var(--line);
@@ -40,6 +42,15 @@
 			justify-items: center;
 			gap: 2px;
 			font-size: var(--text-sm);
+		}
+		/* A main action (save, add…) stretches across the bar. */
+		.action-bar :global(.button),
+		.action-bar :global(button:not(.icon-button)) {
+			flex: 1;
+			justify-content: center;
+		}
+		.action-bar :global(form) {
+			display: contents;
 		}
 	}
 </style>

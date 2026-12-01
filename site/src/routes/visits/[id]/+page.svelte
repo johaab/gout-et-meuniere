@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ActionBar from '#lib/components/ActionBar.svelte';
 	import { enhance } from '$app/forms';
 	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
@@ -24,39 +25,48 @@
 	let myRating = $derived(v.ratings.some((r) => r.mine));
 </script>
 
+{#snippet pageActions(bar: boolean)}
+	{#if data.canManage && v.status !== 'closed'}
+		<EditLink href="/visits/{v.id}/edit" label="la visite" />
+	{/if}
+	{#if v.status === 'open' && data.canManage}
+		<ConfirmIconButton
+			icon="lock"
+			text={bar ? 'Fermer' : undefined}
+			action="?/status"
+			fields={{ to: 'closed' }}
+			label="Fermer la visite"
+			question="Fermer la visite ?"
+			detail="Plus personne ne pourra donner ou modifier son avis. Seul un admin peut la rouvrir."
+			confirmLabel="Fermer"
+		/>
+	{:else if v.status === 'closed' && data.isAdmin}
+		<ConfirmIconButton
+			icon="unlock"
+			text={bar ? 'Rouvrir' : undefined}
+			action="?/status"
+			fields={{ to: 'open' }}
+			label="Rouvrir la visite"
+			question="Rouvrir la visite ?"
+			detail="Chacun pourra à nouveau donner ou modifier son avis."
+			confirmLabel="Rouvrir"
+		/>
+	{/if}
+	{#if data.deletable}
+		<DeleteButton
+			action="?/delete"
+			id={v.id}
+			label="la visite du {formatDate(v.date)}"
+			text={bar ? 'Supprimer' : undefined}
+		/>
+	{/if}
+{/snippet}
+
 <main class="page">
 	<header class="page-header">
 		<div class="title-row">
 			<h1>{v.restaurant.name}</h1>
-			<div class="icon-actions">
-				{#if data.canManage && v.status !== 'closed'}
-					<EditLink href="/visits/{v.id}/edit" label="la visite" />
-				{/if}
-				{#if v.status === 'open' && data.canManage}
-					<ConfirmIconButton
-						icon="lock"
-						action="?/status"
-						fields={{ to: 'closed' }}
-						label="Fermer la visite"
-						question="Fermer la visite ?"
-						detail="Plus personne ne pourra donner ou modifier son avis. Seul un admin peut la rouvrir."
-						confirmLabel="Fermer"
-					/>
-				{:else if v.status === 'closed' && data.isAdmin}
-					<ConfirmIconButton
-						icon="unlock"
-						action="?/status"
-						fields={{ to: 'open' }}
-						label="Rouvrir la visite"
-						question="Rouvrir la visite ?"
-						detail="Chacun pourra à nouveau donner ou modifier son avis."
-						confirmLabel="Rouvrir"
-					/>
-				{/if}
-				{#if data.deletable}
-					<DeleteButton action="?/delete" id={v.id} label="la visite du {formatDate(v.date)}" />
-				{/if}
-			</div>
+			<div class="icon-actions wide-only">{@render pageActions(false)}</div>
 		</div>
 		<p>{formatDate(v.date)}</p>
 		<span class={['badge', v.status === 'open' && 'accent']}>{statusLabels[v.status]}</span>
@@ -166,6 +176,7 @@
 			</section>
 		</div>
 	</div>
+	<ActionBar>{@render pageActions(true)}</ActionBar>
 </main>
 
 <style>

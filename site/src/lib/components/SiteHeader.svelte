@@ -37,6 +37,16 @@
 			<nav class="crumbs" aria-label="Fil d’Ariane">
 				<ol>
 					{#each page.data.crumbs as crumb, i (crumb.href)}
+						{#if i === page.data.crumbs.length - 1 && i > 0}
+							<!-- Phones: "…" stands for the hidden steps and leads to the previous one. -->
+							<li class="ellipsis">
+								<a
+									href={page.data.crumbs[i - 1].href}
+									aria-label="Retour à {page.data.crumbs[i - 1].label}"
+									title={page.data.crumbs[i - 1].label}>…</a
+								>
+							</li>
+						{/if}
 						<li>
 							{#if i === page.data.crumbs.length - 1}
 								<span aria-current="page">{crumb.label}</span>
@@ -118,10 +128,19 @@
 	.crumbs [aria-current] {
 		color: var(--ink);
 	}
-	/* Phones: only the current page after the brand. */
+	.ellipsis {
+		display: none;
+	}
+	/* Phones: brand › … › current page. */
 	@media (max-width: 47.99rem) {
-		.crumbs li:not(:last-child) {
+		.crumbs li:not(:last-child):not(.ellipsis) {
 			display: none;
+		}
+		.ellipsis {
+			display: flex;
+		}
+		.ellipsis a {
+			padding: 0 var(--space-1);
 		}
 	}
 	.right {
