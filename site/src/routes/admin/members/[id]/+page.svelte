@@ -56,7 +56,7 @@
 	</section>
 
 	<section>
-		<h2>Visites et brouillons créés ({data.visits.length})</h2>
+		<h2>Visites créées ({data.visits.length})</h2>
 		{#if data.visits.length}
 			<ul class="cards">
 				{#each data.visits as v (v.id)}
