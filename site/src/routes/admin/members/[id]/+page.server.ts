@@ -67,7 +67,7 @@ export const actions: Actions = {
 			db.query.visitAttendee.findFirst({ where: eq(visitAttendee.memberId, id) })
 		]);
 		if (anyRating || created || attending) {
-			error(409, 'Ce membre a des avis ou des visites, ou figure parmi des présents.');
+			error(409, 'Ce membre a des avis ou des visites, ou participe à une visite.');
 		}
 		await db.delete(member).where(eq(member.id, id));
 		redirect(303, '/admin?tab=members');

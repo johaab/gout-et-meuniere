@@ -21,7 +21,7 @@
 	{#if !data.visit.canRate}
 		<p class="error">
 			{data.visit.status === 'open'
-				? 'Seuls les présents de cette visite peuvent donner leur avis.'
+				? 'Seuls les participants à la visite peuvent donner leur avis. Contactez un admin si vous pensez qu’il s’agit d’une erreur.'
 				: 'Cette visite n’est pas ouverte aux avis.'}
 		</p>
 	{:else}

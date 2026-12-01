@@ -101,7 +101,7 @@
 		<ChoiceGroup
 			type="checkbox"
 			name="attendees"
-			legend="Présents (optionnel)"
+			legend="Participants (optionnel)"
 			hint="Pour savoir combien d’avis attendre."
 			options={members.map((m) => String(m.id))}
 			labels={Object.fromEntries(members.map((m) => [String(m.id), m.nickname ?? '']))}
