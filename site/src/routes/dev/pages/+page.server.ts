@@ -17,6 +17,7 @@ export const load: PageServerLoad = async () => {
 		byStatus(s) ? `/visits/${byStatus(s)}${suffix}` : undefined;
 	const pages: { title: string; path: string | undefined }[] = [
 		{ title: 'Accueil', path: '/' },
+		{ title: 'Le Perchomètre', path: '/rankings' },
 		{ title: 'Visites', path: '/visits' },
 		{ title: 'Nouvelle visite', path: '/visits/new' },
 		{ title: 'Visite ouverte', path: visitPath('open') },
