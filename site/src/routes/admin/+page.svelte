@@ -35,13 +35,13 @@
 		{#if data.tab === 'members'}
 			<table>
 				<thead>
-					<tr><th>Surnom</th><th>E-mail</th><th class="num">Avis</th><th></th></tr>
+					<tr><th>Surnom</th><th class="wide">E-mail</th><th class="num">Avis</th><th></th></tr>
 				</thead>
 				<tbody>
 					{#each data.members as m (m.id)}
 						<tr>
 							<td>{m.nickname}</td>
-							<td>{m.email}</td>
+							<td class="wide">{m.email}</td>
 							<td class="num">{m.reviews}</td>
 							<td class="row-actions">{@render open(`/admin/members/${m.id}`, m.nickname)}</td>
 						</tr>
@@ -51,13 +51,13 @@
 		{:else if data.tab === 'restaurants'}
 			<table>
 				<thead>
-					<tr><th>Nom</th><th>Adresse</th><th class="num">Visites</th><th></th></tr>
+					<tr><th>Nom</th><th class="wide">Adresse</th><th class="num">Visites</th><th></th></tr>
 				</thead>
 				<tbody>
 					{#each data.restaurants as r (r.id)}
 						<tr>
 							<td>{r.name}</td>
-							<td>{r.address ?? 'Non renseignée'}</td>
+							<td class="wide">{r.address ?? 'Non renseignée'}</td>
 							<td class="num">{r.visits}</td>
 							<td class="row-actions">
 								{@render open(`/restaurants/${r.id}`, r.name)}
@@ -70,7 +70,7 @@
 			<table>
 				<thead>
 					<tr>
-						<th>Date</th><th>Restaurant</th><th>Statut</th><th>Créée par</th>
+						<th>Date</th><th>Restaurant</th><th>Statut</th><th class="wide">Créée par</th>
 						<th class="num">Avis</th><th></th>
 					</tr>
 				</thead>
@@ -81,7 +81,7 @@
 							<td>{shortDate(v.date)}</td>
 							<td>{v.restaurant}</td>
 							<td>{statusLabels[v.status]}</td>
-							<td>{v.creator}</td>
+							<td class="wide">{v.creator}</td>
 							<td class="num">{v.expected ? `${v.reviews} / ${v.expected}` : v.reviews}</td>
 							<td class="row-actions">
 								{@render open(`/visits/${v.id}`, label)}
@@ -139,8 +139,15 @@
 		border-bottom-color: var(--accent);
 		font-weight: 600;
 	}
-	.table-wrap {
-		overflow-x: auto;
+	/* Phones: secondary columns hidden, text wraps, so no sideways scrolling. */
+	@media (max-width: 47.99rem) {
+		.wide {
+			display: none;
+		}
+		th,
+		td {
+			white-space: normal;
+		}
 	}
 	table {
 		width: 100%;
@@ -152,7 +159,7 @@
 	th,
 	td {
 		text-align: left;
-		padding: var(--space-1) var(--space-3);
+		padding: var(--space-1) var(--space-2);
 		border-bottom: 1px solid var(--line);
 		white-space: nowrap;
 	}

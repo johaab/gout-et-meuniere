@@ -3,6 +3,7 @@
 	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import {
 		describe,
 		dipSauceLabels,
@@ -11,6 +12,7 @@
 		sideLabels,
 		countryName,
 		formatDate,
+		mapsUrl,
 		starterLabels,
 		statusLabels,
 		wouldReturnLabels
@@ -97,10 +99,28 @@
 		<div class="side">
 			<section>
 				<h2>Le restaurant</h2>
-				<div class="card">
-					{#if v.restaurant.address}<p>{v.restaurant.address}</p>{/if}
+				<div class="card restaurant">
+					<div>
+						<a href="/restaurants/{v.restaurant.id}"><strong>{v.restaurant.name}</strong></a>
+						{#if v.restaurant.address}
+							<a
+								class="hint"
+								href={mapsUrl(v.restaurant.address)}
+								target="_blank"
+								rel="noopener noreferrer"
+								title="Voir sur Google Maps">{v.restaurant.address}</a
+							>
+						{/if}
+					</div>
 					{#if v.restaurant.website}
-						<a href={v.restaurant.website} rel="noopener noreferrer" target="_blank">Site web ↗</a>
+						<a
+							class="icon-button"
+							href={v.restaurant.website}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="Site web de {v.restaurant.name}"
+							title="Site web"><Icon name="globe" /></a
+						>
 					{/if}
 				</div>
 			</section>
@@ -156,6 +176,15 @@
 	}
 	dt {
 		color: var(--muted);
+	}
+	.restaurant {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+	}
+	.restaurant > div {
+		display: grid;
 	}
 	.waiting {
 		border-style: dashed;

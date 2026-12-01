@@ -18,25 +18,30 @@
 				<DeleteButton action="?/delete" id={r.id} {label} />
 			</div>
 		</div>
-		<p>
-			<a href="/visits/{r.visit.id}">{r.visit.restaurant}</a> · {formatDate(r.visit.date)}
+		<p class="meta">
+			<a href="/visits/{r.visit.id}">{r.visit.restaurant}</a>
+			<span class="sep" aria-hidden="true">·</span>
+			<span>{formatDate(r.visit.date)}</span>
 		</p>
 	</header>
 
-	<dl class="card">
-		{#each Object.entries(r.scores) as [key, score] (key)}
-			{#if score !== null}
-				<dt>{scoreLabels[key as keyof typeof scoreLabels].label}</dt>
-				<dd>{score} sur 5</dd>
-			{/if}
-		{/each}
-		<dt>Filets dans l’assiette</dt>
-		<dd>{r.filletCount ?? 'Non renseigné'}</dd>
-		<dt>Y retourner</dt>
-		<dd>{wouldReturnLabels[r.wouldReturn]}</dd>
-		<dt>Destinée</dt>
-		<dd>{r.destiny ?? 'Non renseignée'}</dd>
-	</dl>
+	<section>
+		<h2>Les notes</h2>
+		<dl class="card">
+			{#each Object.entries(r.scores) as [key, score] (key)}
+				{#if score !== null}
+					<dt>{scoreLabels[key as keyof typeof scoreLabels].label}</dt>
+					<dd>{score} sur 5</dd>
+				{/if}
+			{/each}
+			<dt>Filets dans l’assiette</dt>
+			<dd>{r.filletCount ?? 'Non renseigné'}</dd>
+			<dt>Y retourner</dt>
+			<dd>{wouldReturnLabels[r.wouldReturn]}</dd>
+			<dt>Destinée</dt>
+			<dd>{r.destiny ?? 'Non renseignée'}</dd>
+		</dl>
+	</section>
 
 	{#if r.comment}
 		<section>
@@ -47,6 +52,20 @@
 </main>
 
 <style>
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-2);
+	}
+	/* Phones: restaurant and date on their own lines. */
+	@media (max-width: 47.99rem) {
+		.meta {
+			display: grid;
+		}
+		.sep {
+			display: none;
+		}
+	}
 	dl {
 		grid-template-columns: max-content 1fr;
 		gap: var(--space-2) var(--space-3);

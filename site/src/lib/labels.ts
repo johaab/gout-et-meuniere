@@ -126,3 +126,7 @@ export const parseDay = (text: string) => {
 
 /** "2026-12-04" → "04 12 2026", the format people type. */
 export const toDayText = (iso: string) => iso.split('-').reverse().join(' ');
+
+/** Google Maps search for an address (opens the app on phones). */
+export const mapsUrl = (address: string) =>
+	`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;

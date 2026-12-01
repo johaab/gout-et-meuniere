@@ -1,7 +1,8 @@
 <script lang="ts">
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
-	import { formatDate, statusLabels } from '#lib/labels.js';
+	import Icon from '#lib/components/Icon.svelte';
+	import { formatDate, mapsUrl, statusLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -13,15 +14,29 @@
 		<div class="title-row">
 			<h1>{r.name}</h1>
 			<div class="icon-actions">
+				{#if r.website}
+					<a
+						class="icon-button"
+						href={r.website}
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label="Site web de {r.name}"
+						title="Site web"><Icon name="globe" /></a
+					>
+				{/if}
 				<EditLink href="/restaurants/{r.id}/edit" label={r.name} />
 				{#if data.deletable}
 					<DeleteButton action="?/delete" id={r.id} label={r.name} />
 				{/if}
 			</div>
 		</div>
-		{#if r.address}<p>{r.address}</p>{/if}
-		{#if r.website}
-			<a href={r.website} rel="noopener noreferrer" target="_blank">Site web ↗</a>
+		{#if r.address}
+			<a
+				href={mapsUrl(r.address)}
+				target="_blank"
+				rel="noopener noreferrer"
+				title="Voir sur Google Maps">{r.address}</a
+			>
 		{/if}
 	</header>
 	{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
