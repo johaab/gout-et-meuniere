@@ -1,15 +1,11 @@
 import { error } from '@sveltejs/kit';
 import { asc, desc } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
+import { reviewAverage } from '#lib/scores.js';
 import { critic, restaurant, visit } from '#lib/server/db/schema.js';
 import type { PageServerLoad } from './$types';
 
 const tabs = ['members', 'restaurants', 'visits', 'reviews'] as const;
-
-const average = (scores: (number | null)[]) => {
-	const given = scores.filter((n): n is number => n !== null);
-	return Math.round((given.reduce((a, b) => a + b, 0) / given.length) * 10) / 10;
-};
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.isAdmin) error(403, 'Réservé aux admins.');
@@ -66,7 +62,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				date: v.date,
 				restaurant: v.restaurant.name,
 				critic: r.critic.nickname ?? 'Sans surnom',
-				average: average([r.fish, r.fries, r.sides, r.quantity, r.value, r.service])
+				average: reviewAverage(r)
 			}))
 		)
 	};

@@ -6,6 +6,7 @@ import { nicknameSchema } from '#lib/server/validation.js';
 import { critic, rating, visit } from '#lib/server/db/schema.js';
 import type { Actions, PageServerLoad } from './$types';
 import { profileCrumb } from '#lib/crumbs.js';
+import { reviewAverage } from '#lib/scores.js';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const me = locals.critic!;
@@ -20,12 +21,6 @@ export const load: PageServerLoad = async ({ locals }) => {
 			with: { restaurant: { columns: { name: true } } }
 		})
 	]);
-	const average = (r: (typeof reviews)[number]) => {
-		const scores = [r.fish, r.fries, r.sides, r.quantity, r.value, r.service].filter(
-			(n): n is number => n !== null
-		);
-		return Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10;
-	};
 	return {
 		crumbs: [profileCrumb],
 		nickname: me.nickname,
@@ -35,7 +30,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 				restaurant: r.visit.restaurant.name,
 				date: r.visit.date,
 				status: r.visit.status,
-				average: average(r),
+				average: reviewAverage(r),
 				wouldReturn: r.wouldReturn
 			}))
 			.sort((a, b) => b.date.localeCompare(a.date)),

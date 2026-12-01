@@ -5,6 +5,7 @@ import { critic, visit } from '#lib/server/db/schema.js';
 import { canManage, getVisit } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
+import { reviewAverage } from '#lib/scores.js';
 
 // A draft by its manager, or any visit without reviews by an admin.
 const canDelete = (v: Awaited<ReturnType<typeof getVisit>>, locals: App.Locals) =>
@@ -29,11 +30,16 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		visit: {
 			...v,
 			creator: v.creator.nickname,
-			ratings: v.ratings.map((r) => ({
-				id: r.id,
-				nickname: r.critic.nickname,
-				mine: r.criticId === me
-			})),
+			// Mine first
+			ratings: v.ratings
+				.map((r) => ({
+					id: r.id,
+					nickname: r.critic.nickname,
+					mine: r.criticId === me,
+					average: reviewAverage(r),
+					wouldReturn: r.wouldReturn
+				}))
+				.sort((a, b) => Number(b.mine) - Number(a.mine)),
 			expected: v.attendees.length,
 			waiting: await waitingFor(v) // attendees who haven't reviewed yet
 		},

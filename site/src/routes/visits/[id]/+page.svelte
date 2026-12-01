@@ -8,7 +8,8 @@
 		formatDate,
 		sauceLabels,
 		starterLabels,
-		statusLabels
+		statusLabels,
+		wouldReturnLabels
 	} from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
@@ -38,10 +39,8 @@
 
 	<!-- One primary action, depending on the status. -->
 	<div class="actions">
-		{#if v.status === 'open'}
-			<a class="button" href="/visits/{v.id}/review">
-				{myReview ? 'Modifier ma critique' : 'Ajouter ma critique'}
-			</a>
+		{#if v.status === 'open' && !myReview}
+			<a class="button" href="/visits/{v.id}/review">Ajouter ma critique</a>
 		{:else if v.status === 'draft' && data.canManage}
 			<form method="POST" action="?/status" use:enhance>
 				<button name="to" value="open">Ouvrir aux critiques</button>
@@ -95,7 +94,23 @@
 				{#if v.ratings.length || v.waiting.length}
 					<ul class="cards">
 						{#each v.ratings as r (r.id)}
-							<li class="card">{r.nickname}{r.mine ? ' (toi)' : ''}</li>
+							{#if r.mine}
+								<li>
+									<svelte:element
+										this={v.status === 'open' ? 'a' : 'div'}
+										class="card"
+										href={v.status === 'open' ? `/visits/${v.id}/review` : undefined}
+									>
+										<strong>Ma critique</strong>
+										<span>
+											Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn]}
+										</span>
+										{#if v.status === 'open'}<span class="badge accent">Modifiable</span>{/if}
+									</svelte:element>
+								</li>
+							{:else}
+								<li class="card">{r.nickname}</li>
+							{/if}
 						{/each}
 						{#each v.waiting as w (w.id)}
 							<li class="card waiting">{w.nickname} <span class="hint">en attente</span></li>
