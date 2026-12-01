@@ -35,7 +35,11 @@
 		{#if data.tab === 'members'}
 			<table>
 				<thead>
-					<tr><th>Surnom</th><th class="wide">E-mail</th><th class="num">Avis</th><th></th></tr>
+					<tr
+						><th>Surnom</th><th class="wide">E-mail</th><th class="num">Avis</th><th
+							><span class="sr-only">Ouvrir</span></th
+						></tr
+					>
 				</thead>
 				<tbody>
 					{#each data.members as m (m.id)}
@@ -51,7 +55,11 @@
 		{:else if data.tab === 'restaurants'}
 			<table>
 				<thead>
-					<tr><th>Nom</th><th class="wide">Adresse</th><th class="num">Visites</th><th></th></tr>
+					<tr
+						><th>Nom</th><th class="wide">Adresse</th><th class="num">Visites</th><th
+							><span class="sr-only">Ouvrir</span></th
+						></tr
+					>
 				</thead>
 				<tbody>
 					{#each data.restaurants as r (r.id)}
@@ -72,7 +80,7 @@
 					<tr>
 						<th class="date">Date</th><th class="wide">Restaurant</th><th class="status">Statut</th
 						><th class="wide">Créée par</th>
-						<th class="num">Avis</th><th></th>
+						<th class="num">Avis</th><th><span class="sr-only">Ouvrir</span></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -97,7 +105,7 @@
 					<tr
 						><th class="date">Date</th><th class="wide">Restaurant</th><th>Membre</th><th
 							class="num wide">Moyenne</th
-						><th></th></tr
+						><th><span class="sr-only">Ouvrir</span></th></tr
 					>
 				</thead>
 				<tbody>

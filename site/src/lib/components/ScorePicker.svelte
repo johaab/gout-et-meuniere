@@ -13,9 +13,10 @@
 		value?: string;
 		error?: string;
 	} = $props();
+	const uid = $props.id();
 </script>
 
-<fieldset class="group">
+<fieldset class="group" aria-describedby={error ? `${uid}-error` : undefined}>
 	<legend>{label}</legend>
 	{#if points.length}
 		<ul class="points hint">
@@ -36,7 +37,7 @@
 			</label>
 		{/each}
 	</div>
-	{#if error}<span class="error">{error}</span>{/if}
+	{#if error}<span id="{uid}-error" class="error">{error}</span>{/if}
 </fieldset>
 
 <style>
@@ -95,12 +96,5 @@
 	label:has(input:focus-visible) {
 		outline: 2px solid var(--accent);
 		outline-offset: 2px;
-	}
-	.sr-only {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
 	}
 </style>

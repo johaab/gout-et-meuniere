@@ -19,6 +19,7 @@
 		readonly?: boolean;
 	} = $props();
 
+	const uid = $props.id();
 	let scores = $derived(
 		(Object.keys(scoreLabels) as (keyof typeof scoreLabels)[]).filter(
 			(k) => k !== 'fries' || friesApply
@@ -53,13 +54,16 @@
 				Nombre de filets dans l’assiette
 				<input
 					name="filletCount"
+					aria-invalid={errors.filletCount ? 'true' : undefined}
+					aria-describedby={errors.filletCount ? `${uid}-fillets` : undefined}
 					type="number"
 					min="1"
 					max="30"
 					inputmode="numeric"
 					value={values.filletCount ?? ''}
 				/>
-				{#if errors.filletCount}<span class="error">{errors.filletCount}</span>{/if}
+				{#if errors.filletCount}<span id="{uid}-fillets" class="error">{errors.filletCount}</span
+					>{/if}
 			</label>
 
 			<fieldset class="group">

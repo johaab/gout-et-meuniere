@@ -10,7 +10,7 @@
 	<header class="page-header">
 		<h1>{data.nickname ? `Bonjour ${data.nickname}` : 'Bienvenue !'}</h1>
 		{#if !data.nickname}
-			<p>Choisis un surnom : c'est lui qui apparaîtra sur le site, jamais ton e-mail.</p>
+			<p>Choisis un surnom : c’est lui qui apparaîtra sur le site, jamais ton e-mail.</p>
 		{/if}
 	</header>
 

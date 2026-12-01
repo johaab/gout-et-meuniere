@@ -33,11 +33,16 @@
 
 	const v = (key: string) => (values[key] as string | undefined) ?? '';
 	const list = (key: string) => (values[key] as string[] | undefined) ?? [];
+	// aria attributes linking a field to its error message
+	const invalid = (key: string) => ({
+		'aria-invalid': errors[key] ? ('true' as const) : undefined,
+		'aria-describedby': errors[key] ? `${formId}-${key}` : undefined
+	});
 	const other = (key: string) => ({ name: key, value: v(key), error: errors[key] });
 </script>
 
 {#snippet err(key: string)}
-	{#if errors[key]}<span class="error">{errors[key]}</span>{/if}
+	{#if errors[key]}<span id="{formId}-{key}" class="error">{errors[key]}</span>{/if}
 {/snippet}
 
 <form id={formId} method="POST" class="stack" use:enhance>
@@ -45,7 +50,7 @@
 		<legend>Où et quand</legend>
 		<label>
 			Restaurant
-			<select name="restaurantId" value={v('restaurantId')} required>
+			<select name="restaurantId" value={v('restaurantId')} required {...invalid('restaurantId')}>
 				<option value="" disabled>Choisir…</option>
 				{#each restaurants as r (r.id)}
 					<option value={String(r.id)}>{r.name}</option>
@@ -62,6 +67,7 @@
 			Date
 			<input
 				name="date"
+				{...invalid('date')}
 				value={v('date')}
 				inputmode="numeric"
 				placeholder="JJ MM AAAA"
@@ -82,6 +88,7 @@
 			Prix du menu (CHF)
 			<input
 				name="priceChf"
+				{...invalid('priceChf')}
 				type="number"
 				min="5"
 				max="200"
@@ -107,7 +114,7 @@
 		<legend>Le plat</legend>
 		<label>
 			Origine des perches
-			<select name="perchOrigin" value={v('perchOrigin')}>
+			<select name="perchOrigin" value={v('perchOrigin')} {...invalid('perchOrigin')}>
 				<option value="">On ne sait pas</option>
 				{#each perchOrigins as code (code)}
 					<option value={code}>{countryName(code)}</option>

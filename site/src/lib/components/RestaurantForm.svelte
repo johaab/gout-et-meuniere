@@ -17,8 +17,16 @@
 <form id={formId} method="POST" class="stack" use:enhance>
 	<label>
 		Nom
-		<input name="name" value={values.name ?? ''} minlength="2" maxlength="100" required />
-		{#if errors.name}<span class="error">{errors.name}</span>{/if}
+		<input
+			name="name"
+			value={values.name ?? ''}
+			minlength="2"
+			maxlength="100"
+			required
+			aria-invalid={errors.name ? 'true' : undefined}
+			aria-describedby={errors.name ? `${formId}-name` : undefined}
+		/>
+		{#if errors.name}<span id="{formId}-name" class="error">{errors.name}</span>{/if}
 	</label>
 	<label>
 		Adresse
@@ -27,8 +35,10 @@
 			value={values.address ?? ''}
 			maxlength="200"
 			placeholder="Rue, numéro, NPA localité"
+			aria-invalid={errors.address ? 'true' : undefined}
+			aria-describedby={errors.address ? `${formId}-address` : undefined}
 		/>
-		{#if errors.address}<span class="error">{errors.address}</span>{/if}
+		{#if errors.address}<span id="{formId}-address" class="error">{errors.address}</span>{/if}
 	</label>
 	<label>
 		Site web
@@ -37,8 +47,10 @@
 			inputmode="url"
 			value={values.website ?? ''}
 			placeholder="www.exemple.ch"
+			aria-invalid={errors.website ? 'true' : undefined}
+			aria-describedby={errors.website ? `${formId}-website` : undefined}
 		/>
-		{#if errors.website}<span class="error">{errors.website}</span>{/if}
+		{#if errors.website}<span id="{formId}-website" class="error">{errors.website}</span>{/if}
 	</label>
 	<button class="wide-only">{submitLabel}</button>
 </form>
