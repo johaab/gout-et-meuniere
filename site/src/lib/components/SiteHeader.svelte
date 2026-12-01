@@ -112,6 +112,10 @@
 	.crumbs li {
 		display: flex;
 		min-width: 0;
+		flex-shrink: 0;
+	}
+	.crumbs li:last-child {
+		flex-shrink: 1;
 	}
 	.crumbs li::before {
 		content: '›';
@@ -130,6 +134,7 @@
 	}
 	.ellipsis {
 		display: none;
+		flex-shrink: 0; /* never clipped: only the current page's name may be cut */
 	}
 	/* Phones: brand › … › current page. */
 	@media (max-width: 47.99rem) {

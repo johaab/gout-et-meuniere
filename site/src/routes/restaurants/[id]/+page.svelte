@@ -27,7 +27,7 @@
 			{#if r.address}
 				<a
 					class="icon-button"
-					href={mapsUrl(r.address)}
+					href={mapsUrl(r.name, r.address)}
 					target="_blank"
 					rel="noopener noreferrer"
 					aria-label="Voir {r.name} sur Google Maps"

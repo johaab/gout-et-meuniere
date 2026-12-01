@@ -118,7 +118,7 @@
 						{#if v.restaurant.address}
 							<a
 								class="icon-button"
-								href={mapsUrl(v.restaurant.address)}
+								href={mapsUrl(v.restaurant.name, v.restaurant.address)}
 								target="_blank"
 								rel="noopener noreferrer"
 								aria-label="Voir {v.restaurant.name} sur Google Maps"

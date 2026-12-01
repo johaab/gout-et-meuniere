@@ -26,7 +26,7 @@
 	<nav class="tabs" aria-label="Sections">
 		{#each tabs as t (t.id)}
 			<a href="?tab={t.id}" aria-current={data.tab === t.id ? 'page' : undefined}>
-				{t.label} <span class="hint count">{t.count}</span>
+				{t.label}
 			</a>
 		{/each}
 	</nav>
@@ -70,9 +70,8 @@
 			<table>
 				<thead>
 					<tr>
-						<th class="date">Date</th><th>Restaurant</th><th class="status">Statut</th><th
-							class="wide">Créée par</th
-						>
+						<th class="date">Date</th><th class="wide">Restaurant</th><th class="status">Statut</th
+						><th class="wide">Créée par</th>
 						<th class="num">Avis</th><th></th>
 					</tr>
 				</thead>
@@ -81,7 +80,7 @@
 						{@const label = `${v.restaurant}, ${shortDate(v.date)}`}
 						<tr>
 							<td>{shortDate(v.date)}</td>
-							<td class="truncate">{v.restaurant}</td>
+							<td class="truncate wide">{v.restaurant}</td>
 							<td>{statusLabels[v.status]}</td>
 							<td class="wide">{v.creator}</td>
 							<td class="num">{v.expected ? `${v.ratings} / ${v.expected}` : v.ratings}</td>
@@ -107,7 +106,7 @@
 							<td>{shortDate(r.date)}</td>
 							<td class="truncate">{r.restaurant}</td>
 							<td>{r.member}</td>
-							<td class="num">{r.average}</td>
+							<td class="num wide">{r.average}</td>
 							<td class="row-actions">
 								{@render open(`/admin/ratings/${r.id}`, label)}
 							</td>
@@ -128,8 +127,8 @@
 <style>
 	.tabs {
 		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-1);
+		flex-wrap: nowrap;
+		gap: 0;
 		border-bottom: 1px solid var(--line);
 	}
 	.tabs a {
@@ -137,7 +136,7 @@
 		align-items: center;
 		gap: var(--space-1);
 		min-height: var(--tap);
-		padding: 0 var(--space-3);
+		padding: 0 var(--space-2);
 		text-decoration: none;
 		border-bottom: 2px solid transparent;
 		margin-bottom: -1px;
@@ -149,8 +148,7 @@
 	}
 	/* Phones: secondary columns and tab counts hidden, long names cut with « … ». */
 	@media (max-width: 47.99rem) {
-		.wide,
-		.count {
+		.wide {
 			display: none;
 		}
 		table {
