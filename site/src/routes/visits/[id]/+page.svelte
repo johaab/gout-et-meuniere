@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
 	import {
@@ -28,25 +29,34 @@
 				{#if data.canManage && v.status !== 'closed'}
 					<EditLink href="/visits/{v.id}/edit" label="la visite" />
 				{/if}
+				{#if v.status === 'open' && data.canManage}
+					<ConfirmIconButton
+						icon="lock"
+						action="?/status"
+						fields={{ to: 'closed' }}
+						label="Fermer la visite"
+						question="Fermer la visite ?"
+						detail="Plus personne ne pourra ajouter ou modifier sa critique. Seul un admin peut la rouvrir."
+						confirmLabel="Fermer"
+					/>
+				{:else if v.status === 'closed' && data.isAdmin}
+					<ConfirmIconButton
+						icon="unlock"
+						action="?/status"
+						fields={{ to: 'open' }}
+						label="Rouvrir la visite"
+						question="Rouvrir la visite ?"
+						detail="Chacun pourra à nouveau ajouter ou modifier sa critique."
+						confirmLabel="Rouvrir"
+					/>
+				{/if}
 				{#if data.deletable}
 					<DeleteButton action="?/delete" id={v.id} label="la visite du {formatDate(v.date)}" />
 				{/if}
 			</div>
 		</div>
 		<p>{formatDate(v.date)}</p>
-		<!-- Status, with the transition the viewer may trigger next to it. -->
-		<div class="status">
-			<span class={['badge', v.status === 'open' && 'accent']}>{statusLabels[v.status]}</span>
-			<form method="POST" action="?/status" use:enhance>
-				{#if v.status === 'draft' && data.canManage}
-					<button class="small" name="to" value="open">Ouvrir aux critiques</button>
-				{:else if v.status === 'open' && data.canManage}
-					<button class="small secondary" name="to" value="closed">Fermer la visite</button>
-				{:else if v.status === 'closed' && data.isAdmin}
-					<button class="small secondary" name="to" value="open">Rouvrir</button>
-				{/if}
-			</form>
-		</div>
+		<span class={['badge', v.status === 'open' && 'accent']}>{statusLabels[v.status]}</span>
 		<p class="hint">Créée par {v.creator}</p>
 	</header>
 
@@ -54,6 +64,10 @@
 	<div class="actions">
 		{#if v.status === 'open' && !myReview}
 			<a class="button" href="/visits/{v.id}/review">Ajouter ma critique</a>
+		{:else if v.status === 'draft' && data.canManage}
+			<form method="POST" action="?/status" use:enhance>
+				<button name="to" value="open">Ouvrir aux critiques</button>
+			</form>
 		{/if}
 	</div>
 	{#if form?.error}<p class="error">{form.error}</p>{/if}
@@ -147,12 +161,6 @@
 	}
 	dt {
 		color: var(--muted);
-	}
-	.status {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-2);
 	}
 	.waiting {
 		border-style: dashed;
