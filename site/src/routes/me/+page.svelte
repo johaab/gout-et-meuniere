@@ -19,6 +19,7 @@
 			<h2 id="nickname-title">Mon surnom</h2>
 			<!-- No button: saved on change (leaving the field) or Enter. -->
 			<form
+				class="card"
 				method="POST"
 				use:enhance={() =>
 					({ update }) =>
@@ -100,12 +101,6 @@
 </main>
 
 <style>
-	/* Nickname is short: give the lists the wider column. */
-	@media (min-width: 48rem) {
-		.columns {
-			grid-template-columns: 2fr 3fr;
-		}
-	}
 	.side {
 		display: grid;
 		gap: var(--space-5);
