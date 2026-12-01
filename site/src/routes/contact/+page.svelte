@@ -1,7 +1,3 @@
-<svelte:head>
-	<title>Contact · Goût&amp;Meunière</title>
-</svelte:head>
-
 <main class="page narrow">
 	<header class="page-header">
 		<h1>Contact</h1>
