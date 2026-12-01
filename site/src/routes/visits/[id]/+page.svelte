@@ -81,7 +81,7 @@
 
 	<!-- One primary action, depending on the status. -->
 	<div class="actions">
-		{#if v.status === 'open' && !myRating}
+		{#if data.canRate && !myRating}
 			<a class="button" href="/visits/{v.id}/rating">Donner mon avis</a>
 		{:else if v.status === 'draft' && data.canManage}
 			<form method="POST" action="?/status" use:enhance>
@@ -89,7 +89,7 @@
 			</form>
 		{/if}
 	</div>
-	{#if form?.error}<p class="error">{form.error}</p>{/if}
+	{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
 
 	<div class="columns">
 		<section>
@@ -159,7 +159,7 @@
 									>
 										<strong>Mon avis</strong>
 										<span>
-											Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn]}
+											Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn!]}
 										</span>
 										{#if v.status === 'open'}<span class="badge accent">Modifiable</span>{/if}
 									</svelte:element>

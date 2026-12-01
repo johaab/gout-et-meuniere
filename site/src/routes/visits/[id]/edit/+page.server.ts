@@ -8,7 +8,7 @@ import {
 	getVisit,
 	listMembers,
 	listRestaurants,
-	saveAttendees,
+	replaceAttendees,
 	toFormValues,
 	visitErrors
 } from '#lib/server/visits.js';
@@ -47,8 +47,10 @@ export const actions: Actions = {
 		if (dbErrors) return fail(400, { values, errors: dbErrors });
 
 		const { attendees, ...columns } = parsed.data;
-		await db.update(visit).set(columns).where(eq(visit.id, v.id));
-		await saveAttendees(v.id, attendees);
+		await db.batch([
+			db.update(visit).set(columns).where(eq(visit.id, v.id)),
+			...replaceAttendees(v.id, attendees)
+		]);
 		redirect(303, `/visits/${v.id}`);
 	}
 };

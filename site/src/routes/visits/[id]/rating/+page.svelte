@@ -18,10 +18,14 @@
 		</p>
 	</header>
 
-	{#if data.visit.status !== 'open'}
-		<p class="error">Cette visite n’est pas ouverte aux avis.</p>
+	{#if !data.visit.canRate}
+		<p class="error">
+			{data.visit.status === 'open'
+				? 'Seuls les présents de cette visite peuvent donner leur avis.'
+				: 'Cette visite n’est pas ouverte aux avis.'}
+		</p>
 	{:else}
-		{#if form?.error}<p class="error">{form.error}</p>{/if}
+		{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
 		<form id="rating-form" method="POST" class="stack" use:enhance>
 			<RatingFields
 				values={form?.values ?? data.values}

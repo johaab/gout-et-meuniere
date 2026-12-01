@@ -42,7 +42,7 @@
 								<span class="hint">
 									{ratingCount(v.ratings, v.expected)}{v.ratedByMe ? ' · dont le tien' : ''}
 								</span>
-								{#if v.status === 'open' && !v.ratedByMe}
+								{#if v.canRate && !v.ratedByMe}
 									<span class="badge accent">Avis attendu</span>
 								{/if}
 							</a>
@@ -61,7 +61,7 @@
 <style>
 	/* Finished visits: still reachable, visually in the background. */
 	.closed {
-		opacity: 0.55;
+		opacity: 0.75;
 		filter: grayscale(1);
 	}
 	.closed:hover {

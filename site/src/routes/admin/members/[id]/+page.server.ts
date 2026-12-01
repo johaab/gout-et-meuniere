@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
-import { member, rating, visit } from '#lib/server/db/schema.js';
+import { member, rating, visit, visitAttendee } from '#lib/server/db/schema.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
@@ -23,6 +23,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		orderBy: desc(visit.date),
 		with: { restaurant: { columns: { name: true } } }
 	});
+	const attending = await db.query.visitAttendee.findFirst({
+		where: eq(visitAttendee.memberId, found.id)
+	});
 	const name = found.nickname ?? 'Sans surnom';
 	return {
 		crumbs: [
@@ -36,7 +39,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 			since: found.createdAt.toISOString().slice(0, 10)
 		},
 		// Only someone with no ratings and no visits; they come back on their next login if still allowed.
-		deletable: found.ratings.length === 0 && visits.length === 0,
+		deletable: found.ratings.length === 0 && visits.length === 0 && !attending,
 		ratings: found.ratings
 			.map((r) => ({
 				visitId: r.visitId,
@@ -61,11 +64,14 @@ export const actions: Actions = {
 	delete: async ({ locals, params }) => {
 		if (!locals.isAdmin) error(403, 'Réservé aux admins.');
 		const id = Number(params.id);
-		const [anyRating, created] = await Promise.all([
+		const [anyRating, created, attending] = await Promise.all([
 			db.query.rating.findFirst({ where: eq(rating.memberId, id) }),
-			db.query.visit.findFirst({ where: eq(visit.createdBy, id) })
+			db.query.visit.findFirst({ where: eq(visit.createdBy, id) }),
+			db.query.visitAttendee.findFirst({ where: eq(visitAttendee.memberId, id) })
 		]);
-		if (anyRating || created) error(409, 'Ce membre a des avis ou des visites.');
+		if (anyRating || created || attending) {
+			error(409, 'Ce membre a des avis ou des visites, ou figure parmi des présents.');
+		}
 		await db.delete(member).where(eq(member.id, id));
 		redirect(303, '/admin?tab=members');
 	}

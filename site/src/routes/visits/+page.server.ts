@@ -1,6 +1,7 @@
 import { desc, ne } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { visit } from '#lib/server/db/schema.js';
+import { canRate } from '#lib/server/visits.js';
 import type { PageServerLoad } from './$types';
 import { visitsCrumb } from '#lib/crumbs.js';
 
@@ -24,7 +25,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 			restaurant: v.restaurant.name,
 			ratings: v.ratings.length,
 			expected: v.attendees.length,
-			ratedByMe: v.ratings.some((r) => r.memberId === me)
+			ratedByMe: v.ratings.some((r) => r.memberId === me),
+			canRate: canRate(v, me)
 		}))
 	};
 };

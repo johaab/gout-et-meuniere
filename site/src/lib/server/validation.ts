@@ -93,6 +93,7 @@ export const visitSchema = z
 		starterOther: optionalText(100),
 		attendees: z
 			.array(z.coerce.number().int().positive())
+			.max(50, '50 présents maximum.')
 			.default([])
 			.transform((ids) => [...new Set(ids)])
 	})

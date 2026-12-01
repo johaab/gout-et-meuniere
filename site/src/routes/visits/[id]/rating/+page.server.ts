@@ -5,12 +5,13 @@ import { db } from '#lib/server/db/index.js';
 import { destinyAnswer, rating } from '#lib/server/db/schema.js';
 import { fieldErrors, formValues, ratingSchema } from '#lib/server/validation.js';
 import { listDestinyAnswers, toRatingValues } from '#lib/server/ratings.js';
-import { getVisit } from '#lib/server/visits.js';
+import { assertVisible, canRate, getVisit } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
+	assertVisible(v, locals);
 	const mine = v.ratings.find((r) => r.memberId === locals.member!.id);
 	const destinyAnswers = await listDestinyAnswers();
 	return {
@@ -20,6 +21,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			id: v.id,
 			date: v.date,
 			status: v.status,
+			canRate: canRate(v, locals.member!.id),
 			friesApply: friesApply(v.sides),
 			restaurant: v.restaurant.name
 		},
@@ -30,8 +32,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 export const actions: Actions = {
 	default: async ({ params, locals, request }) => {
 		const v = await getVisit(params.id);
-		if (v.status !== 'open')
-			return fail(403, { error: 'Cette visite n’est pas ouverte aux avis.' });
+		if (!canRate(v, locals.member!.id)) {
+			return fail(403, { error: 'Cette visite n’est pas ouverte à ton avis.' });
+		}
 
 		const values = formValues(await request.formData()) as Record<string, string>; // no multi-value fields
 		const parsed = ratingSchema.safeParse(values);

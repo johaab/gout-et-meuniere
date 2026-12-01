@@ -1,8 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { visit } from '#lib/server/db/schema.js';
 import { fieldErrors, formValues, visitSchema } from '#lib/server/validation.js';
-import { listMembers, listRestaurants, saveAttendees, visitErrors } from '#lib/server/visits.js';
+import { listMembers, listRestaurants, replaceAttendees, visitErrors } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitsCrumb } from '#lib/crumbs.js';
 import { toDayText } from '#lib/labels.js';
@@ -28,7 +29,12 @@ export const actions: Actions = {
 			.insert(visit)
 			.values({ ...columns, createdBy: locals.member!.id })
 			.returning({ id: visit.id });
-		await saveAttendees(created.id, attendees);
+		try {
+			if (attendees.length) await db.batch(replaceAttendees(created.id, attendees));
+		} catch (e) {
+			await db.delete(visit).where(eq(visit.id, created.id)); // no half-created visit
+			throw e;
+		}
 		redirect(303, `/visits/${created.id}`);
 	}
 };
