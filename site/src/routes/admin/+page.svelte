@@ -95,7 +95,8 @@
 			<table>
 				<thead>
 					<tr
-						><th class="date">Date</th><th>Restaurant</th><th>Membre</th><th class="num">Moyenne</th
+						><th class="date">Date</th><th class="wide">Restaurant</th><th>Membre</th><th
+							class="num">Moyenne</th
 						><th></th></tr
 					>
 				</thead>
@@ -104,7 +105,7 @@
 						{@const label = `l’avis de ${r.member} (${r.restaurant})`}
 						<tr>
 							<td>{shortDate(r.date)}</td>
-							<td class="truncate">{r.restaurant}</td>
+							<td class="truncate wide">{r.restaurant}</td>
 							<td>{r.member}</td>
 							<td class="num wide">{r.average}</td>
 							<td class="row-actions">
