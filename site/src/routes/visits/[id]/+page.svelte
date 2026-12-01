@@ -22,6 +22,12 @@
 
 	let { data, form }: PageProps = $props();
 	let v = $derived(data.visit);
+	// "1/3 avis remplis" when attendees are known, else "2 avis remplis".
+	let filled = $derived(
+		v.expected
+			? `${v.ratings.length}/${v.expected} avis remplis`
+			: `${v.ratings.length} avis rempli${v.ratings.length > 1 ? 's' : ''}`
+	);
 	let myRating = $derived(v.ratings.some((r) => r.mine));
 </script>
 
@@ -173,10 +179,7 @@
 				{/if}
 				{#if v.ratings.length || v.expected}
 					<p class="hint">
-						{v.expected ? `${v.ratings.length}/${v.expected}` : v.ratings.length} avis rempli{v
-							.ratings.length > 1
-							? 's'
-							: ''}
+						{filled}
 					</p>
 				{/if}
 			</section>
