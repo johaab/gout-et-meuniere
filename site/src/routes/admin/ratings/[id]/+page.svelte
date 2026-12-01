@@ -41,20 +41,3 @@
 	/>
 	<ActionBar>{@render pageActions(true)}</ActionBar>
 </main>
-
-<style>
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 var(--space-2);
-	}
-	/* Phones: restaurant and date on their own lines. */
-	@media (max-width: 47.99rem) {
-		.meta {
-			display: grid;
-		}
-		.sep {
-			display: none;
-		}
-	}
-</style>

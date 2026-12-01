@@ -11,7 +11,11 @@
 <main class="page">
 	<header class="page-header">
 		<h1>Mon avis</h1>
-		<p><strong>{data.visit.restaurant}</strong> · {formatDate(data.visit.date)}</p>
+		<p class="meta">
+			<strong>{data.visit.restaurant}</strong>
+			<span class="sep" aria-hidden="true">·</span>
+			<span>{formatDate(data.visit.date)}</span>
+		</p>
 	</header>
 
 	{#if data.visit.status !== 'open'}
