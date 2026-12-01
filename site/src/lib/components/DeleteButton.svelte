@@ -1,7 +1,8 @@
 <script lang="ts">
 	import ConfirmIconButton from './ConfirmIconButton.svelte';
 
-	let { action, id, label }: { action: string; id: number; label: string } = $props();
+	let { action, id, label, text }: { action: string; id: number; label: string; text?: string } =
+		$props();
 </script>
 
 <ConfirmIconButton
@@ -13,4 +14,5 @@
 	detail="Cette action est définitive."
 	confirmLabel="Supprimer"
 	danger
+	{text}
 />

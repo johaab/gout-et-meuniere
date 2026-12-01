@@ -11,7 +11,8 @@
 		question,
 		detail,
 		confirmLabel,
-		danger = false
+		danger = false,
+		text
 	}: {
 		icon: 'trash' | 'lock' | 'unlock';
 		action: string;
@@ -21,6 +22,7 @@
 		detail?: string;
 		confirmLabel: string;
 		danger?: boolean;
+		text?: string; // visible label next to the icon (action bar)
 	} = $props();
 
 	const uid = $props.id();
@@ -33,7 +35,7 @@
 	title={label}
 	onclick={() => dialog.showModal()}
 >
-	<Icon name={icon} />
+	<Icon name={icon} />{#if text}<span>{text}</span>{/if}
 </button>
 
 <dialog bind:this={dialog} aria-labelledby="q-{uid}">

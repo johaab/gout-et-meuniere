@@ -351,3 +351,9 @@ fieldset:disabled input:checked {
 fieldset:disabled label {
 	cursor: default;
 }
+/* Shown on wide screens only (phones use the bottom action bar). */
+@media (max-width: 47.99rem) {
+	.wide-only {
+		display: none !important;
+	}
+}

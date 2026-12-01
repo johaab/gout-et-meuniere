@@ -102,26 +102,30 @@
 				<div class="card restaurant">
 					<div>
 						<a href="/restaurants/{v.restaurant.id}"><strong>{v.restaurant.name}</strong></a>
+						{#if v.restaurant.address}<span class="hint">{v.restaurant.address}</span>{/if}
+					</div>
+					<div class="icon-actions">
 						{#if v.restaurant.address}
 							<a
-								class="hint"
+								class="icon-button"
 								href={mapsUrl(v.restaurant.address)}
 								target="_blank"
 								rel="noopener noreferrer"
-								title="Voir sur Google Maps">{v.restaurant.address}</a
+								aria-label="Voir {v.restaurant.name} sur Google Maps"
+								title="Google Maps"><Icon name="pin" /></a
+							>
+						{/if}
+						{#if v.restaurant.website}
+							<a
+								class="icon-button"
+								href={v.restaurant.website}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label="Site web de {v.restaurant.name}"
+								title="Site web"><Icon name="globe" /></a
 							>
 						{/if}
 					</div>
-					{#if v.restaurant.website}
-						<a
-							class="icon-button"
-							href={v.restaurant.website}
-							target="_blank"
-							rel="noopener noreferrer"
-							aria-label="Site web de {v.restaurant.name}"
-							title="Site web"><Icon name="globe" /></a
-						>
-					{/if}
 				</div>
 			</section>
 
