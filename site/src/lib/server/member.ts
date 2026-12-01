@@ -1,7 +1,9 @@
+import { error } from '@sveltejs/kit';
 import { env } from 'cloudflare:workers';
-import { eq } from 'drizzle-orm';
+import { and, eq, ne, sql } from 'drizzle-orm';
 import { db } from './db/index.js';
 import { member } from './db/schema.js';
+import { nicknameSchema } from './validation.js';
 
 export type Member = typeof member.$inferSelect;
 
@@ -26,3 +28,21 @@ export const isAdmin = (email: string) => emails(env.ADMIN_EMAILS).includes(emai
  */
 export const isAllowed = (email: string) =>
 	isAdmin(email) || emails(env.CRITIC_EMAILS).includes(email);
+
+/** The logged-in member on a protected route (the hook guarantees it, this fails closed). */
+export function currentMember(locals: App.Locals) {
+	if (!locals.member) error(403, 'Accès refusé');
+	return locals.member;
+}
+
+/** Validates and saves a nickname (unique, ignoring case). Returns an error message or null. */
+export async function saveNickname(memberId: number, raw: string) {
+	const parsed = nicknameSchema.safeParse(raw);
+	if (!parsed.success) return parsed.error.issues[0].message;
+	const taken = await db.query.member.findFirst({
+		where: and(sql`lower(${member.nickname}) = lower(${parsed.data})`, ne(member.id, memberId))
+	});
+	if (taken) return 'Ce surnom est déjà pris.';
+	await db.update(member).set({ nickname: parsed.data }).where(eq(member.id, memberId));
+	return null;
+}

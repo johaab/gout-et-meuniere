@@ -15,12 +15,7 @@
 		text={bar ? 'Modifier' : undefined}
 	/>
 	{#if data.deletable}
-		<DeleteButton
-			action="?/delete"
-			id={data.member.id}
-			label={data.member.name}
-			text={bar ? 'Supprimer' : undefined}
-		/>
+		<DeleteButton action="?/delete" label={data.member.name} text={bar ? 'Supprimer' : undefined} />
 	{/if}
 {/snippet}
 

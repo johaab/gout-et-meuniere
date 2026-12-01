@@ -75,7 +75,7 @@
 		transition: fill 0.15s;
 	}
 	.eye {
-		fill: #fff;
+		fill: var(--surface);
 	}
 	/* Selected fish and the ones before it are teal. */
 	label:has(input:checked) svg,

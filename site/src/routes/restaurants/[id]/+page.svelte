@@ -17,7 +17,7 @@
 			<div class="icon-actions wide-only">
 				<EditLink href="/restaurants/{r.id}/edit" label={r.name} />
 				{#if data.deletable}
-					<DeleteButton action="?/delete" id={r.id} label={r.name} />
+					<DeleteButton action="?/delete" label={r.name} />
 				{/if}
 			</div>
 		</div>
@@ -71,7 +71,7 @@
 	<ActionBar>
 		<EditLink href="/restaurants/{r.id}/edit" label={r.name} text="Modifier" />
 		{#if data.deletable}
-			<DeleteButton action="?/delete" id={r.id} label={r.name} text="Supprimer" />
+			<DeleteButton action="?/delete" label={r.name} text="Supprimer" />
 		{/if}
 	</ActionBar>
 </main>

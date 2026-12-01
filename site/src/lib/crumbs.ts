@@ -4,6 +4,10 @@ export type Crumb = { href: string; label: string };
 export const visitsCrumb: Crumb = { href: '/visits', label: 'Visites' };
 export const profileCrumb: Crumb = { href: '/me', label: 'Mon profil' };
 export const restaurantsCrumb: Crumb = { href: '/restaurants', label: 'Restaurants' };
+export const adminCrumb = (tab = 'members'): Crumb => ({
+	href: `/admin?tab=${tab}`,
+	label: 'Administration'
+});
 
 /** Drafts belong to the profile, other visits to the visits list. */
 export const visitCrumbs = (v: { id: number; status: string; restaurant: { name: string } }) => [

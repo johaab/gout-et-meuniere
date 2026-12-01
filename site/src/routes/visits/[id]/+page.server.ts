@@ -3,6 +3,7 @@ import { eq, inArray } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { member, visit } from '#lib/server/db/schema.js';
 import { canManage, getVisit, assertVisible, canRate } from '#lib/server/visits.js';
+import { currentMember } from '#lib/server/member.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
 import { ratingAverage } from '#lib/scores.js';
@@ -25,7 +26,7 @@ async function waitingFor(v: Awaited<ReturnType<typeof getVisit>>) {
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
 	assertVisible(v, locals);
-	const me = locals.member!.id;
+	const me = currentMember(locals).id;
 	return {
 		crumbs: visitCrumbs(v),
 		visit: {
@@ -72,6 +73,6 @@ export const actions: Actions = {
 		const v = await getVisit(params.id);
 		if (!canDelete(v, locals)) error(403, 'Action non autorisée.');
 		await db.delete(visit).where(eq(visit.id, v.id));
-		redirect(303, v.createdBy === locals.member!.id ? '/me' : '/admin?tab=visits');
+		redirect(303, v.createdBy === currentMember(locals).id ? '/me' : '/admin?tab=visits');
 	}
 };

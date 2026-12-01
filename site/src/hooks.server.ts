@@ -44,6 +44,8 @@ const authenticate: Handle = async ({ event, resolve }) => {
 	event.locals.isAdmin = dev || isAdmin(email as string);
 	if (!isProtected) return resolve(event); // no DB access needed on public pages
 
+	if (route.startsWith('/admin') && !event.locals.isAdmin) error(403, 'Réservé aux admins.');
+
 	const member = await getOrCreateMember(email as string);
 	if (!member) error(500, 'Membre introuvable');
 	event.locals.member = member;

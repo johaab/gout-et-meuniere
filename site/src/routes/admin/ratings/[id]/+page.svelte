@@ -17,7 +17,7 @@
 			{label}
 			text={bar ? 'Modifier' : undefined}
 		/>{/if}
-	<DeleteButton action="?/delete" id={r.id} {label} text={bar ? 'Supprimer' : undefined} />
+	<DeleteButton action="?/delete" {label} text={bar ? 'Supprimer' : undefined} />
 {/snippet}
 
 <main class="page">

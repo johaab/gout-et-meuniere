@@ -2,6 +2,7 @@ import { desc, ne } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { visit } from '#lib/server/db/schema.js';
 import { canRate } from '#lib/server/visits.js';
+import { currentMember } from '#lib/server/member.js';
 import type { PageServerLoad } from './$types';
 import { visitsCrumb } from '#lib/crumbs.js';
 
@@ -15,7 +16,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			attendees: { columns: { memberId: true } }
 		}
 	});
-	const me = locals.member!.id;
+	const me = currentMember(locals).id;
 	return {
 		crumbs: [visitsCrumb],
 		visits: visits.map((v) => ({

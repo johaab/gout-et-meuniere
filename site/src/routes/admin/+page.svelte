@@ -64,7 +64,7 @@
 				<tbody>
 					{#each data.restaurants as r (r.id)}
 						<tr>
-							<td class="truncate">{r.name}</td>
+							<td>{r.name}</td>
 							<td class="wide">{r.address ?? 'Non renseignée'}</td>
 							<td class="num">{r.visits}</td>
 							<td class="row-actions">
@@ -88,7 +88,7 @@
 						{@const label = `${v.restaurant}, ${shortDate(v.date)}`}
 						<tr>
 							<td>{shortDate(v.date)}</td>
-							<td class="truncate wide">{v.restaurant}</td>
+							<td class="wide">{v.restaurant}</td>
 							<td>{statusLabels[v.status]}</td>
 							<td class="wide">{v.creator}</td>
 							<td class="num">{v.expected ? `${v.ratings} / ${v.expected}` : v.ratings}</td>
@@ -113,7 +113,7 @@
 						{@const label = `l’avis de ${r.member} (${r.restaurant})`}
 						<tr>
 							<td>{shortDate(r.date)}</td>
-							<td class="truncate wide">{r.restaurant}</td>
+							<td class="wide">{r.restaurant}</td>
 							<td>{r.member}</td>
 							<td class="num wide">{r.average}</td>
 							<td class="row-actions">
@@ -146,7 +146,6 @@
 		gap: var(--space-1);
 		min-height: var(--tap);
 		padding: 0 var(--space-2);
-		text-decoration: none;
 		border-bottom: 2px solid transparent;
 		margin-bottom: -1px;
 	}

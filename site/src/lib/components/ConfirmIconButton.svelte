@@ -74,7 +74,7 @@
 		gap: var(--space-2);
 	}
 	dialog::backdrop {
-		background: #0004;
+		background: var(--backdrop);
 	}
 	form {
 		margin-top: var(--space-3);

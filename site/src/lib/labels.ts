@@ -130,3 +130,6 @@ export const toDayText = (iso: string) => iso.split('-').reverse().join(' ');
 /** Google Maps search for the restaurant: with its name, Maps lands on its own pin. */
 export const mapsUrl = (name: string, address: string) =>
 	`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}, ${address}`)}`;
+
+/** Public name of a member, before they picked a nickname. */
+export const displayName = (nickname: string | null) => nickname ?? 'Sans surnom';

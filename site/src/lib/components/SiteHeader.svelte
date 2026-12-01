@@ -126,9 +126,6 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	.crumbs a {
-		text-decoration: none;
-	}
 	.crumbs [aria-current] {
 		color: var(--ink);
 	}
@@ -174,7 +171,6 @@
 	.brand {
 		flex-shrink: 0;
 		font-weight: 700;
-		text-decoration: none;
 		color: var(--accent);
 	}
 	details {
@@ -238,7 +234,7 @@
 		padding-top: calc(var(--tap) + var(--space-4));
 		background: var(--surface);
 		border-left: 1px solid var(--line);
-		box-shadow: -4px 0 24px #0002;
+		box-shadow: -4px 0 24px var(--shadow);
 		animation: slide-in 0.2s ease-out;
 	}
 	.backdrop {
@@ -248,7 +244,7 @@
 		padding: 0;
 		border: 0;
 		border-radius: 0;
-		background: #0004;
+		background: var(--backdrop);
 		cursor: default;
 	}
 	@keyframes slide-in {
@@ -279,7 +275,6 @@
 		align-items: center;
 		min-height: var(--tap);
 		padding: 0 var(--space-3);
-		text-decoration: none;
 	}
 	@media (min-width: 48rem) {
 		.inline {
@@ -295,7 +290,6 @@
 		min-height: var(--tap);
 		padding: 0 var(--space-4);
 		font-size: var(--text-lg);
-		text-decoration: none;
 	}
 	nav a[aria-current='page'] {
 		color: var(--accent);

@@ -2,10 +2,11 @@ import { error, redirect } from '@sveltejs/kit';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { member, rating, visit, visitAttendee } from '#lib/server/db/schema.js';
+import { displayName } from '#lib/labels.js';
+import { adminCrumb } from '#lib/crumbs.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, params }) => {
-	if (!locals.isAdmin) error(403, 'Réservé aux admins.');
+export const load: PageServerLoad = async ({ params }) => {
 	const found = await db.query.member.findFirst({
 		where: eq(member.id, Number(params.id)),
 		with: {
@@ -26,12 +27,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	const attending = await db.query.visitAttendee.findFirst({
 		where: eq(visitAttendee.memberId, found.id)
 	});
-	const name = found.nickname ?? 'Sans surnom';
+	const name = displayName(found.nickname);
 	return {
-		crumbs: [
-			{ href: '/admin', label: 'Administration' },
-			{ href: `/admin/members/${found.id}`, label: name }
-		],
+		crumbs: [adminCrumb(), { href: `/admin/members/${found.id}`, label: name }],
 		member: {
 			id: found.id,
 			name,
@@ -61,8 +59,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 };
 
 export const actions: Actions = {
-	delete: async ({ locals, params }) => {
-		if (!locals.isAdmin) error(403, 'Réservé aux admins.');
+	delete: async ({ params }) => {
 		const id = Number(params.id);
 		const [anyRating, created, attending] = await Promise.all([
 			db.query.rating.findFirst({ where: eq(rating.memberId, id) }),

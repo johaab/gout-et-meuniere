@@ -32,8 +32,12 @@
 			background: var(--surface);
 			border-top: 1px solid var(--line);
 		}
-		/* Icon above its label. */
-		.action-bar :global(.icon-button) {
+		.action-bar :global(form) {
+			display: contents;
+		}
+		/* Several actions: icon above its label. :where() keeps these rules weak so the
+		   single-action variant below wins without !important. */
+		.action-bar :global(:where(.icon-button)) {
 			width: auto;
 			height: auto;
 			min-width: var(--tap);
@@ -43,14 +47,33 @@
 			gap: 2px;
 			font-size: var(--text-sm);
 		}
-		/* A main action (save, add…) stretches across the bar. */
-		.action-bar :global(.button),
-		.action-bar :global(button:not(.icon-button)) {
+		.action-bar :global(:where(.button, button:not(.icon-button))) {
 			flex: 1;
 			justify-content: center;
 		}
-		.action-bar :global(form) {
-			display: contents;
+
+		/* A single action (dialogs don't count): the whole bar is that action, in teal. */
+		.action-bar:not(:has(> :not(dialog) ~ :not(dialog))) {
+			padding: 0 0 env(safe-area-inset-bottom, 0px);
+			background: var(--accent);
+			border-top: 0;
+		}
+		.action-bar:not(:has(> :not(dialog) ~ :not(dialog))) > :global(:not(dialog)) {
+			flex: 1;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: var(--space-2);
+			min-height: 3.5rem;
+			width: 100%;
+			margin: 0;
+			padding: 0 var(--space-3);
+			border: 0;
+			border-radius: 0;
+			background: var(--accent);
+			color: var(--accent-ink);
+			font-size: var(--text-base);
+			font-weight: 600;
 		}
 	}
 </style>

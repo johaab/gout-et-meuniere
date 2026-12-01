@@ -61,7 +61,6 @@
 	{#if data.deletable}
 		<DeleteButton
 			action="?/delete"
-			id={v.id}
 			label="la visite du {formatDate(v.date)}"
 			text={bar ? 'Supprimer' : undefined}
 		/>

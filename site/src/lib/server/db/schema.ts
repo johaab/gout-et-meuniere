@@ -40,8 +40,6 @@ export const restaurant = sqliteTable('restaurant', {
 	name: text('name').notNull(),
 	address: text('address'),
 	website: text('website'),
-	lat: real('lat'),
-	lng: real('lng'),
 	...timestamps
 });
 

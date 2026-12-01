@@ -6,13 +6,14 @@ import { destinyAnswer, rating } from '#lib/server/db/schema.js';
 import { fieldErrors, formValues, ratingSchema } from '#lib/server/validation.js';
 import { listDestinyAnswers, toRatingValues } from '#lib/server/ratings.js';
 import { assertVisible, canRate, getVisit } from '#lib/server/visits.js';
+import { currentMember } from '#lib/server/member.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
 	assertVisible(v, locals);
-	const mine = v.ratings.find((r) => r.memberId === locals.member!.id);
+	const mine = v.ratings.find((r) => r.memberId === currentMember(locals).id);
 	const destinyAnswers = await listDestinyAnswers();
 	return {
 		destinyAnswers,
@@ -21,7 +22,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			id: v.id,
 			date: v.date,
 			status: v.status,
-			canRate: canRate(v, locals.member!.id),
+			canRate: canRate(v, currentMember(locals).id),
 			friesApply: friesApply(v.sides),
 			restaurant: v.restaurant.name
 		},
@@ -32,7 +33,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 export const actions: Actions = {
 	default: async ({ params, locals, request }) => {
 		const v = await getVisit(params.id);
-		if (!canRate(v, locals.member!.id)) {
+		if (!canRate(v, currentMember(locals).id)) {
 			return fail(403, { error: 'Cette visite n’est pas ouverte à ton avis.' });
 		}
 
@@ -53,7 +54,7 @@ export const actions: Actions = {
 		const data = { ...parsed.data, fries: friesApply(v.sides) ? parsed.data.fries : null };
 		await db
 			.insert(rating)
-			.values({ ...data, visitId: v.id, memberId: locals.member!.id })
+			.values({ ...data, visitId: v.id, memberId: currentMember(locals).id })
 			.onConflictDoUpdate({ target: [rating.visitId, rating.memberId], set: data });
 		redirect(303, `/visits/${v.id}`);
 	}

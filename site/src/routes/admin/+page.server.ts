@@ -1,14 +1,14 @@
-import { error } from '@sveltejs/kit';
 import { asc, desc } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { ratingAverage } from '#lib/scores.js';
 import { member, restaurant, visit } from '#lib/server/db/schema.js';
+import { displayName } from '#lib/labels.js';
+import { adminCrumb } from '#lib/crumbs.js';
 import type { PageServerLoad } from './$types';
 
 const tabs = ['members', 'restaurants', 'visits', 'ratings'] as const;
 
-export const load: PageServerLoad = async ({ locals, url }) => {
-	if (!locals.isAdmin) error(403, 'Réservé aux admins.');
+export const load: PageServerLoad = async ({ url }) => {
 	const tab = tabs.find((t) => t === url.searchParams.get('tab')) ?? 'members';
 
 	const [members, restaurants, visits] = await Promise.all([
@@ -32,11 +32,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	]);
 
 	return {
-		crumbs: [{ href: '/admin', label: 'Administration' }],
+		crumbs: [adminCrumb()],
 		tab,
 		members: members.map((c) => ({
 			id: c.id,
-			nickname: c.nickname ?? 'Sans surnom',
+			nickname: displayName(c.nickname),
 			email: c.email,
 			ratings: c.ratings.length
 		})),
@@ -51,7 +51,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			date: v.date,
 			restaurant: v.restaurant.name,
 			status: v.status,
-			creator: v.creator.nickname ?? 'Sans surnom',
+			creator: displayName(v.creator.nickname),
 			ratings: v.ratings.length,
 			expected: v.attendees.length
 		})),
@@ -61,7 +61,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				visitId: v.id,
 				date: v.date,
 				restaurant: v.restaurant.name,
-				member: r.member.nickname ?? 'Sans surnom',
+				member: displayName(r.member.nickname),
 				average: ratingAverage(r)
 			}))
 		)

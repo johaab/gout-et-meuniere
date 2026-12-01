@@ -4,6 +4,7 @@ import { db } from '#lib/server/db/index.js';
 import { visit } from '#lib/server/db/schema.js';
 import { fieldErrors, formValues, visitSchema } from '#lib/server/validation.js';
 import { listMembers, listRestaurants, replaceAttendees, visitErrors } from '#lib/server/visits.js';
+import { currentMember } from '#lib/server/member.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitsCrumb } from '#lib/crumbs.js';
 import { toDayText } from '#lib/labels.js';
@@ -27,7 +28,7 @@ export const actions: Actions = {
 		const { attendees, ...columns } = parsed.data;
 		const [created] = await db
 			.insert(visit)
-			.values({ ...columns, createdBy: locals.member!.id })
+			.values({ ...columns, createdBy: currentMember(locals).id })
 			.returning({ id: visit.id });
 		try {
 			if (attendees.length) await db.batch(replaceAttendees(created.id, attendees));
