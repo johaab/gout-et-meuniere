@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListCount from '#lib/components/ListCount.svelte';
 	import VisitCards from '#lib/components/VisitCards.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
@@ -31,7 +32,7 @@
 	</header>
 
 	<section>
-		<h2>Avis ({data.ratings.length})</h2>
+		<h2>Avis</h2>
 		{#if data.ratings.length}
 			<ul class="cards">
 				{#each data.ratings as r (r.visitId)}
@@ -49,11 +50,13 @@
 		{:else}
 			<p class="hint">Pas encore d’avis.</p>
 		{/if}
+		<ListCount count={data.ratings.length} one="avis" many="avis" />
 	</section>
 
 	<section>
-		<h2>Visites créées ({data.visits.length})</h2>
+		<h2>Visites créées</h2>
 		<VisitCards visits={data.visits} />
+		<ListCount count={data.visits.length} one="visite" many="visites" />
 	</section>
 	<ActionBar>{@render pageActions(true)}</ActionBar>
 </main>

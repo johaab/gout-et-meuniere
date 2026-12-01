@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListCount from '#lib/components/ListCount.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { statusLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
@@ -11,6 +12,12 @@
 		{ id: 'visits', label: 'Visites' },
 		{ id: 'ratings', label: 'Avis' }
 	];
+	const words = {
+		members: ['membre', 'membres'],
+		restaurants: ['restaurant', 'restaurants'],
+		visits: ['visite', 'visites'],
+		ratings: ['avis', 'avis']
+	};
 	let rows = $derived(
 		{
 			members: data.members.length,
@@ -132,9 +139,7 @@
 				</tbody>
 			</table>
 		{/if}
-		<p class="hint">
-			{rows} ligne{rows === 1 ? '' : 's'}
-		</p>
+		<ListCount count={rows} one={words[data.tab][0]} many={words[data.tab][1]} />
 	</section>
 </main>
 

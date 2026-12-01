@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListCount from '#lib/components/ListCount.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import type { PageProps } from './$types';
@@ -33,6 +34,7 @@
 				</li>
 			{/each}
 		</ul>
+		<ListCount count={data.restaurants.length} one="restaurant" many="restaurants" />
 	</section>
 	<ActionBar>
 		<a class="icon-button" href="/restaurants/new"

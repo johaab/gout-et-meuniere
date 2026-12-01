@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListCount from '#lib/components/ListCount.svelte';
 	import VisitCards from '#lib/components/VisitCards.svelte';
 	import { enhance } from '$app/forms';
 	import { formatDate, wouldReturnLabels } from '#lib/labels.js';
@@ -48,7 +49,7 @@
 		{#if data.nickname}
 			<div class="side">
 				<section>
-					<h2>Mes avis ({data.ratings.length})</h2>
+					<h2>Mes avis</h2>
 					{#if data.ratings.length}
 						<ul class="cards">
 							{#each data.ratings as r (r.visitId)}
@@ -74,11 +75,13 @@
 					{:else}
 						<p class="hint">Pas encore d’avis.</p>
 					{/if}
+					<ListCount count={data.ratings.length} one="avis" many="avis" />
 				</section>
 
 				<section>
-					<h2>Mes visites ({data.visits.length})</h2>
+					<h2>Mes visites</h2>
 					<VisitCards visits={data.visits} />
+					<ListCount count={data.visits.length} one="visite" many="visites" />
 				</section>
 			</div>
 		{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListCount from '#lib/components/ListCount.svelte';
 	import RestaurantLinks from '#lib/components/RestaurantLinks.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
@@ -31,7 +32,7 @@
 	{#if form?.error}<p class="alert" role="alert">{form.error}</p>{/if}
 
 	<section>
-		<h2>Visites ({data.visits.length})</h2>
+		<h2>Visites</h2>
 		{#if data.visits.length}
 			<ul class="cards">
 				{#each data.visits as v (v.id)}
@@ -47,6 +48,7 @@
 		{:else}
 			<p class="hint">Pas encore visité.</p>
 		{/if}
+		<ListCount count={data.visits.length} one="visite" many="visites" />
 	</section>
 	<ActionBar>
 		<EditLink href="/restaurants/{r.id}/edit" label={r.name} text="Modifier" />
