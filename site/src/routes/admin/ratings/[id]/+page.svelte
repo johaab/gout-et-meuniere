@@ -12,7 +12,11 @@
 </script>
 
 {#snippet pageActions(bar: boolean)}
-	{#if r.editable}<EditLink href="/visits/{r.visit.id}/rating" {label} />{/if}
+	{#if r.editable}<EditLink
+			href="/visits/{r.visit.id}/rating"
+			{label}
+			text={bar ? 'Modifier' : undefined}
+		/>{/if}
 	<DeleteButton action="?/delete" id={r.id} {label} text={bar ? 'Supprimer' : undefined} />
 {/snippet}
 

@@ -27,7 +27,7 @@
 
 {#snippet pageActions(bar: boolean)}
 	{#if data.canManage && v.status !== 'closed'}
-		<EditLink href="/visits/{v.id}/edit" label="la visite" />
+		<EditLink href="/visits/{v.id}/edit" label="la visite" text={bar ? 'Modifier' : undefined} />
 	{/if}
 	{#if v.status === 'open' && data.canManage}
 		<ConfirmIconButton

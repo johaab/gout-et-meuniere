@@ -9,7 +9,11 @@
 </script>
 
 {#snippet pageActions(bar: boolean)}
-	<EditLink href="/admin/members/{data.member.id}/edit" label={data.member.name} />
+	<EditLink
+		href="/admin/members/{data.member.id}/edit"
+		label={data.member.name}
+		text={bar ? 'Modifier' : undefined}
+	/>
 	{#if data.deletable}
 		<DeleteButton
 			action="?/delete"
