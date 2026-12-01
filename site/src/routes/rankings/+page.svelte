@@ -1,7 +1,3 @@
-<svelte:head>
-	<title>Le Perchomètre · Goût&amp;Meunière</title>
-</svelte:head>
-
 <main class="centered-page">
 	<h1>Le Perchomètre</h1>
 	<p class="joke">On ne classe pas les perches avant de les avoir goûtées.</p>
