@@ -93,7 +93,7 @@
 			type="checkbox"
 			name="attendees"
 			legend="Présents (optionnel)"
-			hint="Pour savoir combien de critiques attendre."
+			hint="Pour savoir combien d’avis attendre."
 			options={members.map((m) => String(m.id))}
 			labels={Object.fromEntries(members.map((m) => [String(m.id), m.nickname ?? '']))}
 			selected={list('attendees')}

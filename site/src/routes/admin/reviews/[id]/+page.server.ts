@@ -9,23 +9,23 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	const r = await db.query.rating.findFirst({
 		where: eq(rating.id, Number(params.id)),
 		with: {
-			critic: { columns: { nickname: true } },
+			member: { columns: { nickname: true } },
 			visit: { with: { restaurant: { columns: { name: true } } } },
 			destiny: { columns: { label: true } }
 		}
 	});
-	if (!r) error(404, 'Critique introuvable');
-	const author = r.critic.nickname ?? 'Sans surnom';
+	if (!r) error(404, 'Avis introuvable');
+	const author = r.member.nickname ?? 'Sans surnom';
 	return {
 		crumbs: [
 			{ href: '/admin?tab=reviews', label: 'Administration' },
-			{ href: `/admin/reviews/${r.id}`, label: `Critique de ${author}` }
+			{ href: `/admin/reviews/${r.id}`, label: `Avis de ${author}` }
 		],
 		review: {
 			id: r.id,
 			author,
 			// The review form belongs to its author, editable while the visit is open.
-			editable: r.criticId === locals.critic!.id && r.visit.status === 'open',
+			editable: r.memberId === locals.member!.id && r.visit.status === 'open',
 			visit: { id: r.visitId, date: r.visit.date, restaurant: r.visit.restaurant.name },
 			scores: {
 				fish: r.fish,

@@ -47,7 +47,7 @@
 		{#if data.nickname}
 			<div class="side">
 				<section>
-					<h2>Mes critiques ({data.reviews.length})</h2>
+					<h2>Mes avis ({data.reviews.length})</h2>
 					{#if data.reviews.length}
 						<ul class="cards">
 							{#each data.reviews as r (r.visitId)}
@@ -71,7 +71,7 @@
 							{/each}
 						</ul>
 					{:else}
-						<p class="hint">Pas encore de critique.</p>
+						<p class="hint">Pas encore d’avis.</p>
 					{/if}
 				</section>
 

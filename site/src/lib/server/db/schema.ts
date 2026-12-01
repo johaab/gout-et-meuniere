@@ -28,7 +28,7 @@ const timestamps = {
 		.$onUpdate(() => new Date())
 };
 
-export const critic = sqliteTable('critic', {
+export const member = sqliteTable('member', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	email: text('email').notNull().unique(), // login only, never rendered
 	nickname: text('nickname').unique(), // public; null until set on /me
@@ -67,7 +67,7 @@ export const visit = sqliteTable('visit', {
 	status: text('status', { enum: visitStatuses }).notNull().default('draft'),
 	createdBy: integer('created_by')
 		.notNull()
-		.references(() => critic.id),
+		.references(() => member.id),
 	...timestamps
 });
 
@@ -81,12 +81,12 @@ export const visitAttendee = sqliteTable(
 		visitId: integer('visit_id')
 			.notNull()
 			.references(() => visit.id, { onDelete: 'cascade' }),
-		criticId: integer('critic_id')
+		memberId: integer('member_id')
 			.notNull()
-			.references(() => critic.id),
+			.references(() => member.id),
 		...timestamps
 	},
-	(t) => [primaryKey({ columns: [t.visitId, t.criticId] })]
+	(t) => [primaryKey({ columns: [t.visitId, t.memberId] })]
 );
 
 // Answers to "did the perch fulfil their destiny?", shown in `position` order.
@@ -104,9 +104,9 @@ export const rating = sqliteTable(
 		visitId: integer('visit_id')
 			.notNull()
 			.references(() => visit.id),
-		criticId: integer('critic_id')
+		memberId: integer('member_id')
 			.notNull()
-			.references(() => critic.id),
+			.references(() => member.id),
 		fish: score('fish').notNull(),
 		fries: score('fries'), // only if the plate has fries (see friesApply)
 		sides: score('sides').notNull(),
@@ -120,7 +120,7 @@ export const rating = sqliteTable(
 		...timestamps
 	},
 	(t) => [
-		unique().on(t.visitId, t.criticId),
+		unique().on(t.visitId, t.memberId),
 		...['fish', 'fries', 'sides', 'quantity', 'value', 'service'].map((c) =>
 			check(`${c}_range`, scoreCheck(c))
 		)
@@ -128,20 +128,20 @@ export const rating = sqliteTable(
 );
 
 // For relational queries (db.query.visit.findFirst({ with: { restaurant: true } })).
-export const criticRelations = relations(critic, ({ many }) => ({ ratings: many(rating) }));
+export const memberRelations = relations(member, ({ many }) => ({ ratings: many(rating) }));
 export const restaurantRelations = relations(restaurant, ({ many }) => ({ visits: many(visit) }));
 export const visitRelations = relations(visit, ({ one, many }) => ({
 	restaurant: one(restaurant, { fields: [visit.restaurantId], references: [restaurant.id] }),
-	creator: one(critic, { fields: [visit.createdBy], references: [critic.id] }),
+	creator: one(member, { fields: [visit.createdBy], references: [member.id] }),
 	ratings: many(rating),
 	attendees: many(visitAttendee)
 }));
 export const visitAttendeeRelations = relations(visitAttendee, ({ one }) => ({
 	visit: one(visit, { fields: [visitAttendee.visitId], references: [visit.id] }),
-	critic: one(critic, { fields: [visitAttendee.criticId], references: [critic.id] })
+	member: one(member, { fields: [visitAttendee.memberId], references: [member.id] })
 }));
 export const ratingRelations = relations(rating, ({ one }) => ({
 	visit: one(visit, { fields: [rating.visitId], references: [visit.id] }),
 	destiny: one(destinyAnswer, { fields: [rating.destinyId], references: [destinyAnswer.id] }),
-	critic: one(critic, { fields: [rating.criticId], references: [critic.id] })
+	member: one(member, { fields: [rating.memberId], references: [member.id] })
 }));

@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
-import { critic, visit } from '#lib/server/db/schema.js';
+import { member, visit } from '#lib/server/db/schema.js';
 import { canManage, getVisit } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
@@ -12,19 +12,19 @@ const canDelete = (v: Awaited<ReturnType<typeof getVisit>>, locals: App.Locals) 
 	(v.status === 'draft' && canManage(v, locals)) || (locals.isAdmin && v.ratings.length === 0);
 
 async function waitingFor(v: Awaited<ReturnType<typeof getVisit>>) {
-	const reviewed = new Set(v.ratings.map((r) => r.criticId));
-	const ids = v.attendees.map((a) => a.criticId).filter((id) => !reviewed.has(id));
+	const reviewed = new Set(v.ratings.map((r) => r.memberId));
+	const ids = v.attendees.map((a) => a.memberId).filter((id) => !reviewed.has(id));
 	if (!ids.length) return [];
-	const rows = await db.query.critic.findMany({
+	const rows = await db.query.member.findMany({
 		columns: { id: true, nickname: true },
-		where: inArray(critic.id, ids)
+		where: inArray(member.id, ids)
 	});
 	return rows.map((c) => ({ id: c.id, nickname: c.nickname }));
 }
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
-	const me = locals.critic!.id;
+	const me = locals.member!.id;
 	return {
 		crumbs: visitCrumbs(v),
 		visit: {
@@ -34,8 +34,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			ratings: v.ratings
 				.map((r) => ({
 					id: r.id,
-					nickname: r.critic.nickname,
-					mine: r.criticId === me,
+					nickname: r.member.nickname,
+					mine: r.memberId === me,
 					average: reviewAverage(r),
 					wouldReturn: r.wouldReturn
 				}))

@@ -3,16 +3,16 @@ import { and, desc, eq, ne, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { safeNext } from '#lib/server/redirect.js';
 import { nicknameSchema } from '#lib/server/validation.js';
-import { critic, rating, visit } from '#lib/server/db/schema.js';
+import { member, rating, visit } from '#lib/server/db/schema.js';
 import type { Actions, PageServerLoad } from './$types';
 import { profileCrumb } from '#lib/crumbs.js';
 import { reviewAverage } from '#lib/scores.js';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	const me = locals.critic!;
+	const me = locals.member!;
 	const [reviews, visits] = await Promise.all([
 		db.query.rating.findMany({
-			where: eq(rating.criticId, me.id),
+			where: eq(rating.memberId, me.id),
 			with: { visit: { with: { restaurant: { columns: { name: true } } } } }
 		}),
 		db.query.visit.findMany({
@@ -45,19 +45,19 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions: Actions = {
 	default: async ({ request, locals, url }) => {
-		const me = locals.critic!;
+		const me = locals.member!;
 		const raw = (await request.formData()).get('nickname');
 		const parsed = nicknameSchema.safeParse(raw ?? '');
 		if (!parsed.success) {
 			return fail(400, { nickname: String(raw ?? ''), error: parsed.error.issues[0].message });
 		}
 
-		const taken = await db.query.critic.findFirst({
-			where: and(sql`lower(${critic.nickname}) = lower(${parsed.data})`, ne(critic.id, me.id))
+		const taken = await db.query.member.findFirst({
+			where: and(sql`lower(${member.nickname}) = lower(${parsed.data})`, ne(member.id, me.id))
 		});
 		if (taken) return fail(400, { nickname: parsed.data, error: 'Ce surnom est déjà pris.' });
 
-		await db.update(critic).set({ nickname: parsed.data }).where(eq(critic.id, me.id));
+		await db.update(member).set({ nickname: parsed.data }).where(eq(member.id, me.id));
 
 		const next = safeNext(url.searchParams.get('next'));
 		if (next) redirect(303, next);

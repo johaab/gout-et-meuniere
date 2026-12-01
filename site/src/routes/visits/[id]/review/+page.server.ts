@@ -10,7 +10,7 @@ import { visitCrumbs } from '#lib/crumbs.js';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
-	const mine = v.ratings.find((r) => r.criticId === locals.critic!.id);
+	const mine = v.ratings.find((r) => r.memberId === locals.member!.id);
 	const asText = (n: number | null | undefined) => (n == null ? '' : String(n));
 	const destinyAnswers = await db.query.destinyAnswer.findMany({
 		columns: { id: true, label: true },
@@ -18,7 +18,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	});
 	return {
 		destinyAnswers,
-		crumbs: [...visitCrumbs(v), { href: `/visits/${v.id}/review`, label: 'Ma critique' }],
+		crumbs: [...visitCrumbs(v), { href: `/visits/${v.id}/review`, label: 'Mon avis' }],
 		visit: {
 			id: v.id,
 			date: v.date,
@@ -45,7 +45,7 @@ export const actions: Actions = {
 	default: async ({ params, locals, request }) => {
 		const v = await getVisit(params.id);
 		if (v.status !== 'open')
-			return fail(403, { error: 'Cette visite n’est pas ouverte aux critiques.' });
+			return fail(403, { error: 'Cette visite n’est pas ouverte aux avis.' });
 
 		const values = formValues(await request.formData()) as Record<string, string>; // no multi-value fields
 		const parsed = reviewSchema.safeParse(values);
@@ -64,8 +64,8 @@ export const actions: Actions = {
 		const data = { ...parsed.data, fries: friesApply(v.sides) ? parsed.data.fries : null };
 		await db
 			.insert(rating)
-			.values({ ...data, visitId: v.id, criticId: locals.critic!.id })
-			.onConflictDoUpdate({ target: [rating.visitId, rating.criticId], set: data });
+			.values({ ...data, visitId: v.id, memberId: locals.member!.id })
+			.onConflictDoUpdate({ target: [rating.visitId, rating.memberId], set: data });
 		redirect(303, `/visits/${v.id}`);
 	}
 };

@@ -1,13 +1,3 @@
-CREATE TABLE `critic` (
-	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-	`email` text NOT NULL,
-	`nickname` text,
-	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
-	`updated_at` integer DEFAULT (unixepoch()) NOT NULL
-);
---> statement-breakpoint
-CREATE UNIQUE INDEX `critic_email_unique` ON `critic` (`email`);--> statement-breakpoint
-CREATE UNIQUE INDEX `critic_nickname_unique` ON `critic` (`nickname`);--> statement-breakpoint
 CREATE TABLE `destiny_answer` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`label` text NOT NULL,
@@ -17,10 +7,20 @@ CREATE TABLE `destiny_answer` (
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `destiny_answer_label_unique` ON `destiny_answer` (`label`);--> statement-breakpoint
+CREATE TABLE `member` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`email` text NOT NULL,
+	`nickname` text,
+	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
+	`updated_at` integer DEFAULT (unixepoch()) NOT NULL
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `member_email_unique` ON `member` (`email`);--> statement-breakpoint
+CREATE UNIQUE INDEX `member_nickname_unique` ON `member` (`nickname`);--> statement-breakpoint
 CREATE TABLE `rating` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`visit_id` integer NOT NULL,
-	`critic_id` integer NOT NULL,
+	`member_id` integer NOT NULL,
 	`fish` integer NOT NULL,
 	`fries` integer,
 	`sides` integer NOT NULL,
@@ -34,7 +34,7 @@ CREATE TABLE `rating` (
 	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
 	`updated_at` integer DEFAULT (unixepoch()) NOT NULL,
 	FOREIGN KEY (`visit_id`) REFERENCES `visit`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`critic_id`) REFERENCES `critic`(`id`) ON UPDATE no action ON DELETE no action,
+	FOREIGN KEY (`member_id`) REFERENCES `member`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`destiny_id`) REFERENCES `destiny_answer`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "fish_range" CHECK(fish IS NULL OR fish BETWEEN 1 AND 5),
 	CONSTRAINT "fries_range" CHECK(fries IS NULL OR fries BETWEEN 1 AND 5),
@@ -44,7 +44,7 @@ CREATE TABLE `rating` (
 	CONSTRAINT "service_range" CHECK(service IS NULL OR service BETWEEN 1 AND 5)
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `rating_visit_id_critic_id_unique` ON `rating` (`visit_id`,`critic_id`);--> statement-breakpoint
+CREATE UNIQUE INDEX `rating_visit_id_member_id_unique` ON `rating` (`visit_id`,`member_id`);--> statement-breakpoint
 CREATE TABLE `restaurant` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`name` text NOT NULL,
@@ -77,15 +77,15 @@ CREATE TABLE `visit` (
 	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
 	`updated_at` integer DEFAULT (unixepoch()) NOT NULL,
 	FOREIGN KEY (`restaurant_id`) REFERENCES `restaurant`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`created_by`) REFERENCES `critic`(`id`) ON UPDATE no action ON DELETE no action
+	FOREIGN KEY (`created_by`) REFERENCES `member`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
 CREATE TABLE `visit_attendee` (
 	`visit_id` integer NOT NULL,
-	`critic_id` integer NOT NULL,
+	`member_id` integer NOT NULL,
 	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
 	`updated_at` integer DEFAULT (unixepoch()) NOT NULL,
-	PRIMARY KEY(`visit_id`, `critic_id`),
+	PRIMARY KEY(`visit_id`, `member_id`),
 	FOREIGN KEY (`visit_id`) REFERENCES `visit`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`critic_id`) REFERENCES `critic`(`id`) ON UPDATE no action ON DELETE no action
+	FOREIGN KEY (`member_id`) REFERENCES `member`(`id`) ON UPDATE no action ON DELETE no action
 );

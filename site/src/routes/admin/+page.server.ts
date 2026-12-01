@@ -2,7 +2,7 @@ import { error } from '@sveltejs/kit';
 import { asc, desc } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { reviewAverage } from '#lib/scores.js';
-import { critic, restaurant, visit } from '#lib/server/db/schema.js';
+import { member, restaurant, visit } from '#lib/server/db/schema.js';
 import type { PageServerLoad } from './$types';
 
 const tabs = ['members', 'restaurants', 'visits', 'reviews'] as const;
@@ -11,9 +11,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.isAdmin) error(403, 'Réservé aux admins.');
 	const tab = tabs.find((t) => t === url.searchParams.get('tab')) ?? 'members';
 
-	const [critics, restaurants, visits] = await Promise.all([
-		db.query.critic.findMany({
-			orderBy: asc(critic.nickname),
+	const [members, restaurants, visits] = await Promise.all([
+		db.query.member.findMany({
+			orderBy: asc(member.nickname),
 			with: { ratings: { columns: { id: true } } }
 		}),
 		db.query.restaurant.findMany({
@@ -25,8 +25,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			with: {
 				restaurant: { columns: { name: true } },
 				creator: { columns: { nickname: true } },
-				ratings: { with: { critic: { columns: { nickname: true } } } },
-				attendees: { columns: { criticId: true } }
+				ratings: { with: { member: { columns: { nickname: true } } } },
+				attendees: { columns: { memberId: true } }
 			}
 		})
 	]);
@@ -34,7 +34,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	return {
 		crumbs: [{ href: '/admin', label: 'Administration' }],
 		tab,
-		members: critics.map((c) => ({
+		members: members.map((c) => ({
 			id: c.id,
 			nickname: c.nickname ?? 'Sans surnom',
 			email: c.email,
@@ -61,7 +61,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				visitId: v.id,
 				date: v.date,
 				restaurant: v.restaurant.name,
-				critic: r.critic.nickname ?? 'Sans surnom',
+				member: r.member.nickname ?? 'Sans surnom',
 				average: reviewAverage(r)
 			}))
 		)

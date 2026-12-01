@@ -93,11 +93,9 @@ export const formatDate = (isoDate: string) =>
 		year: 'numeric'
 	});
 
-/** "2 critiques", or "2 / 5 critiques" when attendees are known. */
+/** "2 avis", or "2 / 5 avis" when attendees are known. */
 export const reviewCount = (reviews: number, expected: number) =>
-	expected
-		? `${reviews} / ${expected} critique${expected === 1 ? '' : 's'}`
-		: `${reviews} critique${reviews === 1 ? '' : 's'}`;
+	expected ? `${reviews} / ${expected} avis` : `${reviews} avis`;
 
 /** "Frites, Autre" → "Frites, polenta": the "other" entry shows its free text. */
 export const describe = <T extends string>(

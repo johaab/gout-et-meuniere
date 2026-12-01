@@ -18,12 +18,12 @@
 
 <main class="page">
 	<header class="page-header">
-		<h1>Ma critique</h1>
+		<h1>Mon avis</h1>
 		<p><strong>{data.visit.restaurant}</strong> · {formatDate(data.visit.date)}</p>
 	</header>
 
 	{#if data.visit.status !== 'open'}
-		<p class="error">Cette visite n’est pas ouverte aux critiques.</p>
+		<p class="error">Cette visite n’est pas ouverte aux avis.</p>
 	{:else}
 		{#if form?.error}<p class="error">{form.error}</p>{/if}
 		<form method="POST" class="stack" use:enhance>
@@ -110,7 +110,7 @@
 				</section>
 			</div>
 
-			<button>Enregistrer ma critique</button>
+			<button>Enregistrer mon avis</button>
 		</form>
 	{/if}
 </main>

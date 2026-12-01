@@ -26,7 +26,7 @@ export const actions: Actions = {
 		const { attendees, ...columns } = parsed.data;
 		const [created] = await db
 			.insert(visit)
-			.values({ ...columns, createdBy: locals.critic!.id })
+			.values({ ...columns, createdBy: locals.member!.id })
 			.returning({ id: visit.id });
 		await saveAttendees(created.id, attendees);
 		redirect(303, `/visits/${created.id}`);

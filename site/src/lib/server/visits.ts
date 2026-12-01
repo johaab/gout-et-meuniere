@@ -2,7 +2,7 @@ import { error } from '@sveltejs/kit';
 import { and, asc, eq, inArray, isNotNull, ne } from 'drizzle-orm';
 import { toDayText } from '../labels.js';
 import { db } from './db/index.js';
-import { critic, restaurant, visit, visitAttendee } from './db/schema.js';
+import { member, restaurant, visit, visitAttendee } from './db/schema.js';
 
 export async function getVisit(id: string) {
 	const found = await db.query.visit.findFirst({
@@ -10,8 +10,8 @@ export async function getVisit(id: string) {
 		with: {
 			restaurant: true,
 			creator: true,
-			ratings: { with: { critic: true } },
-			attendees: { columns: { criticId: true } }
+			ratings: { with: { member: true } },
+			attendees: { columns: { memberId: true } }
 		}
 	});
 	if (!found) error(404, 'Visite introuvable');
@@ -20,11 +20,11 @@ export async function getVisit(id: string) {
 
 /** The visit's creator and admins manage a visit. */
 export const canManage = (v: { createdBy: number }, locals: App.Locals) =>
-	locals.isAdmin || v.createdBy === locals.critic?.id;
+	locals.isAdmin || v.createdBy === locals.member?.id;
 
 /** Visit row → values for VisitForm. */
 export const toFormValues = (
-	v: typeof visit.$inferSelect & { attendees: { criticId: number }[] }
+	v: typeof visit.$inferSelect & { attendees: { memberId: number }[] }
 ) => ({
 	restaurantId: String(v.restaurantId),
 	date: toDayText(v.date),
@@ -40,7 +40,7 @@ export const toFormValues = (
 	sidesOther: v.sidesOther ?? '',
 	starter: v.starter ?? '',
 	starterOther: v.starterOther ?? '',
-	attendees: v.attendees.map((a) => String(a.criticId))
+	attendees: v.attendees.map((a) => String(a.memberId))
 });
 
 export const listRestaurants = () =>
@@ -64,9 +64,9 @@ export async function visitErrors(
 	});
 	if (twin) return { date: 'Une visite existe déjà pour ce restaurant à cette date.' };
 	if (data.attendees.length) {
-		const known = await db.query.critic.findMany({
+		const known = await db.query.member.findMany({
 			columns: { id: true },
-			where: inArray(critic.id, data.attendees)
+			where: inArray(member.id, data.attendees)
 		});
 		if (known.length !== data.attendees.length) return { attendees: 'Membre inconnu.' };
 	}
@@ -75,16 +75,16 @@ export async function visitErrors(
 
 /** Members with a nickname, for the attendees checkboxes. */
 export const listMembers = () =>
-	db.query.critic.findMany({
+	db.query.member.findMany({
 		columns: { id: true, nickname: true },
-		where: isNotNull(critic.nickname),
-		orderBy: asc(critic.nickname)
+		where: isNotNull(member.nickname),
+		orderBy: asc(member.nickname)
 	});
 
 /** Replaces a visit's attendees. */
-export async function saveAttendees(visitId: number, criticIds: number[]) {
+export async function saveAttendees(visitId: number, memberIds: number[]) {
 	await db.delete(visitAttendee).where(eq(visitAttendee.visitId, visitId));
-	if (criticIds.length) {
-		await db.insert(visitAttendee).values(criticIds.map((criticId) => ({ visitId, criticId })));
+	if (memberIds.length) {
+		await db.insert(visitAttendee).values(memberIds.map((memberId) => ({ visitId, memberId })));
 	}
 }

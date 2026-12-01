@@ -10,11 +10,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 		orderBy: desc(visit.date),
 		with: {
 			restaurant: { columns: { name: true } },
-			ratings: { columns: { criticId: true } },
-			attendees: { columns: { criticId: true } }
+			ratings: { columns: { memberId: true } },
+			attendees: { columns: { memberId: true } }
 		}
 	});
-	const me = locals.critic!.id;
+	const me = locals.member!.id;
 	return {
 		crumbs: [visitsCrumb],
 		visits: visits.map((v) => ({
@@ -24,7 +24,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			restaurant: v.restaurant.name,
 			reviews: v.ratings.length,
 			expected: v.attendees.length,
-			reviewedByMe: v.ratings.some((r) => r.criticId === me)
+			reviewedByMe: v.ratings.some((r) => r.memberId === me)
 		}))
 	};
 };

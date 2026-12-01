@@ -9,7 +9,7 @@
 		{ id: 'members', label: 'Membres', count: data.members.length },
 		{ id: 'restaurants', label: 'Restaurants', count: data.restaurants.length },
 		{ id: 'visits', label: 'Visites', count: data.visits.length },
-		{ id: 'reviews', label: 'Critiques', count: data.reviews.length }
+		{ id: 'reviews', label: 'Avis', count: data.reviews.length }
 	]);
 	const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-CH');
 </script>
@@ -35,7 +35,7 @@
 		{#if data.tab === 'members'}
 			<table>
 				<thead>
-					<tr><th>Surnom</th><th>E-mail</th><th class="num">Critiques</th><th></th></tr>
+					<tr><th>Surnom</th><th>E-mail</th><th class="num">Avis</th><th></th></tr>
 				</thead>
 				<tbody>
 					{#each data.members as m (m.id)}
@@ -43,7 +43,7 @@
 							<td>{m.nickname}</td>
 							<td>{m.email}</td>
 							<td class="num">{m.reviews}</td>
-							<td class="row-actions">{@render open(`/admin/critics/${m.id}`, m.nickname)}</td>
+							<td class="row-actions">{@render open(`/admin/members/${m.id}`, m.nickname)}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -71,7 +71,7 @@
 				<thead>
 					<tr>
 						<th>Date</th><th>Restaurant</th><th>Statut</th><th>Créée par</th>
-						<th class="num">Critiques</th><th></th>
+						<th class="num">Avis</th><th></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -100,11 +100,11 @@
 				</thead>
 				<tbody>
 					{#each data.reviews as r (r.id)}
-						{@const label = `la critique de ${r.critic} (${r.restaurant})`}
+						{@const label = `l’avis de ${r.member} (${r.restaurant})`}
 						<tr>
 							<td>{shortDate(r.date)}</td>
 							<td>{r.restaurant}</td>
-							<td>{r.critic}</td>
+							<td>{r.member}</td>
 							<td class="num">{r.average}</td>
 							<td class="row-actions">
 								{@render open(`/admin/reviews/${r.id}`, label)}

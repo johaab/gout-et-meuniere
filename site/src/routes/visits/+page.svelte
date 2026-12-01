@@ -7,7 +7,7 @@
 	let { data }: PageProps = $props();
 
 	const sections: { status: VisitStatus; title: string; empty: string }[] = [
-		{ status: 'open', title: 'Ouvertes aux critiques', empty: 'Aucune visite ouverte.' },
+		{ status: 'open', title: 'Ouvertes aux avis', empty: 'Aucune visite ouverte.' },
 		{ status: 'closed', title: 'Terminées', empty: 'Aucune visite terminée.' }
 	];
 </script>
@@ -39,10 +39,10 @@
 								<strong>{v.restaurant}</strong>
 								<span class="hint">{formatDate(v.date)}</span>
 								<span class="hint">
-									{reviewCount(v.reviews, v.expected)}{v.reviewedByMe ? ' · dont la tienne' : ''}
+									{reviewCount(v.reviews, v.expected)}{v.reviewedByMe ? ' · dont le tien' : ''}
 								</span>
 								{#if v.status === 'open' && !v.reviewedByMe}
-									<span class="badge accent">À critiquer</span>
+									<span class="badge accent">Avis attendu</span>
 								{/if}
 							</a>
 						</li>

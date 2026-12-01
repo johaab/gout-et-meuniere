@@ -1,71 +1,9 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "21525270-4bba-4989-a26e-c33994e9d8e5",
+  "id": "2397e74e-c26d-4fc8-bff6-683aa228cd2e",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
-    "critic": {
-      "name": "critic",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "nickname": {
-          "name": "nickname",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(unixepoch())"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(unixepoch())"
-        }
-      },
-      "indexes": {
-        "critic_email_unique": {
-          "name": "critic_email_unique",
-          "columns": [
-            "email"
-          ],
-          "isUnique": true
-        },
-        "critic_nickname_unique": {
-          "name": "critic_nickname_unique",
-          "columns": [
-            "nickname"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "destiny_answer": {
       "name": "destiny_answer",
       "columns": {
@@ -121,6 +59,68 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "member": {
+      "name": "member",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nickname": {
+          "name": "nickname",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        }
+      },
+      "indexes": {
+        "member_email_unique": {
+          "name": "member_email_unique",
+          "columns": [
+            "email"
+          ],
+          "isUnique": true
+        },
+        "member_nickname_unique": {
+          "name": "member_nickname_unique",
+          "columns": [
+            "nickname"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "rating": {
       "name": "rating",
       "columns": {
@@ -138,8 +138,8 @@
           "notNull": true,
           "autoincrement": false
         },
-        "critic_id": {
-          "name": "critic_id",
+        "member_id": {
+          "name": "member_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -233,11 +233,11 @@
         }
       },
       "indexes": {
-        "rating_visit_id_critic_id_unique": {
-          "name": "rating_visit_id_critic_id_unique",
+        "rating_visit_id_member_id_unique": {
+          "name": "rating_visit_id_member_id_unique",
           "columns": [
             "visit_id",
-            "critic_id"
+            "member_id"
           ],
           "isUnique": true
         }
@@ -256,12 +256,12 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "rating_critic_id_critic_id_fk": {
-          "name": "rating_critic_id_critic_id_fk",
+        "rating_member_id_member_id_fk": {
+          "name": "rating_member_id_member_id_fk",
           "tableFrom": "rating",
-          "tableTo": "critic",
+          "tableTo": "member",
           "columnsFrom": [
-            "critic_id"
+            "member_id"
           ],
           "columnsTo": [
             "id"
@@ -535,10 +535,10 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "visit_created_by_critic_id_fk": {
-          "name": "visit_created_by_critic_id_fk",
+        "visit_created_by_member_id_fk": {
+          "name": "visit_created_by_member_id_fk",
           "tableFrom": "visit",
-          "tableTo": "critic",
+          "tableTo": "member",
           "columnsFrom": [
             "created_by"
           ],
@@ -563,8 +563,8 @@
           "notNull": true,
           "autoincrement": false
         },
-        "critic_id": {
-          "name": "critic_id",
+        "member_id": {
+          "name": "member_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -602,12 +602,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "visit_attendee_critic_id_critic_id_fk": {
-          "name": "visit_attendee_critic_id_critic_id_fk",
+        "visit_attendee_member_id_member_id_fk": {
+          "name": "visit_attendee_member_id_member_id_fk",
           "tableFrom": "visit_attendee",
-          "tableTo": "critic",
+          "tableTo": "member",
           "columnsFrom": [
-            "critic_id"
+            "member_id"
           ],
           "columnsTo": [
             "id"
@@ -617,12 +617,12 @@
         }
       },
       "compositePrimaryKeys": {
-        "visit_attendee_visit_id_critic_id_pk": {
+        "visit_attendee_visit_id_member_id_pk": {
           "columns": [
             "visit_id",
-            "critic_id"
+            "member_id"
           ],
-          "name": "visit_attendee_visit_id_critic_id_pk"
+          "name": "visit_attendee_visit_id_member_id_pk"
         }
       },
       "uniqueConstraints": {},

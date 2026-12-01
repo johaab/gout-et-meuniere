@@ -37,7 +37,7 @@
 						fields={{ to: 'closed' }}
 						label="Fermer la visite"
 						question="Fermer la visite ?"
-						detail="Plus personne ne pourra ajouter ou modifier sa critique. Seul un admin peut la rouvrir."
+						detail="Plus personne ne pourra donner ou modifier son avis. Seul un admin peut la rouvrir."
 						confirmLabel="Fermer"
 					/>
 				{:else if v.status === 'closed' && data.isAdmin}
@@ -47,7 +47,7 @@
 						fields={{ to: 'open' }}
 						label="Rouvrir la visite"
 						question="Rouvrir la visite ?"
-						detail="Chacun pourra à nouveau ajouter ou modifier sa critique."
+						detail="Chacun pourra à nouveau donner ou modifier son avis."
 						confirmLabel="Rouvrir"
 					/>
 				{/if}
@@ -64,10 +64,10 @@
 	<!-- One primary action, depending on the status. -->
 	<div class="actions">
 		{#if v.status === 'open' && !myReview}
-			<a class="button" href="/visits/{v.id}/review">Ajouter ma critique</a>
+			<a class="button" href="/visits/{v.id}/review">Donner mon avis</a>
 		{:else if v.status === 'draft' && data.canManage}
 			<form method="POST" action="?/status" use:enhance>
-				<button name="to" value="open">Ouvrir aux critiques</button>
+				<button name="to" value="open">Ouvrir aux avis</button>
 			</form>
 		{/if}
 	</div>
@@ -107,7 +107,7 @@
 
 			<section>
 				<h2>
-					Critiques ({v.expected ? `${v.ratings.length} / ${v.expected}` : v.ratings.length})
+					Avis ({v.expected ? `${v.ratings.length} / ${v.expected}` : v.ratings.length})
 				</h2>
 				{#if v.ratings.length || v.waiting.length}
 					<ul class="cards">
@@ -119,7 +119,7 @@
 										class="card"
 										href={v.status === 'open' ? `/visits/${v.id}/review` : undefined}
 									>
-										<strong>Ma critique</strong>
+										<strong>Mon avis</strong>
 										<span>
 											Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn]}
 										</span>
@@ -135,9 +135,9 @@
 						{/each}
 					</ul>
 				{:else if v.status === 'draft'}
-					<p class="hint">Les critiques seront possibles une fois la visite ouverte.</p>
+					<p class="hint">Les avis seront possibles une fois la visite ouverte.</p>
 				{:else}
-					<p class="hint">Aucune critique pour l’instant.</p>
+					<p class="hint">Aucun avis pour l’instant.</p>
 				{/if}
 			</section>
 		</div>

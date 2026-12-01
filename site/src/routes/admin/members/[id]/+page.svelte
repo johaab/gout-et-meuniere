@@ -10,20 +10,20 @@
 <main class="page">
 	<header class="page-header">
 		<div class="title-row">
-			<h1>{data.critic.name}</h1>
+			<h1>{data.member.name}</h1>
 			<div class="icon-actions">
-				<EditLink href="/admin/critics/{data.critic.id}/edit" label={data.critic.name} />
+				<EditLink href="/admin/members/{data.member.id}/edit" label={data.member.name} />
 				{#if data.deletable}
-					<DeleteButton action="?/delete" id={data.critic.id} label={data.critic.name} />
+					<DeleteButton action="?/delete" id={data.member.id} label={data.member.name} />
 				{/if}
 			</div>
 		</div>
-		<p class="hint">{data.critic.email}</p>
-		<p class="hint">Inscrit le {formatDate(data.critic.since)}</p>
+		<p class="hint">{data.member.email}</p>
+		<p class="hint">Inscrit le {formatDate(data.member.since)}</p>
 	</header>
 
 	<section>
-		<h2>Critiques ({data.reviews.length})</h2>
+		<h2>Avis ({data.reviews.length})</h2>
 		{#if data.reviews.length}
 			<ul class="cards">
 				{#each data.reviews as r (r.visitId)}
@@ -39,7 +39,7 @@
 				{/each}
 			</ul>
 		{:else}
-			<p class="hint">Pas encore de critique.</p>
+			<p class="hint">Pas encore d’avis.</p>
 		{/if}
 	</section>
 

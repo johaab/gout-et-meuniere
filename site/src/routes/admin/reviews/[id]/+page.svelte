@@ -6,13 +6,13 @@
 
 	let { data }: PageProps = $props();
 	let r = $derived(data.review);
-	let label = $derived(`la critique de ${r.author}`);
+	let label = $derived(`l’avis de ${r.author}`);
 </script>
 
 <main class="page narrow">
 	<header class="page-header">
 		<div class="title-row">
-			<h1>Critique de {r.author}</h1>
+			<h1>Avis de {r.author}</h1>
 			<div class="icon-actions">
 				{#if r.editable}<EditLink href="/visits/{r.visit.id}/review" {label} />{/if}
 				<DeleteButton action="?/delete" id={r.id} {label} />
