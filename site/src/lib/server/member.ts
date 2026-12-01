@@ -15,7 +15,7 @@ export async function getOrCreateMember(email: string) {
 
 // Email lists, Worker secrets set on deploy from the GitHub secrets. Any email-looking
 // text counts, so a plain list, JSON or stray quotes all work (same rule as infra/access.tf).
-const emails = (list: string | undefined) =>
+const emails = (list: string | undefined): string[] =>
 	(list ?? '').toLowerCase().match(/[^\s"',[\]]+@[^\s"',[\]]+/g) ?? [];
 
 export const isAdmin = (email: string) => emails(env.ADMIN_EMAILS).includes(email);
