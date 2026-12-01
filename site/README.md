@@ -24,7 +24,7 @@ pnpm test    # unit tests for the pure logic (dates, validation, permissions)
 ## Access and roles
 
 - **Cloudflare Access** asks for the email code on `/visits`, `/me`, `/admin` and `/restaurants` (see `infra/access.tf`). The Worker verifies its token again in `src/hooks.server.ts`.
-- **Members**: emails in the `CRITIC_EMAILS` GitHub secret (comma-separated). **Admins**: `ADMIN_EMAILS`. Both are pushed to the Worker as secrets on each deploy, so removing someone takes effect on their next request.
+- **Members**: emails in the `MEMBER_EMAILS` GitHub secret (comma-separated). **Admins**: `ADMIN_EMAILS`. Both are pushed to the Worker as secrets on each deploy, so removing someone takes effect on their next request.
 - Permission rules (who manages a visit, who may rate, who sees a draft) live in `src/lib/server/rules.ts`.
 
 ## Code map

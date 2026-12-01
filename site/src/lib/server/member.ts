@@ -24,10 +24,10 @@ export const isAdmin = (email: string) => emails(env.ADMIN_EMAILS).includes(emai
 
 /**
  * Allowed right now: an Access session lasts 30 days, so someone removed from
- * CRITIC_EMAILS would otherwise keep access until it expires.
+ * MEMBER_EMAILS would otherwise keep access until it expires.
  */
 export const isAllowed = (email: string) =>
-	isAdmin(email) || emails(env.CRITIC_EMAILS).includes(email);
+	isAdmin(email) || emails(env.MEMBER_EMAILS).includes(email);
 
 /** The logged-in member on a protected route (the hook guarantees it, this fails closed). */
 export function currentMember(locals: App.Locals) {

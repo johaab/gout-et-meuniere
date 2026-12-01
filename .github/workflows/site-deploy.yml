@@ -37,8 +37,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
-          CRITIC_EMAILS: ${{ secrets.CRITIC_EMAILS }}
+          MEMBER_EMAILS: ${{ secrets.MEMBER_EMAILS }}
         run: |
           # Wrangler expands ${VAR} from the environment: values never touch disk.
-          printf 'ADMIN_EMAILS=${ADMIN_EMAILS}\nCRITIC_EMAILS=${CRITIC_EMAILS}\n' > "$RUNNER_TEMP/secrets.env"
+          printf 'ADMIN_EMAILS=${ADMIN_EMAILS}\nMEMBER_EMAILS=${MEMBER_EMAILS}\n' > "$RUNNER_TEMP/secrets.env"
           pnpm run deploy --secrets-file "$RUNNER_TEMP/secrets.env"

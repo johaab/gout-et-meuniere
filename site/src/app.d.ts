@@ -5,7 +5,7 @@ declare global {
 	namespace Cloudflare {
 		interface Env {
 			ADMIN_EMAILS?: string; // Worker secrets, set on deploy
-			CRITIC_EMAILS?: string;
+			MEMBER_EMAILS?: string;
 		}
 	}
 

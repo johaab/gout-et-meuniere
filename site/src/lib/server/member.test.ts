@@ -3,7 +3,7 @@ import { beforeEach, expect, it } from 'vitest';
 import { isAdmin, isAllowed } from './member.js';
 
 beforeEach(() => {
-	Object.assign(env, { ADMIN_EMAILS: 'Admin@x.ch', CRITIC_EMAILS: 'a@x.ch, b@x.ch,' });
+	Object.assign(env, { ADMIN_EMAILS: 'Admin@x.ch', MEMBER_EMAILS: 'a@x.ch, b@x.ch,' });
 });
 
 it('reads the lists case-insensitively, ignoring spaces and empty entries', () => {
