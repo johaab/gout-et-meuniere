@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '#lib/components/Icon.svelte';
 	import RestaurantLinks from '#lib/components/RestaurantLinks.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
@@ -115,13 +116,19 @@
 				<h2>Le restaurant</h2>
 				<div class="card">
 					<div class="restaurant-line">
-						<a href="/restaurants/{v.restaurant.id}"><strong>{v.restaurant.name}</strong></a>
+						<strong>{v.restaurant.name}</strong>
 						<div class="icon-actions">
 							<RestaurantLinks
 								name={v.restaurant.name}
 								address={v.restaurant.address}
 								website={v.restaurant.website}
 							/>
+							<a
+								class="icon-button"
+								href="/restaurants/{v.restaurant.id}"
+								aria-label="Détails de {v.restaurant.name}"
+								title="Détails"><Icon name="open" /></a
+							>
 						</div>
 					</div>
 					{#if v.restaurant.address}<span class="hint">{v.restaurant.address}</span>{/if}
