@@ -140,9 +140,7 @@
 			</section>
 
 			<section>
-				<h2>
-					Avis ({v.expected ? `${v.ratings.length} / ${v.expected}` : v.ratings.length})
-				</h2>
+				<h2>Avis</h2>
 				{#if v.ratings.length || v.waiting.length}
 					<ul class="cards">
 						{#each v.ratings as r (r.id)}
@@ -172,6 +170,14 @@
 					<p class="hint">Les avis seront possibles une fois la visite ouverte.</p>
 				{:else}
 					<p class="hint">Aucun avis pour l’instant.</p>
+				{/if}
+				{#if v.ratings.length || v.expected}
+					<p class="hint">
+						{v.expected ? `${v.ratings.length}/${v.expected}` : v.ratings.length} avis rempli{v
+							.ratings.length > 1
+							? 's'
+							: ''}
+					</p>
 				{/if}
 			</section>
 		</div>
