@@ -316,3 +316,10 @@ a.icon-button {
 	display: flex;
 	gap: var(--space-1);
 }
+/* Smaller button, inline next to text (still a comfortable tap target). */
+button.small,
+.button.small {
+	min-height: 2.25rem;
+	padding: 0 var(--space-3);
+	font-size: var(--text-sm);
+}

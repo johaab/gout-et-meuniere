@@ -34,17 +34,26 @@
 			</div>
 		</div>
 		<p>{formatDate(v.date)}</p>
-		<span class={['badge', v.status === 'open' && 'accent']}>{statusLabels[v.status]}</span>
+		<!-- Status, with the transition the viewer may trigger next to it. -->
+		<div class="status">
+			<span class={['badge', v.status === 'open' && 'accent']}>{statusLabels[v.status]}</span>
+			<form method="POST" action="?/status" use:enhance>
+				{#if v.status === 'draft' && data.canManage}
+					<button class="small" name="to" value="open">Ouvrir aux critiques</button>
+				{:else if v.status === 'open' && data.canManage}
+					<button class="small secondary" name="to" value="closed">Fermer la visite</button>
+				{:else if v.status === 'closed' && data.isAdmin}
+					<button class="small secondary" name="to" value="open">Rouvrir</button>
+				{/if}
+			</form>
+		</div>
+		<p class="hint">Créée par {v.creator}</p>
 	</header>
 
 	<!-- One primary action, depending on the status. -->
 	<div class="actions">
 		{#if v.status === 'open' && !myReview}
 			<a class="button" href="/visits/{v.id}/review">Ajouter ma critique</a>
-		{:else if v.status === 'draft' && data.canManage}
-			<form method="POST" action="?/status" use:enhance>
-				<button name="to" value="open">Ouvrir aux critiques</button>
-			</form>
 		{/if}
 	</div>
 	{#if form?.error}<p class="error">{form.error}</p>{/if}
@@ -122,27 +131,6 @@
 					<p class="hint">Aucune critique pour l’instant.</p>
 				{/if}
 			</section>
-
-			{#if (data.canManage && v.status !== 'closed') || (data.isAdmin && v.status === 'closed')}
-				<section>
-					<h2>Gestion</h2>
-					<p class="hint">Créée par {v.creator}.</p>
-					<div class="actions">
-						{#if v.status === 'open'}
-							<form method="POST" action="?/status" use:enhance>
-								<button class="secondary" name="to" value="closed">Fermer la visite</button>
-							</form>
-						{:else if v.status === 'closed'}
-							<form method="POST" action="?/status" use:enhance>
-								<button class="secondary" name="to" value="open">Rouvrir (admin)</button>
-							</form>
-						{/if}
-					</div>
-					{#if v.status === 'open'}
-						<p class="hint">Une fois fermée, la visite est figée et pourra être publiée.</p>
-					{/if}
-				</section>
-			{/if}
 		</div>
 	</div>
 </main>
@@ -159,6 +147,12 @@
 	}
 	dt {
 		color: var(--muted);
+	}
+	.status {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
 	}
 	.waiting {
 		border-style: dashed;
