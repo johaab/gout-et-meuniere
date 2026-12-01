@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths: ["infra/**", "!infra/**/*.md", ".github/workflows/infra-apply.yml"]
+  workflow_dispatch: # by hand, e.g. after changing MEMBER_EMAILS or ADMIN_EMAILS
 
 permissions:
   contents: read
@@ -29,6 +30,7 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       TF_VAR_member_emails: ${{ secrets.MEMBER_EMAILS }}
+      TF_VAR_admin_emails: ${{ secrets.ADMIN_EMAILS }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
