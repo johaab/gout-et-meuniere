@@ -1,9 +1,10 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { asc, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { friesApply } from '#lib/enums.js';
 import { db } from '#lib/server/db/index.js';
 import { destinyAnswer, rating } from '#lib/server/db/schema.js';
-import { fieldErrors, formValues, reviewSchema } from '#lib/server/validation.js';
+import { fieldErrors, formValues, ratingSchema } from '#lib/server/validation.js';
+import { listDestinyAnswers, toRatingValues } from '#lib/server/ratings.js';
 import { getVisit } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
@@ -11,14 +12,10 @@ import { visitCrumbs } from '#lib/crumbs.js';
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
 	const mine = v.ratings.find((r) => r.memberId === locals.member!.id);
-	const asText = (n: number | null | undefined) => (n == null ? '' : String(n));
-	const destinyAnswers = await db.query.destinyAnswer.findMany({
-		columns: { id: true, label: true },
-		orderBy: asc(destinyAnswer.position)
-	});
+	const destinyAnswers = await listDestinyAnswers();
 	return {
 		destinyAnswers,
-		crumbs: [...visitCrumbs(v), { href: `/visits/${v.id}/review`, label: 'Mon avis' }],
+		crumbs: [...visitCrumbs(v), { href: `/visits/${v.id}/rating`, label: 'Mon avis' }],
 		visit: {
 			id: v.id,
 			date: v.date,
@@ -26,18 +23,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			friesApply: friesApply(v.sides),
 			restaurant: v.restaurant.name
 		},
-		values: mine && {
-			fish: asText(mine.fish),
-			fries: asText(mine.fries),
-			sides: asText(mine.sides),
-			quantity: asText(mine.quantity),
-			value: asText(mine.value),
-			service: asText(mine.service),
-			filletCount: asText(mine.filletCount),
-			wouldReturn: mine.wouldReturn,
-			comment: mine.comment ?? '',
-			destinyId: asText(mine.destinyId)
-		}
+		values: mine && toRatingValues(mine)
 	};
 };
 
@@ -48,7 +34,7 @@ export const actions: Actions = {
 			return fail(403, { error: 'Cette visite n’est pas ouverte aux avis.' });
 
 		const values = formValues(await request.formData()) as Record<string, string>; // no multi-value fields
-		const parsed = reviewSchema.safeParse(values);
+		const parsed = ratingSchema.safeParse(values);
 		const friesMissing = Boolean(v.sides?.includes('fries')) && !values.fries; // fries known served
 		if (!parsed.success || friesMissing) {
 			const errors = parsed.success ? {} : fieldErrors(parsed.error);

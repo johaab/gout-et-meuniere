@@ -47,15 +47,15 @@
 		{#if data.nickname}
 			<div class="side">
 				<section>
-					<h2>Mes avis ({data.reviews.length})</h2>
-					{#if data.reviews.length}
+					<h2>Mes avis ({data.ratings.length})</h2>
+					{#if data.ratings.length}
 						<ul class="cards">
-							{#each data.reviews as r (r.visitId)}
+							{#each data.ratings as r (r.visitId)}
 								<li>
 									<a
 										class="card"
 										href={r.status === 'open'
-											? `/visits/${r.visitId}/review`
+											? `/visits/${r.visitId}/rating`
 											: `/visits/${r.visitId}`}
 									>
 										<strong>{r.restaurant}</strong>

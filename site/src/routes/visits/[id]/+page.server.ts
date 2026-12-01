@@ -5,15 +5,15 @@ import { member, visit } from '#lib/server/db/schema.js';
 import { canManage, getVisit } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
-import { reviewAverage } from '#lib/scores.js';
+import { ratingAverage } from '#lib/scores.js';
 
-// A draft by its manager, or any visit without reviews by an admin.
+// A draft by its manager, or any visit without ratings by an admin.
 const canDelete = (v: Awaited<ReturnType<typeof getVisit>>, locals: App.Locals) =>
 	(v.status === 'draft' && canManage(v, locals)) || (locals.isAdmin && v.ratings.length === 0);
 
 async function waitingFor(v: Awaited<ReturnType<typeof getVisit>>) {
-	const reviewed = new Set(v.ratings.map((r) => r.memberId));
-	const ids = v.attendees.map((a) => a.memberId).filter((id) => !reviewed.has(id));
+	const rated = new Set(v.ratings.map((r) => r.memberId));
+	const ids = v.attendees.map((a) => a.memberId).filter((id) => !rated.has(id));
 	if (!ids.length) return [];
 	const rows = await db.query.member.findMany({
 		columns: { id: true, nickname: true },
@@ -36,12 +36,12 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 					id: r.id,
 					nickname: r.member.nickname,
 					mine: r.memberId === me,
-					average: reviewAverage(r),
+					average: ratingAverage(r),
 					wouldReturn: r.wouldReturn
 				}))
 				.sort((a, b) => Number(b.mine) - Number(a.mine)),
 			expected: v.attendees.length,
-			waiting: await waitingFor(v) // attendees who haven't reviewed yet
+			waiting: await waitingFor(v) // attendees who haven't rated yet
 		},
 		canManage: canManage(v, locals),
 		deletable: canDelete(v, locals),

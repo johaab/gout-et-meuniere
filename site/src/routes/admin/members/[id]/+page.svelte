@@ -23,10 +23,10 @@
 	</header>
 
 	<section>
-		<h2>Avis ({data.reviews.length})</h2>
-		{#if data.reviews.length}
+		<h2>Avis ({data.ratings.length})</h2>
+		{#if data.ratings.length}
 			<ul class="cards">
-				{#each data.reviews as r (r.visitId)}
+				{#each data.ratings as r (r.visitId)}
 					<li>
 						<a class="card" href="/visits/{r.visitId}">
 							<strong>{r.restaurant}</strong>

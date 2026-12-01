@@ -6,11 +6,11 @@ import { nicknameSchema } from '#lib/server/validation.js';
 import { member, rating, visit } from '#lib/server/db/schema.js';
 import type { Actions, PageServerLoad } from './$types';
 import { profileCrumb } from '#lib/crumbs.js';
-import { reviewAverage } from '#lib/scores.js';
+import { ratingAverage } from '#lib/scores.js';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const me = locals.member!;
-	const [reviews, visits] = await Promise.all([
+	const [ratings, visits] = await Promise.all([
 		db.query.rating.findMany({
 			where: eq(rating.memberId, me.id),
 			with: { visit: { with: { restaurant: { columns: { name: true } } } } }
@@ -24,13 +24,13 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return {
 		crumbs: [profileCrumb],
 		nickname: me.nickname,
-		reviews: reviews
+		ratings: ratings
 			.map((r) => ({
 				visitId: r.visitId,
 				restaurant: r.visit.restaurant.name,
 				date: r.visit.date,
 				status: r.visit.status,
-				average: reviewAverage(r),
+				average: ratingAverage(r),
 				wouldReturn: r.wouldReturn
 			}))
 			.sort((a, b) => b.date.localeCompare(a.date)),

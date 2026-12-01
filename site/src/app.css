@@ -336,3 +336,18 @@ a.icon-button {
 	display: flex;
 	gap: var(--space-1);
 }
+/* Read-only forms (disabled fieldset): readable, not greyed out, no pointer. */
+fieldset:disabled input,
+fieldset:disabled textarea,
+fieldset:disabled select {
+	color: var(--ink);
+	opacity: 1;
+	background-color: var(--surface);
+	cursor: default;
+}
+fieldset:disabled input:checked {
+	background-color: var(--accent);
+}
+fieldset:disabled label {
+	cursor: default;
+}

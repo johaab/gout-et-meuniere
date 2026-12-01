@@ -115,7 +115,7 @@ export const visitSchema = z
 const scoreError = { error: 'Choisis une note de 1 à 5.' };
 const score = z.coerce.number(scoreError).int(scoreError).min(1, scoreError).max(5, scoreError);
 
-export const reviewSchema = z.object({
+export const ratingSchema = z.object({
 	fish: score,
 	fries: optional(score),
 	sides: score,

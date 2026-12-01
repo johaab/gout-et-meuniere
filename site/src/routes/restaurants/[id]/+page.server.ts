@@ -17,7 +17,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		deletable: locals.isAdmin && r.visits.length === 0, // drafts count too
 		visits: r.visits
 			.filter((v) => v.status !== 'draft')
-			.map((v) => ({ id: v.id, date: v.date, status: v.status, reviews: v.ratings.length }))
+			.map((v) => ({ id: v.id, date: v.date, status: v.status, ratings: v.ratings.length }))
 			.sort((a, b) => b.date.localeCompare(a.date))
 	};
 };

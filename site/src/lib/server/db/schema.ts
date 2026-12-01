@@ -74,7 +74,7 @@ export const visit = sqliteTable('visit', {
 const score = (name: string) => integer(name);
 const scoreCheck = (col: string) => sql.raw(`${col} IS NULL OR ${col} BETWEEN 1 AND 5`);
 
-// Members expected at a visit (optional): sets how many reviews to expect.
+// Members expected at a visit (optional): sets how many ratings to expect.
 export const visitAttendee = sqliteTable(
 	'visit_attendee',
 	{

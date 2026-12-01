@@ -22,9 +22,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 			date: v.date,
 			status: v.status,
 			restaurant: v.restaurant.name,
-			reviews: v.ratings.length,
+			ratings: v.ratings.length,
 			expected: v.attendees.length,
-			reviewedByMe: v.ratings.some((r) => r.memberId === me)
+			ratedByMe: v.ratings.some((r) => r.memberId === me)
 		}))
 	};
 };

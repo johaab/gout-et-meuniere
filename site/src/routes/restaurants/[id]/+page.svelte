@@ -49,7 +49,7 @@
 					<li>
 						<a class="card" href="/visits/{v.id}">
 							<strong>{formatDate(v.date)}</strong>
-							<span class="hint">{v.reviews} avis</span>
+							<span class="hint">{v.ratings} avis</span>
 							<span class={['badge', v.status === 'open' && 'accent']}>
 								{statusLabels[v.status]}
 							</span>

@@ -21,7 +21,7 @@
 
 	let { data, form }: PageProps = $props();
 	let v = $derived(data.visit);
-	let myReview = $derived(v.ratings.some((r) => r.mine));
+	let myRating = $derived(v.ratings.some((r) => r.mine));
 </script>
 
 <main class="page">
@@ -65,8 +65,8 @@
 
 	<!-- One primary action, depending on the status. -->
 	<div class="actions">
-		{#if v.status === 'open' && !myReview}
-			<a class="button" href="/visits/{v.id}/review">Donner mon avis</a>
+		{#if v.status === 'open' && !myRating}
+			<a class="button" href="/visits/{v.id}/rating">Donner mon avis</a>
 		{:else if v.status === 'draft' && data.canManage}
 			<form method="POST" action="?/status" use:enhance>
 				<button name="to" value="open">Ouvrir aux avis</button>
@@ -137,7 +137,7 @@
 									<svelte:element
 										this={v.status === 'open' ? 'a' : 'div'}
 										class="card"
-										href={v.status === 'open' ? `/visits/${v.id}/review` : undefined}
+										href={v.status === 'open' ? `/visits/${v.id}/rating` : undefined}
 									>
 										<strong>Mon avis</strong>
 										<span>

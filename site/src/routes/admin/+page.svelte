@@ -9,7 +9,7 @@
 		{ id: 'members', label: 'Membres', count: data.members.length },
 		{ id: 'restaurants', label: 'Restaurants', count: data.restaurants.length },
 		{ id: 'visits', label: 'Visites', count: data.visits.length },
-		{ id: 'reviews', label: 'Avis', count: data.reviews.length }
+		{ id: 'ratings', label: 'Avis', count: data.ratings.length }
 	]);
 	const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-CH');
 </script>
@@ -26,7 +26,7 @@
 	<nav class="tabs" aria-label="Sections">
 		{#each tabs as t (t.id)}
 			<a href="?tab={t.id}" aria-current={data.tab === t.id ? 'page' : undefined}>
-				{t.label} <span class="hint">{t.count}</span>
+				{t.label} <span class="hint count">{t.count}</span>
 			</a>
 		{/each}
 	</nav>
@@ -42,7 +42,7 @@
 						<tr>
 							<td>{m.nickname}</td>
 							<td class="wide">{m.email}</td>
-							<td class="num">{m.reviews}</td>
+							<td class="num">{m.ratings}</td>
 							<td class="row-actions">{@render open(`/admin/members/${m.id}`, m.nickname)}</td>
 						</tr>
 					{/each}
@@ -56,7 +56,7 @@
 				<tbody>
 					{#each data.restaurants as r (r.id)}
 						<tr>
-							<td>{r.name}</td>
+							<td class="truncate">{r.name}</td>
 							<td class="wide">{r.address ?? 'Non renseignée'}</td>
 							<td class="num">{r.visits}</td>
 							<td class="row-actions">
@@ -70,7 +70,9 @@
 			<table>
 				<thead>
 					<tr>
-						<th>Date</th><th>Restaurant</th><th>Statut</th><th class="wide">Créée par</th>
+						<th class="date">Date</th><th>Restaurant</th><th class="status">Statut</th><th
+							class="wide">Créée par</th
+						>
 						<th class="num">Avis</th><th></th>
 					</tr>
 				</thead>
@@ -79,10 +81,10 @@
 						{@const label = `${v.restaurant}, ${shortDate(v.date)}`}
 						<tr>
 							<td>{shortDate(v.date)}</td>
-							<td>{v.restaurant}</td>
+							<td class="truncate">{v.restaurant}</td>
 							<td>{statusLabels[v.status]}</td>
 							<td class="wide">{v.creator}</td>
-							<td class="num">{v.expected ? `${v.reviews} / ${v.expected}` : v.reviews}</td>
+							<td class="num">{v.expected ? `${v.ratings} / ${v.expected}` : v.ratings}</td>
 							<td class="row-actions">
 								{@render open(`/visits/${v.id}`, label)}
 							</td>
@@ -94,26 +96,32 @@
 			<table>
 				<thead>
 					<tr
-						><th>Date</th><th>Restaurant</th><th>Membre</th><th class="num">Moyenne</th><th
-						></th></tr
+						><th class="date">Date</th><th>Restaurant</th><th>Membre</th><th class="num">Moyenne</th
+						><th></th></tr
 					>
 				</thead>
 				<tbody>
-					{#each data.reviews as r (r.id)}
+					{#each data.ratings as r (r.id)}
 						{@const label = `l’avis de ${r.member} (${r.restaurant})`}
 						<tr>
 							<td>{shortDate(r.date)}</td>
-							<td>{r.restaurant}</td>
+							<td class="truncate">{r.restaurant}</td>
 							<td>{r.member}</td>
 							<td class="num">{r.average}</td>
 							<td class="row-actions">
-								{@render open(`/admin/reviews/${r.id}`, label)}
+								{@render open(`/admin/ratings/${r.id}`, label)}
 							</td>
 						</tr>
 					{/each}
 				</tbody>
 			</table>
 		{/if}
+		<p class="hint">
+			{tabs.find((t) => t.id === data.tab)?.count} ligne{tabs.find((t) => t.id === data.tab)
+				?.count === 1
+				? ''
+				: 's'}
+		</p>
 	</section>
 </main>
 
@@ -139,10 +147,32 @@
 		border-bottom-color: var(--accent);
 		font-weight: 600;
 	}
-	/* Phones: secondary columns hidden, text wraps, so no sideways scrolling. */
+	/* Phones: secondary columns and tab counts hidden, long names cut with « … ». */
 	@media (max-width: 47.99rem) {
-		.wide {
+		.wide,
+		.count {
 			display: none;
+		}
+		table {
+			table-layout: fixed;
+		}
+		/* Fixed layout: narrow columns get a width, the rest share what's left. */
+		th.num {
+			width: 3.75rem;
+		}
+		th.date {
+			width: 5.75rem;
+		}
+		th.status {
+			width: 5.5rem;
+		}
+		th:last-child {
+			width: var(--tap);
+		}
+		td.truncate {
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
 		}
 		th,
 		td {

@@ -1,0 +1,30 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import RatingFields from '#lib/components/RatingFields.svelte';
+	import { formatDate } from '#lib/labels.js';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+</script>
+
+<main class="page">
+	<header class="page-header">
+		<h1>Mon avis</h1>
+		<p><strong>{data.visit.restaurant}</strong> · {formatDate(data.visit.date)}</p>
+	</header>
+
+	{#if data.visit.status !== 'open'}
+		<p class="error">Cette visite n’est pas ouverte aux avis.</p>
+	{:else}
+		{#if form?.error}<p class="error">{form.error}</p>{/if}
+		<form method="POST" class="stack" use:enhance>
+			<RatingFields
+				values={form?.values ?? data.values}
+				errors={form?.errors}
+				destinyAnswers={data.destinyAnswers}
+				friesApply={data.visit.friesApply}
+			/>
+			<button>Enregistrer mon avis</button>
+		</form>
+	{/if}
+</main>

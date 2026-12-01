@@ -4,7 +4,7 @@ export const average = (scores: (number | null)[]) => {
 	return given.length ? Math.round((given.reduce((a, b) => a + b, 0) / given.length) * 10) / 10 : 0;
 };
 
-export const reviewAverage = (r: {
+export const ratingAverage = (r: {
 	fish: number;
 	fries: number | null;
 	sides: number;

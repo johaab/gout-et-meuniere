@@ -1,11 +1,11 @@
 import { error } from '@sveltejs/kit';
 import { asc, desc } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
-import { reviewAverage } from '#lib/scores.js';
+import { ratingAverage } from '#lib/scores.js';
 import { member, restaurant, visit } from '#lib/server/db/schema.js';
 import type { PageServerLoad } from './$types';
 
-const tabs = ['members', 'restaurants', 'visits', 'reviews'] as const;
+const tabs = ['members', 'restaurants', 'visits', 'ratings'] as const;
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.isAdmin) error(403, 'Réservé aux admins.');
@@ -38,7 +38,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			id: c.id,
 			nickname: c.nickname ?? 'Sans surnom',
 			email: c.email,
-			reviews: c.ratings.length
+			ratings: c.ratings.length
 		})),
 		restaurants: restaurants.map((r) => ({
 			id: r.id,
@@ -52,17 +52,17 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			restaurant: v.restaurant.name,
 			status: v.status,
 			creator: v.creator.nickname ?? 'Sans surnom',
-			reviews: v.ratings.length,
+			ratings: v.ratings.length,
 			expected: v.attendees.length
 		})),
-		reviews: visits.flatMap((v) =>
+		ratings: visits.flatMap((v) =>
 			v.ratings.map((r) => ({
 				id: r.id,
 				visitId: v.id,
 				date: v.date,
 				restaurant: v.restaurant.name,
 				member: r.member.nickname ?? 'Sans surnom',
-				average: reviewAverage(r)
+				average: ratingAverage(r)
 			}))
 		)
 	};

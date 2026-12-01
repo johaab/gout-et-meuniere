@@ -81,13 +81,16 @@
 	label:has(~ label input:checked) svg {
 		fill: var(--accent);
 	}
-	/* Hover previews the score, overriding the selection. */
-	.fishes:hover label svg {
+	/* Hover previews the score, overriding the selection (not when read only). */
+	.fishes:not(:has(:disabled)):hover label svg {
 		fill: var(--line);
 	}
-	.fishes:hover label:hover svg,
-	.fishes:hover label:has(~ label:hover) svg {
+	.fishes:not(:has(:disabled)):hover label:hover svg,
+	.fishes:not(:has(:disabled)):hover label:has(~ label:hover) svg {
 		fill: var(--accent);
+	}
+	label:has(:disabled) {
+		cursor: default;
 	}
 	label:has(input:focus-visible) {
 		outline: 2px solid var(--accent);

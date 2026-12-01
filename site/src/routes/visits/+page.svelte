@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
 	import type { VisitStatus } from '#lib/enums.js';
-	import { formatDate, reviewCount } from '#lib/labels.js';
+	import { formatDate, ratingCount } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -39,9 +39,9 @@
 								<strong>{v.restaurant}</strong>
 								<span class="hint">{formatDate(v.date)}</span>
 								<span class="hint">
-									{reviewCount(v.reviews, v.expected)}{v.reviewedByMe ? ' · dont le tien' : ''}
+									{ratingCount(v.ratings, v.expected)}{v.ratedByMe ? ' · dont le tien' : ''}
 								</span>
-								{#if v.status === 'open' && !v.reviewedByMe}
+								{#if v.status === 'open' && !v.ratedByMe}
 									<span class="badge accent">Avis attendu</span>
 								{/if}
 							</a>

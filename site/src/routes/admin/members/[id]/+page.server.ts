@@ -35,9 +35,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 			email: found.email,
 			since: found.createdAt.toISOString().slice(0, 10)
 		},
-		// Only someone with no reviews and no visits; they come back on their next login if still allowed.
+		// Only someone with no ratings and no visits; they come back on their next login if still allowed.
 		deletable: found.ratings.length === 0 && visits.length === 0,
-		reviews: found.ratings
+		ratings: found.ratings
 			.map((r) => ({
 				visitId: r.visitId,
 				restaurant: r.visit.restaurant.name,
@@ -61,11 +61,11 @@ export const actions: Actions = {
 	delete: async ({ locals, params }) => {
 		if (!locals.isAdmin) error(403, 'Réservé aux admins.');
 		const id = Number(params.id);
-		const [review, created] = await Promise.all([
+		const [anyRating, created] = await Promise.all([
 			db.query.rating.findFirst({ where: eq(rating.memberId, id) }),
 			db.query.visit.findFirst({ where: eq(visit.createdBy, id) })
 		]);
-		if (review || created) error(409, 'Ce membre a des avis ou des visites.');
+		if (anyRating || created) error(409, 'Ce membre a des avis ou des visites.');
 		await db.delete(member).where(eq(member.id, id));
 		redirect(303, '/admin?tab=members');
 	}

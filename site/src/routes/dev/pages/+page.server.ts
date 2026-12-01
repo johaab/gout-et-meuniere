@@ -3,10 +3,10 @@ import { dev } from '$app/env';
 import { db } from '#lib/server/db/index.js';
 import type { PageServerLoad } from './$types';
 
-// Dev-only gallery of every page, to review the UI without clicking around.
+// Dev-only gallery of every page, to check the UI without clicking around.
 export const load: PageServerLoad = async () => {
 	if (!dev) error(404, 'Not found');
-	const [visits, restaurant, member, review] = await Promise.all([
+	const [visits, restaurant, member, rating] = await Promise.all([
 		db.query.visit.findMany({ columns: { id: true, status: true } }),
 		db.query.restaurant.findFirst({ columns: { id: true } }),
 		db.query.member.findFirst({ columns: { id: true } }),
@@ -23,7 +23,7 @@ export const load: PageServerLoad = async () => {
 		{ title: 'Visite fermée', path: visitPath('closed') },
 		{ title: 'Brouillon', path: visitPath('draft') },
 		{ title: 'Modifier la visite', path: visitPath('open', '/edit') },
-		{ title: 'Mon avis', path: visitPath('open', '/review') },
+		{ title: 'Mon avis', path: visitPath('open', '/rating') },
 		{ title: 'Restaurants', path: '/restaurants' },
 		{ title: 'Restaurant', path: restaurant && `/restaurants/${restaurant.id}` },
 		{ title: 'Nouveau restaurant', path: '/restaurants/new' },
@@ -32,10 +32,10 @@ export const load: PageServerLoad = async () => {
 		{ title: 'Administration, membres', path: '/admin?tab=members' },
 		{ title: 'Administration, restaurants', path: '/admin?tab=restaurants' },
 		{ title: 'Administration, visites', path: '/admin?tab=visits' },
-		{ title: 'Administration, avis', path: '/admin?tab=reviews' },
+		{ title: 'Administration, avis', path: '/admin?tab=ratings' },
 		{ title: 'Membre', path: member && `/admin/members/${member.id}` },
 		{ title: 'Modifier le membre', path: member && `/admin/members/${member.id}/edit` },
-		{ title: 'Avis (admin)', path: review && `/admin/reviews/${review.id}` },
+		{ title: 'Avis (admin)', path: rating && `/admin/ratings/${rating.id}` },
 		{ title: 'Page introuvable', path: '/nope' }
 	];
 	return { pages: pages.filter((p): p is { title: string; path: string } => Boolean(p.path)) };
