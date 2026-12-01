@@ -89,11 +89,16 @@
 			</section>
 
 			<section>
-				<h2>Critiques ({v.ratings.length})</h2>
-				{#if v.ratings.length}
+				<h2>
+					Critiques ({v.expected ? `${v.ratings.length} / ${v.expected}` : v.ratings.length})
+				</h2>
+				{#if v.ratings.length || v.waiting.length}
 					<ul class="cards">
 						{#each v.ratings as r (r.id)}
 							<li class="card">{r.nickname}{r.mine ? ' (toi)' : ''}</li>
+						{/each}
+						{#each v.waiting as w (w.id)}
+							<li class="card waiting">{w.nickname} <span class="hint">en attente</span></li>
 						{/each}
 					</ul>
 				{:else if v.status === 'draft'}
@@ -138,6 +143,10 @@
 		gap: var(--space-5);
 	}
 	dt {
+		color: var(--muted);
+	}
+	.waiting {
+		border-style: dashed;
 		color: var(--muted);
 	}
 	dd {

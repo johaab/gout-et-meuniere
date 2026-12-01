@@ -29,7 +29,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			with: {
 				restaurant: { columns: { name: true } },
 				creator: { columns: { nickname: true } },
-				ratings: { with: { critic: { columns: { nickname: true } } } }
+				ratings: { with: { critic: { columns: { nickname: true } } } },
+				attendees: { columns: { criticId: true } }
 			}
 		})
 	]);
@@ -55,7 +56,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			restaurant: v.restaurant.name,
 			status: v.status,
 			creator: v.creator.nickname ?? 'Sans surnom',
-			reviews: v.ratings.length
+			reviews: v.ratings.length,
+			expected: v.attendees.length
 		})),
 		reviews: visits.flatMap((v) =>
 			v.ratings.map((r) => ({

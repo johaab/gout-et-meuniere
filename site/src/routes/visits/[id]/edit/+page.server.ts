@@ -6,7 +6,9 @@ import { fieldErrors, formValues, visitSchema } from '#lib/server/validation.js'
 import {
 	canManage,
 	getVisit,
+	listMembers,
 	listRestaurants,
+	saveAttendees,
 	toFormValues,
 	visitErrors
 } from '#lib/server/visits.js';
@@ -30,20 +32,23 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 			// preselected after adding a restaurant
 			restaurantId: url.searchParams.get('restaurant') ?? String(v.restaurantId)
 		},
-		restaurants: await listRestaurants()
+		restaurants: await listRestaurants(),
+		members: await listMembers()
 	};
 };
 
 export const actions: Actions = {
 	default: async ({ params, locals, request }) => {
 		const v = await editableVisit(params.id, locals);
-		const values = formValues(await request.formData(), ['sauces']);
+		const values = formValues(await request.formData(), ['sauces', 'attendees']);
 		const parsed = visitSchema.safeParse(values);
 		if (!parsed.success) return fail(400, { values, errors: fieldErrors(parsed.error) });
 		const dbErrors = await visitErrors(parsed.data, v.id);
 		if (dbErrors) return fail(400, { values, errors: dbErrors });
 
-		await db.update(visit).set(parsed.data).where(eq(visit.id, v.id));
+		const { attendees, ...columns } = parsed.data;
+		await db.update(visit).set(columns).where(eq(visit.id, v.id));
+		await saveAttendees(v.id, attendees);
 		redirect(303, `/visits/${v.id}`);
 	}
 };

@@ -72,7 +72,11 @@ export const visitSchema = z
 		cooking: optional(z.enum(cookings)),
 		sauces: z.array(z.enum(sauces)).transform((list) => [...new Set(list)]),
 		starter: optional(z.enum(starters)),
-		preparationNotes: optionalText(500)
+		preparationNotes: optionalText(500),
+		attendees: z
+			.array(z.coerce.number().int().positive())
+			.default([])
+			.transform((ids) => [...new Set(ids)])
 	})
 	.superRefine((v, ctx) => {
 		if (v.sauces.includes('none') && v.sauces.length > 1) {

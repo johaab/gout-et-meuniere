@@ -82,9 +82,7 @@
 							<td>{v.restaurant}</td>
 							<td>{statusLabels[v.status]}</td>
 							<td>{v.creator}</td>
-							<td class="num" title="Critiques reçues sur le nombre de membres">
-								{v.reviews} / {data.members.length}
-							</td>
+							<td class="num">{v.expected ? `${v.reviews} / ${v.expected}` : v.reviews}</td>
 							<td class="row-actions">
 								{@render open(`/visits/${v.id}`, label)}
 							</td>

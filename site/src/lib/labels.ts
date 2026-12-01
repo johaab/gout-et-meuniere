@@ -70,3 +70,9 @@ export const formatDate = (isoDate: string) =>
 		month: 'long',
 		year: 'numeric'
 	});
+
+/** "2 critiques", or "2 / 5 critiques" when attendees are known. */
+export const reviewCount = (reviews: number, expected: number) =>
+	expected
+		? `${reviews} / ${expected} critique${expected === 1 ? '' : 's'}`
+		: `${reviews} critique${reviews === 1 ? '' : 's'}`;

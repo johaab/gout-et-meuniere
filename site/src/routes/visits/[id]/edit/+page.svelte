@@ -11,6 +11,7 @@
 	</header>
 	<VisitForm
 		restaurants={data.restaurants}
+		members={data.members}
 		values={form?.values ?? data.values}
 		errors={form?.errors}
 		submitLabel="Enregistrer"

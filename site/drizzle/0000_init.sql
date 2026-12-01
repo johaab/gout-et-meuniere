@@ -75,3 +75,13 @@ CREATE TABLE `visit` (
 	FOREIGN KEY (`restaurant_id`) REFERENCES `restaurant`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`created_by`) REFERENCES `critic`(`id`) ON UPDATE no action ON DELETE no action
 );
+--> statement-breakpoint
+CREATE TABLE `visit_attendee` (
+	`visit_id` integer NOT NULL,
+	`critic_id` integer NOT NULL,
+	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
+	`updated_at` integer DEFAULT (unixepoch()) NOT NULL,
+	PRIMARY KEY(`visit_id`, `critic_id`),
+	FOREIGN KEY (`visit_id`) REFERENCES `visit`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`critic_id`) REFERENCES `critic`(`id`) ON UPDATE no action ON DELETE no action
+);

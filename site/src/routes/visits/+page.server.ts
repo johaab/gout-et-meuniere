@@ -8,7 +8,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const visits = await db.query.visit.findMany({
 		where: ne(visit.status, 'draft'), // drafts are listed on the profile and admin pages
 		orderBy: desc(visit.date),
-		with: { restaurant: { columns: { name: true } }, ratings: { columns: { criticId: true } } }
+		with: {
+			restaurant: { columns: { name: true } },
+			ratings: { columns: { criticId: true } },
+			attendees: { columns: { criticId: true } }
+		}
 	});
 	const me = locals.critic!.id;
 	return {
@@ -19,6 +23,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			status: v.status,
 			restaurant: v.restaurant.name,
 			reviews: v.ratings.length,
+			expected: v.attendees.length,
 			reviewedByMe: v.ratings.some((r) => r.criticId === me)
 		}))
 	};

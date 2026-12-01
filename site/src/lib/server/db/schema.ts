@@ -1,5 +1,13 @@
 import { relations, sql } from 'drizzle-orm';
-import { check, integer, real, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
+import {
+	check,
+	integer,
+	primaryKey,
+	real,
+	sqliteTable,
+	text,
+	unique
+} from 'drizzle-orm/sqlite-core';
 import { cookings, starters, visitStatuses, wouldReturnAnswers, type Sauce } from '../../enums.js';
 
 const timestamps = {
@@ -53,6 +61,21 @@ export const visit = sqliteTable('visit', {
 const score = (name: string) => integer(name);
 const scoreCheck = (col: string) => sql.raw(`${col} IS NULL OR ${col} BETWEEN 1 AND 5`);
 
+// Members expected at a visit (optional): sets how many reviews to expect.
+export const visitAttendee = sqliteTable(
+	'visit_attendee',
+	{
+		visitId: integer('visit_id')
+			.notNull()
+			.references(() => visit.id, { onDelete: 'cascade' }),
+		criticId: integer('critic_id')
+			.notNull()
+			.references(() => critic.id),
+		...timestamps
+	},
+	(t) => [primaryKey({ columns: [t.visitId, t.criticId] })]
+);
+
 // Answers to "did the perch fulfil their destiny?", shown in `position` order.
 export const destinyAnswer = sqliteTable('destiny_answer', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
@@ -97,7 +120,12 @@ export const restaurantRelations = relations(restaurant, ({ many }) => ({ visits
 export const visitRelations = relations(visit, ({ one, many }) => ({
 	restaurant: one(restaurant, { fields: [visit.restaurantId], references: [restaurant.id] }),
 	creator: one(critic, { fields: [visit.createdBy], references: [critic.id] }),
-	ratings: many(rating)
+	ratings: many(rating),
+	attendees: many(visitAttendee)
+}));
+export const visitAttendeeRelations = relations(visitAttendee, ({ one }) => ({
+	visit: one(visit, { fields: [visitAttendee.visitId], references: [visit.id] }),
+	critic: one(critic, { fields: [visitAttendee.criticId], references: [critic.id] })
 }));
 export const ratingRelations = relations(rating, ({ one }) => ({
 	visit: one(visit, { fields: [rating.visitId], references: [visit.id] }),

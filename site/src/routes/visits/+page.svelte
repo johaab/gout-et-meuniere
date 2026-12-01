@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { VisitStatus } from '#lib/enums.js';
-	import { formatDate } from '#lib/labels.js';
+	import { formatDate, reviewCount } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -36,9 +36,7 @@
 								<strong>{v.restaurant}</strong>
 								<span class="hint">{formatDate(v.date)}</span>
 								<span class="hint">
-									{v.reviews} critique{v.reviews === 1 ? '' : 's'}{v.reviewedByMe
-										? ' · dont la tienne'
-										: ''}
+									{reviewCount(v.reviews, v.expected)}{v.reviewedByMe ? ' · dont la tienne' : ''}
 								</span>
 								{#if v.status === 'open' && !v.reviewedByMe}
 									<span class="badge accent">À critiquer</span>

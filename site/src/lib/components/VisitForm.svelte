@@ -14,11 +14,13 @@
 	type Values = Record<string, string | string[] | undefined>;
 	let {
 		restaurants,
+		members,
 		values = {},
 		errors = {},
 		submitLabel
 	}: {
 		restaurants: { id: number; name: string }[];
+		members: { id: number; nickname: string | null }[];
 		values?: Values;
 		errors?: Record<string, string>;
 		submitLabel: string;
@@ -26,6 +28,7 @@
 
 	const v = (key: string) => (values[key] as string | undefined) ?? '';
 	let selectedSauces = $derived((values.sauces as string[] | undefined) ?? []);
+	let selectedAttendees = $derived((values.attendees as string[] | undefined) ?? []);
 </script>
 
 {#snippet err(key: string)}
@@ -68,6 +71,24 @@
 			/>
 			{@render err('priceChf')}
 		</label>
+		<fieldset class="group">
+			<legend>Présents (optionnel)</legend>
+			<span class="hint">Pour savoir combien de critiques attendre.</span>
+			<div class="actions">
+				{#each members as m (m.id)}
+					<label class="inline">
+						<input
+							type="checkbox"
+							name="attendees"
+							value={String(m.id)}
+							checked={selectedAttendees.includes(String(m.id))}
+						/>
+						{m.nickname}
+					</label>
+				{/each}
+			</div>
+			{@render err('attendees')}
+		</fieldset>
 	</fieldset>
 
 	<fieldset>

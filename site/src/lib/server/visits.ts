@@ -1,12 +1,17 @@
 import { error } from '@sveltejs/kit';
-import { and, eq, ne } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, ne } from 'drizzle-orm';
 import { db } from './db/index.js';
-import { restaurant, visit } from './db/schema.js';
+import { critic, restaurant, visit, visitAttendee } from './db/schema.js';
 
 export async function getVisit(id: string) {
 	const found = await db.query.visit.findFirst({
 		where: eq(visit.id, Number(id)),
-		with: { restaurant: true, creator: true, ratings: { with: { critic: true } } }
+		with: {
+			restaurant: true,
+			creator: true,
+			ratings: { with: { critic: true } },
+			attendees: { columns: { criticId: true } }
+		}
 	});
 	if (!found) error(404, 'Visite introuvable');
 	return found;
@@ -17,7 +22,9 @@ export const canManage = (v: { createdBy: number }, locals: App.Locals) =>
 	locals.isAdmin || v.createdBy === locals.critic?.id;
 
 /** Visit row → values for VisitForm. */
-export const toFormValues = (v: typeof visit.$inferSelect) => ({
+export const toFormValues = (
+	v: typeof visit.$inferSelect & { attendees: { criticId: number }[] }
+) => ({
 	restaurantId: String(v.restaurantId),
 	date: v.date,
 	priceChf: v.priceChf?.toString() ?? '',
@@ -27,7 +34,8 @@ export const toFormValues = (v: typeof visit.$inferSelect) => ({
 	cooking: v.cooking ?? '',
 	sauces: v.sauces ?? [],
 	starter: v.starter ?? '',
-	preparationNotes: v.preparationNotes ?? ''
+	preparationNotes: v.preparationNotes ?? '',
+	attendees: v.attendees.map((a) => String(a.criticId))
 });
 
 export const listRestaurants = () =>
@@ -35,7 +43,7 @@ export const listRestaurants = () =>
 
 /** Checks needing the DB: restaurant exists, one visit per restaurant and day. */
 export async function visitErrors(
-	data: { restaurantId: number; date: string },
+	data: { restaurantId: number; date: string; attendees: number[] },
 	ownId?: number
 ): Promise<Record<string, string> | null> {
 	const found = await db.query.restaurant.findFirst({
@@ -50,5 +58,28 @@ export async function visitErrors(
 		)
 	});
 	if (twin) return { date: 'Une visite existe déjà pour ce restaurant à cette date.' };
+	if (data.attendees.length) {
+		const known = await db.query.critic.findMany({
+			columns: { id: true },
+			where: inArray(critic.id, data.attendees)
+		});
+		if (known.length !== data.attendees.length) return { attendees: 'Membre inconnu.' };
+	}
 	return null;
+}
+
+/** Members with a nickname, for the attendees checkboxes. */
+export const listMembers = () =>
+	db.query.critic.findMany({
+		columns: { id: true, nickname: true },
+		where: isNotNull(critic.nickname),
+		orderBy: asc(critic.nickname)
+	});
+
+/** Replaces a visit's attendees. */
+export async function saveAttendees(visitId: number, criticIds: number[]) {
+	await db.delete(visitAttendee).where(eq(visitAttendee.visitId, visitId));
+	if (criticIds.length) {
+		await db.insert(visitAttendee).values(criticIds.map((criticId) => ({ visitId, criticId })));
+	}
 }

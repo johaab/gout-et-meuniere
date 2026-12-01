@@ -1,6 +1,6 @@
 {
-  "id": "093f468b-2005-4277-87a7-783db638239b",
-  "prevId": "4d902bc4-1abf-42fd-8629-d5abc5a46412",
+  "id": "ac11bf5b-d5dc-4eee-a34f-ae3b5d71b4fe",
+  "prevId": "0b011014-98a0-43d6-a6b5-ff10c6f0717b",
   "version": "6",
   "dialect": "sqlite",
   "tables": {
@@ -522,6 +522,81 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "visit_attendee": {
+      "name": "visit_attendee",
+      "columns": {
+        "visit_id": {
+          "name": "visit_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "critic_id": {
+          "name": "critic_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "visit_attendee_visit_id_visit_id_fk": {
+          "name": "visit_attendee_visit_id_visit_id_fk",
+          "tableFrom": "visit_attendee",
+          "columnsFrom": [
+            "visit_id"
+          ],
+          "tableTo": "visit",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "visit_attendee_critic_id_critic_id_fk": {
+          "name": "visit_attendee_critic_id_critic_id_fk",
+          "tableFrom": "visit_attendee",
+          "columnsFrom": [
+            "critic_id"
+          ],
+          "tableTo": "critic",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "visit_attendee_visit_id_critic_id_pk": {
+          "columns": [
+            "visit_id",
+            "critic_id"
+          ],
+          "name": "visit_attendee_visit_id_critic_id_pk"
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     }

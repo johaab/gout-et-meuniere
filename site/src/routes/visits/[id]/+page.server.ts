@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
-import { visit } from '#lib/server/db/schema.js';
+import { critic, visit } from '#lib/server/db/schema.js';
 import { canManage, getVisit } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
@@ -9,6 +9,17 @@ import { visitCrumbs } from '#lib/crumbs.js';
 // A draft by its manager, or any visit without reviews by an admin.
 const canDelete = (v: Awaited<ReturnType<typeof getVisit>>, locals: App.Locals) =>
 	(v.status === 'draft' && canManage(v, locals)) || (locals.isAdmin && v.ratings.length === 0);
+
+async function waitingFor(v: Awaited<ReturnType<typeof getVisit>>) {
+	const reviewed = new Set(v.ratings.map((r) => r.criticId));
+	const ids = v.attendees.map((a) => a.criticId).filter((id) => !reviewed.has(id));
+	if (!ids.length) return [];
+	const rows = await db.query.critic.findMany({
+		columns: { id: true, nickname: true },
+		where: inArray(critic.id, ids)
+	});
+	return rows.map((c) => ({ id: c.id, nickname: c.nickname }));
+}
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
@@ -22,7 +33,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 				id: r.id,
 				nickname: r.critic.nickname,
 				mine: r.criticId === me
-			}))
+			})),
+			expected: v.attendees.length,
+			waiting: await waitingFor(v) // attendees who haven't reviewed yet
 		},
 		canManage: canManage(v, locals),
 		deletable: canDelete(v, locals),

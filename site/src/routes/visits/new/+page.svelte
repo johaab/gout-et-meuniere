@@ -11,6 +11,7 @@
 	</header>
 	<VisitForm
 		restaurants={data.restaurants}
+		members={data.members}
 		values={form?.values ?? { date: data.today, restaurantId: data.restaurantId }}
 		errors={form?.errors}
 		submitLabel="Créer la visite"
