@@ -397,6 +397,6 @@ fieldset:disabled label {
 	border: 1px solid var(--danger);
 	border-left-width: 4px;
 	border-radius: var(--radius);
-	background: var(--surface);
+	background: color-mix(in srgb, var(--danger) 6%, var(--bg)); /* cream with a hint of red */
 	color: var(--danger);
 }
