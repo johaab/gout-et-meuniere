@@ -34,6 +34,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 const authenticate: Handle = async ({ event, resolve }) => {
 	event.locals.member = null;
 	event.locals.isAdmin = false;
+	event.locals.loggedIn = false;
 	const route = event.route.id ?? '';
 	const isProtected = PROTECTED.some((p) => route === p || route.startsWith(`${p}/`));
 
@@ -48,6 +49,7 @@ const authenticate: Handle = async ({ event, resolve }) => {
 		if (isProtected) error(403, 'Accès refusé');
 		return resolve(event);
 	}
+	event.locals.loggedIn = true;
 	event.locals.isAdmin = dev ? devRole === 'admin' : isAdmin(email as string);
 	if (!isProtected) return resolve(event); // no DB access needed on public pages
 

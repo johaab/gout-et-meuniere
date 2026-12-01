@@ -16,6 +16,7 @@ declare global {
 		interface Locals {
 			member: Member | null; // set on protected routes only
 			isAdmin: boolean;
+			loggedIn: boolean; // a valid login, also known on public pages
 		}
 	}
 }

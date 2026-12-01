@@ -12,5 +12,5 @@
 	<title>Goût&amp;Meunière</title>
 </svelte:head>
 
-<SiteHeader isAdmin={data.isAdmin} />
+<SiteHeader isAdmin={data.isAdmin} loggedIn={data.loggedIn} />
 {@render children()}
