@@ -116,7 +116,7 @@
 	.fields {
 		border: 0;
 		padding: 0;
-		margin: 0;
+		margin: var(--space-5) 0 0; /* clear gap below the restaurant and date */
 		display: block;
 	}
 	/* Scores side by side when the column is wide enough. */
