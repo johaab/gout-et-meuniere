@@ -96,7 +96,7 @@
 				<thead>
 					<tr
 						><th class="date">Date</th><th class="wide">Restaurant</th><th>Membre</th><th
-							class="num">Moyenne</th
+							class="num wide">Moyenne</th
 						><th></th></tr
 					>
 				</thead>
