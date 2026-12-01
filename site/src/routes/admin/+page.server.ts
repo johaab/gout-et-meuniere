@@ -1,10 +1,20 @@
-import { error } from '@sveltejs/kit';
-import { asc, desc } from 'drizzle-orm';
+import { error, fail } from '@sveltejs/kit';
+import { asc, desc, eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
-import { critic, restaurant, visit } from '#lib/server/db/schema.js';
-import type { PageServerLoad } from './$types';
+import { critic, rating, restaurant, visit } from '#lib/server/db/schema.js';
+import type { Actions, PageServerLoad } from './$types';
 
 const tabs = ['members', 'restaurants', 'visits', 'reviews'] as const;
+
+const average = (scores: (number | null)[]) => {
+	const given = scores.filter((n): n is number => n !== null);
+	return Math.round((given.reduce((a, b) => a + b, 0) / given.length) * 10) / 10;
+};
+
+async function adminId(locals: App.Locals, request: Request) {
+	if (!locals.isAdmin) error(403, 'Réservé aux admins.');
+	return Number((await request.formData()).get('id'));
+}
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.isAdmin) error(403, 'Réservé aux admins.');
@@ -49,6 +59,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			date: v.date,
 			restaurant: v.restaurant.name,
 			status: v.status,
+			editable: v.status !== 'closed',
 			creator: v.creator.nickname ?? 'Sans surnom',
 			reviews: v.ratings.length
 		})),
@@ -59,10 +70,30 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				date: v.date,
 				restaurant: v.restaurant.name,
 				critic: r.critic.nickname ?? 'Sans surnom',
-				criticId: r.criticId,
-				fish: r.fish,
-				wouldReturn: r.wouldReturn
+				average: average([r.fish, r.fries, r.sides, r.quantity, r.value, r.service])
 			}))
 		)
 	};
+};
+
+// Deletions refuse anything that other rows still depend on.
+export const actions: Actions = {
+	deleteRestaurant: async ({ locals, request }) => {
+		const id = await adminId(locals, request);
+		if (await db.query.visit.findFirst({ where: eq(visit.restaurantId, id) })) {
+			return fail(409, { error: 'Ce restaurant a des visites.' });
+		}
+		await db.delete(restaurant).where(eq(restaurant.id, id));
+	},
+	deleteVisit: async ({ locals, request }) => {
+		const id = await adminId(locals, request);
+		if (await db.query.rating.findFirst({ where: eq(rating.visitId, id) })) {
+			return fail(409, { error: 'Cette visite a des critiques. Supprime-les d’abord.' });
+		}
+		await db.delete(visit).where(eq(visit.id, id));
+	},
+	deleteReview: async ({ locals, request }) => {
+		const id = await adminId(locals, request);
+		await db.delete(rating).where(eq(rating.id, id));
+	}
 };

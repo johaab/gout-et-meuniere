@@ -1,8 +1,10 @@
 <script lang="ts">
-	import { formatDate, statusLabels, wouldReturnLabels } from '#lib/labels.js';
+	import DeleteButton from '#lib/components/DeleteButton.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { statusLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 
 	let tabs = $derived([
 		{ id: 'members', label: 'Membres', count: data.members.length },
@@ -12,6 +14,13 @@
 	]);
 	const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-CH');
 </script>
+
+{#snippet open(href: string, label: string)}
+	<a class="icon-button" {href} aria-label="Ouvrir {label}"><Icon name="open" /></a>
+{/snippet}
+{#snippet editLink(href: string, label: string)}
+	<a class="icon-button" {href} aria-label="Modifier {label}"><Icon name="edit" /></a>
+{/snippet}
 
 <main class="page">
 	<header class="page-header">
@@ -26,30 +35,43 @@
 		{/each}
 	</nav>
 
+	{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
+
 	<section class="table-wrap">
 		{#if data.tab === 'members'}
 			<table>
-				<thead><tr><th>Surnom</th><th>E-mail</th><th class="num">Critiques</th></tr></thead>
+				<thead>
+					<tr><th>Surnom</th><th>E-mail</th><th class="num">Critiques</th><th></th></tr>
+				</thead>
 				<tbody>
 					{#each data.members as m (m.id)}
 						<tr>
-							<td><a href="/admin/critics/{m.id}">{m.nickname}</a></td>
+							<td>{m.nickname}</td>
 							<td>{m.email}</td>
 							<td class="num">{m.reviews}</td>
+							<td class="row-actions">{@render open(`/admin/critics/${m.id}`, m.nickname)}</td>
 						</tr>
 					{/each}
 				</tbody>
 			</table>
 		{:else if data.tab === 'restaurants'}
 			<table>
-				<thead><tr><th>Nom</th><th>Adresse</th><th class="num">Visites</th><th></th></tr></thead>
+				<thead>
+					<tr><th>Nom</th><th>Adresse</th><th class="num">Visites</th><th></th></tr>
+				</thead>
 				<tbody>
 					{#each data.restaurants as r (r.id)}
 						<tr>
-							<td><a href="/restaurants/{r.id}">{r.name}</a></td>
+							<td>{r.name}</td>
 							<td>{r.address ?? 'Non renseignée'}</td>
 							<td class="num">{r.visits}</td>
-							<td><a href="/restaurants/{r.id}/edit">Modifier</a></td>
+							<td class="row-actions">
+								{@render open(`/restaurants/${r.id}`, r.name)}
+								{@render editLink(`/restaurants/${r.id}/edit`, r.name)}
+								{#if r.visits === 0}
+									<DeleteButton action="?/deleteRestaurant" id={r.id} label={r.name} />
+								{/if}
+							</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -57,20 +79,27 @@
 		{:else if data.tab === 'visits'}
 			<table>
 				<thead>
-					<tr
-						><th>Date</th><th>Restaurant</th><th>Statut</th><th>Créée par</th><th class="num"
-							>Critiques</th
-						></tr
-					>
+					<tr>
+						<th>Date</th><th>Restaurant</th><th>Statut</th><th>Créée par</th>
+						<th class="num">Critiques</th><th></th>
+					</tr>
 				</thead>
 				<tbody>
 					{#each data.visits as v (v.id)}
+						{@const label = `${v.restaurant}, ${shortDate(v.date)}`}
 						<tr>
-							<td><a href="/visits/{v.id}" title={formatDate(v.date)}>{shortDate(v.date)}</a></td>
+							<td>{shortDate(v.date)}</td>
 							<td>{v.restaurant}</td>
 							<td>{statusLabels[v.status]}</td>
 							<td>{v.creator}</td>
 							<td class="num">{v.reviews}</td>
+							<td class="row-actions">
+								{@render open(`/visits/${v.id}`, label)}
+								{#if v.editable}{@render editLink(`/visits/${v.id}/edit`, label)}{/if}
+								{#if v.reviews === 0}
+									<DeleteButton action="?/deleteVisit" id={v.id} {label} />
+								{/if}
+							</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -79,19 +108,22 @@
 			<table>
 				<thead>
 					<tr
-						><th>Date</th><th>Restaurant</th><th>Membre</th><th class="num">Filets</th><th
-							>Y retourner</th
-						></tr
+						><th>Date</th><th>Restaurant</th><th>Membre</th><th class="num">Moyenne</th><th
+						></th></tr
 					>
 				</thead>
 				<tbody>
 					{#each data.reviews as r (r.id)}
+						{@const label = `la critique de ${r.critic} (${r.restaurant})`}
 						<tr>
-							<td><a href="/visits/{r.visitId}">{shortDate(r.date)}</a></td>
+							<td>{shortDate(r.date)}</td>
 							<td>{r.restaurant}</td>
-							<td><a href="/admin/critics/{r.criticId}">{r.critic}</a></td>
-							<td class="num">{r.fish}</td>
-							<td>{wouldReturnLabels[r.wouldReturn]}</td>
+							<td>{r.critic}</td>
+							<td class="num">{r.average}</td>
+							<td class="row-actions">
+								{@render open(`/visits/${r.visitId}`, label)}
+								<DeleteButton action="?/deleteReview" id={r.id} {label} />
+							</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -135,7 +167,7 @@
 	th,
 	td {
 		text-align: left;
-		padding: var(--space-2) var(--space-3);
+		padding: var(--space-1) var(--space-3);
 		border-bottom: 1px solid var(--line);
 		white-space: nowrap;
 	}
@@ -149,5 +181,10 @@
 	}
 	.num {
 		text-align: right;
+	}
+	.row-actions {
+		width: 1%; /* shrink to the icons */
+		text-align: right;
+		padding-right: var(--space-1);
 	}
 </style>

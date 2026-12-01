@@ -289,3 +289,25 @@ ul.cards > li {
 		display: inline;
 	}
 }
+/* Small square icon button (table rows). */
+.icon-button,
+a.icon-button {
+	text-decoration: none;
+	display: inline-grid;
+	place-items: center;
+	width: var(--tap);
+	height: var(--tap);
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius);
+	background: transparent;
+	color: var(--muted);
+}
+.icon-button:hover {
+	color: var(--accent);
+	background: var(--bg);
+}
+.icon-button.danger-hover:hover {
+	color: var(--danger);
+}

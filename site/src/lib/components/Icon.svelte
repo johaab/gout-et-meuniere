@@ -1,0 +1,30 @@
+<script lang="ts">
+	// Stroke icons (paths from Lucide, ISC licence).
+	const paths = {
+		open: ['m9 18 6-6-6-6'],
+		edit: [
+			'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z',
+			'm15 5 4 4'
+		],
+		trash: [
+			'M3 6h18',
+			'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6',
+			'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2'
+		]
+	};
+	let { name, size = 18 }: { name: keyof typeof paths; size?: number } = $props();
+</script>
+
+<svg
+	viewBox="0 0 24 24"
+	width={size}
+	height={size}
+	fill="none"
+	stroke="currentColor"
+	stroke-width="2"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	aria-hidden="true"
+>
+	{#each paths[name] as d (d)}<path {d} />{/each}
+</svg>
