@@ -49,4 +49,4 @@ pnpm test    # unit tests for the pure logic (dates, validation, permissions)
 - PRs: lint, type check, unit tests, build ([`site-check.yml`](../.github/workflows/site-check.yml)).
 - `main`: build, migrate remote D1, deploy with the Worker secrets ([`site-deploy.yml`](../.github/workflows/site-deploy.yml)).
 
-`worker-configuration.d.ts` (types of the Worker bindings) is generated, not committed: `pnpm install`, `check` and `build` refresh it.
+`worker-configuration.d.ts` (types of the Worker bindings) is generated, not committed: `pnpm check`, `pnpm build` or `pnpm gen` refresh it.
