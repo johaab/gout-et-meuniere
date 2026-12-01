@@ -18,8 +18,8 @@
 			portent sur une seule visite à la date indiquée et ne sont pas à prendre trop au sérieux.
 		</p>
 		<p>
-			Tu tiens un restaurant cité ici ou tu as donné un avis que tu préfères retirer&nbsp;?
-			Écris-nous et nous retirerons la fiche du restaurant ou les avis concernés.
+			Tu tiens un restaurant cité ici et tu souhaiterais le retirer&nbsp;? Écris-nous et nous
+			retirerons la fiche du restaurant ou les avis concernés.
 		</p>
 	</section>
 
