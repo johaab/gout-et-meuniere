@@ -203,9 +203,12 @@
 	}
 	.restaurant-line {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		gap: 0 var(--space-1);
+		justify-content: space-between; /* name left, icons flush right */
+		gap: var(--space-2);
+	}
+	.restaurant-line .icon-actions {
+		flex-shrink: 0;
 	}
 	.waiting {
 		border-style: dashed;
