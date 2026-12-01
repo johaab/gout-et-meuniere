@@ -23,6 +23,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
 	const pages: { title: string; path: string | undefined }[] = [
 		{ title: 'Accueil', path: '/' },
 		{ title: 'Le Perchomètre', path: '/rankings' },
+		{ title: 'Contact', path: '/contact' },
 		{ title: 'Visites', path: '/visits' },
 		{ title: 'Nouvelle visite', path: '/visits/new' },
 		{ title: 'Visite ouverte', path: visitPath('open') },

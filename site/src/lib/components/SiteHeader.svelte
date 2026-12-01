@@ -7,6 +7,7 @@
 		{ href: '/', label: 'Accueil' },
 		{ href: '/rankings', label: 'Le Perchomètre' }
 	];
+	const contact = { href: '/contact', label: 'Contact' };
 	// Anonymous visitors: the login link goes to a protected page, so Access asks for the code.
 	let links = $derived(
 		loggedIn
@@ -14,9 +15,10 @@
 					...publicLinks,
 					{ href: '/visits', label: 'Visites' },
 					{ href: '/restaurants', label: 'Restaurants' },
-					{ href: '/me', label: 'Mon profil' }
+					{ href: '/me', label: 'Mon profil' },
+					contact
 				]
-			: [...publicLinks, { href: '/me', label: 'Se connecter' }]
+			: [...publicLinks, contact, { href: '/me', label: 'Se connecter' }]
 	);
 
 	// <details> opens and closes without JavaScript; with JS we also close it on navigation.
