@@ -9,6 +9,12 @@ variable "account_id" {
   type        = string
 }
 
+variable "admin_emails" {
+  description = "Comma-separated admin emails (TF_VAR_admin_emails), also allowed to log in. Personal data: never in git."
+  type        = string
+  sensitive   = true
+}
+
 variable "member_emails" {
   description = "Comma-separated emails allowed to log in (TF_VAR_member_emails). Personal data: never in git."
   type        = string

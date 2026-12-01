@@ -49,7 +49,7 @@ Read-only tokens are **repo secrets**; write tokens live in the **`infra` enviro
 
 | Where | Secrets |
 |---|---|
-| Repo | `CLOUDFLARE_API_TOKEN_RO`, `R2_ACCESS_KEY_ID_RO`, `R2_SECRET_ACCESS_KEY_RO`, `MEMBER_EMAILS` (comma-separated, e.g. `a@x.ch, b@y.ch`: personal data, the variable is `sensitive` so plans never print it) |
+| Repo | `CLOUDFLARE_API_TOKEN_RO`, `R2_ACCESS_KEY_ID_RO`, `R2_SECRET_ACCESS_KEY_RO`, `MEMBER_EMAILS` and `ADMIN_EMAILS` (comma-separated, e.g. `a@x.ch, b@y.ch`: personal data, the variable is `sensitive` so plans never print it) |
 | Environment `infra` | `CLOUDFLARE_API_TOKEN`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` |
 
 Repo variable (not secret): `CLOUDFLARE_ACCOUNT_ID`.
@@ -60,6 +60,7 @@ gh secret set CLOUDFLARE_API_TOKEN_RO          # prompts for the value
 gh secret set R2_ACCESS_KEY_ID_RO
 gh secret set R2_SECRET_ACCESS_KEY_RO
 gh secret set MEMBER_EMAILS
+gh secret set ADMIN_EMAILS
 gh secret set CLOUDFLARE_API_TOKEN --env infra
 gh secret set R2_ACCESS_KEY_ID --env infra
 gh secret set R2_SECRET_ACCESS_KEY --env infra
@@ -77,6 +78,10 @@ Since merging = applying, `main` must only change through reviewed PRs. Repo →
 
 ### 6. Zero Trust (for Access)
 Dashboard → Zero Trust → pick a team name (`<team>.cloudflareaccess.com`) and the **Free** plan (up to 50 users; may ask for a card). If Settings → Authentication → Login methods already lists a **One-time PIN**, delete it so OpenTofu can create its own.
+
+## Adding or removing a member
+
+Update the `MEMBER_EMAILS` (or `ADMIN_EMAILS`) secret, then run **infra** apply by hand (Actions → infra-apply → Run workflow) for the login rule, and **site** deploy for the site's own check. Until then, a new member gets no login code.
 
 ## DNSSEC
 

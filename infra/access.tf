@@ -30,7 +30,11 @@ resource "cloudflare_zero_trust_access_policy" "members" {
   name             = "Members"
   decision         = "allow"
   session_duration = "720h"
-  include          = [for email in compact(split(",", replace(var.member_emails, " ", ""))) : { email = { email = email } }]
+  # Members and admins, the same rule as the site's own check (site/src/lib/server/member.ts).
+  include = [
+    for email in toset(compact(split(",", lower(replace("${var.member_emails},${var.admin_emails}", " ", ""))))) :
+    { email = { email = email } }
+  ]
 }
 
 resource "cloudflare_zero_trust_access_application" "site" {
