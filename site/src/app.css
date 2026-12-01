@@ -88,6 +88,11 @@ p {
 .page > .columns {
 	margin-top: var(--space-5);
 }
+/* A section title and its subtitle belong together: small gap. */
+.section-header {
+	display: grid;
+	gap: var(--space-1);
+}
 .page-header {
 	display: grid;
 	gap: var(--space-2);

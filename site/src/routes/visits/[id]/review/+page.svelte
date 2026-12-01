@@ -29,8 +29,10 @@
 		<form method="POST" class="stack" use:enhance>
 			<div class="columns">
 				<section>
-					<h2>Les notes</h2>
-					<p class="hint">1 (pas top) à 5 (sublime)</p>
+					<header class="section-header">
+						<h2>Les notes</h2>
+						<p class="hint">Plus il y a de poissons, meilleur c’était</p>
+					</header>
 					<div class="scores">
 						{#each scores as key (key)}
 							<ScorePicker
