@@ -1,4 +1,4 @@
-# Login for critics: Cloudflare Access with one-time codes by email.
+# Login for members: Cloudflare Access with one-time codes by email.
 
 # Created by the Zero Trust sign-up, adopted here.
 import {
@@ -19,17 +19,23 @@ resource "cloudflare_zero_trust_access_identity_provider" "otp" {
   config     = {}
 }
 
-resource "cloudflare_zero_trust_access_policy" "critics" {
+# Renamed from "critics": rename in state, don't recreate the policy.
+moved {
+  from = cloudflare_zero_trust_access_policy.critics
+  to   = cloudflare_zero_trust_access_policy.members
+}
+
+resource "cloudflare_zero_trust_access_policy" "members" {
   account_id       = var.account_id
-  name             = "Critics"
+  name             = "Members"
   decision         = "allow"
   session_duration = "720h"
-  include          = [for email in var.critic_emails : { email = { email = email } }]
+  include          = [for email in compact(split(",", replace(var.member_emails, " ", ""))) : { email = { email = email } }]
 }
 
 resource "cloudflare_zero_trust_access_application" "site" {
   account_id                = var.account_id
-  name                      = "Goût&Meunière critics"
+  name                      = "Goût&Meunière members"
   type                      = "self_hosted"
   session_duration          = "720h"
   app_launcher_visible      = false
@@ -40,7 +46,9 @@ resource "cloudflare_zero_trust_access_application" "site" {
   destinations = [
     { type = "public", uri = "${var.zone_name}/visits" },
     { type = "public", uri = "${var.zone_name}/me" },
+    { type = "public", uri = "${var.zone_name}/admin" },
+    { type = "public", uri = "${var.zone_name}/restaurants" },
   ]
 
-  policies = [{ id = cloudflare_zero_trust_access_policy.critics.id, precedence = 1 }]
+  policies = [{ id = cloudflare_zero_trust_access_policy.members.id, precedence = 1 }]
 }

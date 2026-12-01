@@ -8,7 +8,7 @@ Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and
 | `zone.tf` | Zone lookup, zone settings (TLS/HTTPS), DNSSEC |
 | `dns-mail.tf` | Infomaniak kSuite mail records (MX, SPF, DKIM, DMARC, SRV…) |
 | `d1.tf` | D1 database (EU jurisdiction) |
-| `access.tf` | Cloudflare Access: one-time-code login for critics on `/visits` and `/me` |
+| `access.tf` | Cloudflare Access: one-time-code login for members on `/visits`, `/me`, `/admin` and `/restaurants` |
 | `outputs.tf` | Zone ID, nameservers, DNSSEC DS values, D1 ID, Access audience |
 
 Not managed here: nameservers and DNSSEC DS record at the registrar (Infomaniak), and Worker deploys (Wrangler, see `site/`).
@@ -49,7 +49,7 @@ Read-only tokens are **repo secrets**; write tokens live in the **`infra` enviro
 
 | Where | Secrets |
 |---|---|
-| Repo | `CLOUDFLARE_API_TOKEN_RO`, `R2_ACCESS_KEY_ID_RO`, `R2_SECRET_ACCESS_KEY_RO`, `CRITIC_EMAILS` (JSON list, e.g. `["a@x.ch","b@y.ch"]`: personal data, the variable is `sensitive` so plans never print it) |
+| Repo | `CLOUDFLARE_API_TOKEN_RO`, `R2_ACCESS_KEY_ID_RO`, `R2_SECRET_ACCESS_KEY_RO`, `MEMBER_EMAILS` (comma-separated, e.g. `a@x.ch, b@y.ch`: personal data, the variable is `sensitive` so plans never print it) |
 | Environment `infra` | `CLOUDFLARE_API_TOKEN`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` |
 
 Repo variable (not secret): `CLOUDFLARE_ACCOUNT_ID`.
@@ -59,7 +59,7 @@ gh variable set CLOUDFLARE_ACCOUNT_ID --body "<account id>"
 gh secret set CLOUDFLARE_API_TOKEN_RO          # prompts for the value
 gh secret set R2_ACCESS_KEY_ID_RO
 gh secret set R2_SECRET_ACCESS_KEY_RO
-gh secret set CRITIC_EMAILS
+gh secret set MEMBER_EMAILS
 gh secret set CLOUDFLARE_API_TOKEN --env infra
 gh secret set R2_ACCESS_KEY_ID --env infra
 gh secret set R2_SECRET_ACCESS_KEY --env infra

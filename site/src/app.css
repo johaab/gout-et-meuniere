@@ -1,0 +1,402 @@
+/* Design tokens. Rules: inner spacing < outer spacing; one main + one accent colour;
+   one primary (accent) action per screen; tap targets ≥ 44px. */
+:root {
+	--ink: #23201b; /* main colour: text, secondary buttons */
+	--accent: #1d6b73; /* Léman teal: primary action, focus, links on hover */
+	--accent-ink: #fff;
+	--bg: #f5f1e8;
+	--surface: #fffdf8;
+	--muted: #6b6457;
+	--line: #d8d0bf;
+	--danger: #a3001b;
+	--field: var(--surface); /* form fields share the header bar colour */
+	--backdrop: #0004; /* behind dialogs and the drawer */
+	--shadow: #0002;
+
+	--space-1: 0.25rem; /* inside a field: label → input */
+	--space-2: 0.5rem; /* between related small items */
+	--space-3: 1rem; /* between fields */
+	--space-4: 1.5rem; /* between groups */
+	--space-5: 2.5rem; /* between sections */
+
+	--radius: 0.5rem;
+	--tap: 2.75rem; /* 44px */
+
+	--text-sm: 0.875rem;
+	--text-base: 1rem;
+	--text-lg: 1.25rem;
+	--text-xl: 1.75rem;
+	--text-2xl: clamp(2rem, 7vw, 3.5rem);
+}
+
+body {
+	margin: 0;
+	font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+	font-size: var(--text-base);
+	line-height: 1.5;
+	background: var(--bg);
+	color: var(--ink);
+}
+
+/* Responsive: one column on phones; wider pages, card grids and two columns
+   from 48rem (tablet) up. Forms stay narrow for readability. */
+main.page {
+	max-width: 64rem;
+	margin: 0 auto;
+	padding: var(--space-4) var(--space-3) var(--space-5);
+}
+main.page.narrow {
+	max-width: 40rem;
+}
+@media (min-width: 48rem) {
+	main.page {
+		padding: var(--space-5) var(--space-4);
+	}
+}
+.columns {
+	display: grid;
+	gap: var(--space-5);
+}
+@media (min-width: 48rem) {
+	.columns {
+		grid-template-columns: 3fr 2fr;
+		align-items: start;
+	}
+}
+
+h1,
+h2 {
+	line-height: 1.2;
+	margin: 0;
+}
+h1 {
+	font-size: var(--text-xl);
+}
+h2 {
+	font-size: var(--text-lg);
+}
+p {
+	margin: 0;
+}
+
+/* Page structure: header (back link + title + meta), then sections. */
+.page > * + * {
+	margin-top: var(--space-4);
+}
+.page section {
+	display: grid;
+	gap: var(--space-3);
+}
+.page > section,
+.page > .columns {
+	margin-top: var(--space-5);
+}
+/* A section title and its subtitle belong together: small gap. */
+.section-header {
+	display: grid;
+	gap: var(--space-1);
+}
+.page-header {
+	display: grid;
+	gap: var(--space-2);
+}
+
+/* One link style everywhere: no underline, accent on hover. */
+a {
+	color: inherit;
+	text-decoration: none;
+}
+a:hover {
+	color: var(--accent);
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+/* Forms */
+form.stack {
+	display: grid;
+	gap: var(--space-4);
+}
+fieldset {
+	min-width: 0; /* default min-content width would overflow on phones */
+	display: grid;
+	gap: var(--space-3);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: var(--space-3);
+	margin: 0;
+}
+legend {
+	font-weight: 600;
+	padding: 0 var(--space-1);
+}
+/* A choice group (radios, checkboxes, scores) reads like a single field:
+   no box, legend styled as a label, options close to it. */
+fieldset.group {
+	border: 0;
+	padding: 0;
+	gap: var(--space-1);
+}
+fieldset.group > legend {
+	padding: 0;
+	margin-bottom: var(--space-1);
+	font-weight: 500;
+}
+label {
+	display: grid;
+	gap: var(--space-1);
+	font-weight: 500;
+}
+label.inline {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: var(--tap);
+	font-weight: 400;
+}
+input,
+select,
+textarea {
+	font: inherit;
+	font-weight: 400;
+	width: 100%;
+	max-width: 100%;
+	min-height: var(--tap);
+	box-sizing: border-box;
+	padding: var(--space-2);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--field);
+	color: var(--ink);
+}
+/* Select: our own thin chevron instead of the browser's arrow. */
+select {
+	appearance: none;
+	padding-right: 2.5rem;
+	background: var(--field)
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6457' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+		no-repeat right 0.75rem center / 1.125rem;
+	text-overflow: ellipsis;
+}
+
+/* Checkboxes (rounded square) and radios (circle): checked = teal with a little fish. */
+input[type='checkbox'],
+input[type='radio'] {
+	appearance: none;
+	flex-shrink: 0;
+	width: 1.5rem;
+	height: 1.5rem;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 1.5px solid var(--line);
+	border-radius: 0.375rem;
+	background: var(--field) no-repeat center / 80%;
+	cursor: pointer;
+	transition:
+		background-color 0.15s,
+		border-color 0.15s;
+}
+input[type='radio'] {
+	border-radius: 50%;
+}
+input[type='checkbox']:hover,
+input[type='radio']:hover {
+	border-color: var(--accent);
+}
+input[type='checkbox']:checked,
+input[type='radio']:checked {
+	border-color: var(--accent);
+	background-color: var(--accent);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M2 12c2.5-3.6 6-5.2 10-5.2 3.4 0 5.9 1.8 7.4 3.5L22 8.2v7.6l-2.6-2.1C17.9 15.4 15.4 17.2 12 17.2c-4 0-7.5-1.6-10-5.2z'/%3E%3Ccircle cx='7' cy='11.2' r='1.1' fill='%231d6b73'/%3E%3C/svg%3E");
+}
+[aria-invalid='true'] {
+	border-color: var(--danger);
+}
+.error {
+	color: var(--danger);
+	font-size: var(--text-sm);
+}
+.hint {
+	color: var(--muted);
+	font-size: var(--text-sm);
+	font-weight: 400;
+}
+
+/* Buttons: .button = primary (accent, one per screen); .secondary = outline. */
+button,
+.button {
+	font: inherit;
+	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	min-height: var(--tap);
+	padding: 0 var(--space-4);
+	border: 1px solid var(--accent);
+	border-radius: var(--radius);
+	background: var(--accent);
+	color: var(--accent-ink);
+	cursor: pointer;
+	justify-self: start;
+}
+.button:hover {
+	color: var(--accent-ink);
+}
+button.secondary,
+.button.secondary {
+	background: transparent;
+	border-color: var(--ink);
+	color: var(--ink);
+}
+button.danger {
+	background: var(--danger);
+	border-color: var(--danger);
+}
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+	align-items: center;
+}
+
+/* Modules */
+.card {
+	display: grid;
+	gap: var(--space-1);
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: var(--space-3);
+}
+a.card {
+}
+a.card:hover {
+	border-color: var(--accent);
+	color: inherit;
+}
+.badge {
+	justify-self: start;
+	font-size: var(--text-sm);
+	padding: 0 var(--space-2);
+	border-radius: var(--radius);
+	border: 1px solid currentColor;
+}
+.badge.accent {
+	color: var(--accent);
+}
+ul.cards {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+	gap: var(--space-3);
+}
+ul.cards > li {
+	display: grid; /* cards in a row share the same height */
+}
+.actions:empty {
+	display: none;
+}
+.title-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2) var(--space-3);
+}
+/* Small square icon button (table rows). */
+.icon-button,
+a.icon-button {
+	display: inline-grid;
+	place-items: center;
+	width: var(--tap);
+	height: var(--tap);
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius);
+	background: transparent;
+	color: var(--muted);
+}
+.icon-button:hover {
+	color: var(--accent);
+	background: var(--bg);
+}
+.icon-button.danger-hover:hover {
+	color: var(--danger);
+}
+/* Pen and trash icons next to a page title. */
+.icon-actions {
+	display: flex;
+	gap: var(--space-1);
+}
+/* Read-only forms (disabled fieldset): readable, not greyed out, no pointer. */
+fieldset:disabled input:not([type='radio']):not([type='checkbox']),
+fieldset:disabled textarea,
+fieldset:disabled select {
+	color: var(--ink);
+	opacity: 1;
+	background-color: var(--surface);
+	cursor: default;
+}
+fieldset:disabled input:checked {
+	background-color: var(--accent);
+}
+fieldset:disabled label {
+	cursor: default;
+}
+/* Shown on wide screens only (phones use the bottom action bar). */
+@media (max-width: 47.99rem) {
+	.wide-only {
+		display: none !important;
+	}
+}
+/* "Restaurant · date": one line on wide screens, two lines on phones. */
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--space-2);
+}
+@media (max-width: 47.99rem) {
+	.meta {
+		display: grid;
+	}
+	.meta .sep {
+		display: none;
+	}
+}
+/* Visually hidden, still read by screen readers. */
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+/* Home and error pages: content centred in the screen below the header. */
+.centered-page {
+	min-height: calc(100dvh - 3.75rem); /* 3.75rem = header height */
+	box-sizing: border-box;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	text-align: center;
+	gap: var(--space-3);
+	padding: var(--space-4) var(--space-3);
+}
+/* Page-level message (not tied to one field): a box, so it can't be missed. */
+.alert {
+	padding: var(--space-3);
+	border: 1px solid var(--danger);
+	border-left-width: 4px;
+	border-radius: var(--radius);
+	background: color-mix(in srgb, var(--danger) 6%, var(--bg)); /* cream with a hint of red */
+	color: var(--danger);
+}
