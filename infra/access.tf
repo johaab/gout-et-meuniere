@@ -31,8 +31,9 @@ resource "cloudflare_zero_trust_access_policy" "members" {
   decision         = "allow"
   session_duration = "720h"
   # Members and admins, the same rule as the site's own check (site/src/lib/server/member.ts).
+  # Any email-looking text counts, so a plain list, JSON or stray quotes all work.
   include = [
-    for email in toset(compact(split(",", lower(replace("${var.member_emails},${var.admin_emails}", " ", ""))))) :
+    for email in toset(regexall("[^\\s\"',\\[\\]]+@[^\\s\"',\\[\\]]+", lower("${var.member_emails} ${var.admin_emails}"))) :
     { email = { email = email } }
   ]
 }

@@ -19,3 +19,12 @@ it('allows admins even if missing from the members list', () => {
 it('refuses removed members', () => {
 	expect(isAllowed('removed@x.ch')).toBe(false);
 });
+
+it('accepts lists written as JSON or with stray quotes', () => {
+	Object.assign(env, {
+		MEMBER_EMAILS: '["a@x.ch" , ["b@x.ch"] , "c@x.ch" , d@x.ch"]',
+		ADMIN_EMAILS: "['Admin@x.ch']"
+	});
+	for (const email of ['a@x.ch', 'b@x.ch', 'c@x.ch', 'd@x.ch']) expect(isAllowed(email)).toBe(true);
+	expect(isAdmin('admin@x.ch')).toBe(true);
+});

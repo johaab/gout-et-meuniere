@@ -13,12 +13,10 @@ export async function getOrCreateMember(email: string) {
 	return db.query.member.findFirst({ where: eq(member.email, email) });
 }
 
-// Comma-separated email lists, Worker secrets set on deploy from the GitHub secrets.
+// Email lists, Worker secrets set on deploy from the GitHub secrets. Any email-looking
+// text counts, so a plain list, JSON or stray quotes all work (same rule as infra/access.tf).
 const emails = (list: string | undefined) =>
-	(list ?? '')
-		.split(',')
-		.map((e) => e.trim().toLowerCase())
-		.filter(Boolean);
+	(list ?? '').toLowerCase().match(/[^\s"',[\]]+@[^\s"',[\]]+/g) ?? [];
 
 export const isAdmin = (email: string) => emails(env.ADMIN_EMAILS).includes(email);
 
