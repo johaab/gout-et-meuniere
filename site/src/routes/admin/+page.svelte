@@ -167,14 +167,12 @@
 		th:last-child {
 			width: var(--tap);
 		}
-		td.truncate {
+		/* Every cell on one line, cut with « … », so columns never overlap. */
+		th,
+		td {
 			white-space: nowrap;
 			overflow: hidden;
 			text-overflow: ellipsis;
-		}
-		th,
-		td {
-			white-space: normal;
 		}
 	}
 	table {

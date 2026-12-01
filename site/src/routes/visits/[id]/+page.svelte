@@ -115,33 +115,33 @@
 		<div class="side">
 			<section>
 				<h2>Le restaurant</h2>
-				<div class="card restaurant">
-					<div>
+				<div class="card">
+					<div class="restaurant-line">
 						<a href="/restaurants/{v.restaurant.id}"><strong>{v.restaurant.name}</strong></a>
-						{#if v.restaurant.address}<span class="hint">{v.restaurant.address}</span>{/if}
+						<div class="icon-actions">
+							{#if v.restaurant.address}
+								<a
+									class="icon-button"
+									href={mapsUrl(v.restaurant.name, v.restaurant.address)}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label="Voir {v.restaurant.name} sur Google Maps"
+									title="Google Maps"><Icon name="pin" /></a
+								>
+							{/if}
+							{#if v.restaurant.website}
+								<a
+									class="icon-button"
+									href={v.restaurant.website}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label="Site web de {v.restaurant.name}"
+									title="Site web"><Icon name="globe" /></a
+								>
+							{/if}
+						</div>
 					</div>
-					<div class="icon-actions">
-						{#if v.restaurant.address}
-							<a
-								class="icon-button"
-								href={mapsUrl(v.restaurant.name, v.restaurant.address)}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label="Voir {v.restaurant.name} sur Google Maps"
-								title="Google Maps"><Icon name="pin" /></a
-							>
-						{/if}
-						{#if v.restaurant.website}
-							<a
-								class="icon-button"
-								href={v.restaurant.website}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label="Site web de {v.restaurant.name}"
-								title="Site web"><Icon name="globe" /></a
-							>
-						{/if}
-					</div>
+					{#if v.restaurant.address}<span class="hint">{v.restaurant.address}</span>{/if}
 				</div>
 			</section>
 
@@ -201,14 +201,11 @@
 	dt {
 		color: var(--muted);
 	}
-	.restaurant {
+	.restaurant-line {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-2);
-	}
-	.restaurant > div {
-		display: grid;
+		gap: 0 var(--space-1);
 	}
 	.waiting {
 		border-style: dashed;
