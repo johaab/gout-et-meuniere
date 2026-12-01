@@ -1,24 +1,30 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import DeleteButton from '#lib/components/DeleteButton.svelte';
+	import EditLink from '#lib/components/EditLink.svelte';
 	import { formatDate, statusLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	let r = $derived(data.restaurant);
-	let confirmDelete = $state(false);
 </script>
 
 <main class="page">
 	<header class="page-header">
 		<div class="title-row">
 			<h1>{r.name}</h1>
-			<a class="button secondary" href="/restaurants/{r.id}/edit">Modifier</a>
+			<div class="icon-actions">
+				<EditLink href="/restaurants/{r.id}/edit" label={r.name} />
+				{#if data.deletable}
+					<DeleteButton action="?/delete" id={r.id} label={r.name} />
+				{/if}
+			</div>
 		</div>
 		{#if r.address}<p>{r.address}</p>{/if}
 		{#if r.website}
 			<a href={r.website} rel="noopener noreferrer" target="_blank">Site web ↗</a>
 		{/if}
 	</header>
+	{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
 
 	<section>
 		<h2>Visites ({data.visits.length})</h2>
@@ -40,24 +46,4 @@
 			<p class="hint">Pas encore visité.</p>
 		{/if}
 	</section>
-
-	{#if data.deletable}
-		<section>
-			<h2>Gestion</h2>
-			{#if form?.error}<p class="error">{form.error}</p>{/if}
-			<div class="actions">
-				{#if confirmDelete}
-					<form method="POST" action="?/delete" use:enhance>
-						<button class="danger">Confirmer la suppression</button>
-					</form>
-					<button class="secondary" onclick={() => (confirmDelete = false)}>Annuler</button>
-				{:else}
-					<button class="secondary" onclick={() => (confirmDelete = true)}>
-						Supprimer le restaurant
-					</button>
-				{/if}
-			</div>
-			<p class="hint">Réservé aux admins, tant qu’aucune visite n’y est liée.</p>
-		</section>
-	{/if}
 </main>

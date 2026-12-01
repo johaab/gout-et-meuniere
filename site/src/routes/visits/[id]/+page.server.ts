@@ -6,6 +6,10 @@ import { canManage, getVisit } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
 
+// A draft by its manager, or any visit without reviews by an admin.
+const canDelete = (v: Awaited<ReturnType<typeof getVisit>>, locals: App.Locals) =>
+	(v.status === 'draft' && canManage(v, locals)) || (locals.isAdmin && v.ratings.length === 0);
+
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
 	const me = locals.critic!.id;
@@ -21,6 +25,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			}))
 		},
 		canManage: canManage(v, locals),
+		deletable: canDelete(v, locals),
 		isAdmin: locals.isAdmin
 	};
 };
@@ -39,7 +44,7 @@ export const actions: Actions = {
 	},
 	delete: async ({ params, locals }) => {
 		const v = await getVisit(params.id);
-		if (v.status !== 'draft' || !canManage(v, locals)) error(403, 'Action non autorisée.');
+		if (!canDelete(v, locals)) error(403, 'Action non autorisée.');
 		await db.delete(visit).where(eq(visit.id, v.id));
 		redirect(303, '/me');
 	}

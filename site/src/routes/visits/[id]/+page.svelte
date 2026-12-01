@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import DeleteButton from '#lib/components/DeleteButton.svelte';
+	import EditLink from '#lib/components/EditLink.svelte';
 	import {
 		cookingLabels,
 		countryName,
@@ -13,14 +15,23 @@
 	let { data, form }: PageProps = $props();
 	let v = $derived(data.visit);
 	let myReview = $derived(v.ratings.some((r) => r.mine));
-	let confirmDelete = $state(false);
 
 	const yesNo = (b: boolean | null) => (b === null ? 'Non renseigné' : b ? 'Oui' : 'Non');
 </script>
 
 <main class="page">
 	<header class="page-header">
-		<h1>{v.restaurant.name}</h1>
+		<div class="title-row">
+			<h1>{v.restaurant.name}</h1>
+			<div class="icon-actions">
+				{#if data.canManage && v.status !== 'closed'}
+					<EditLink href="/visits/{v.id}/edit" label="la visite" />
+				{/if}
+				{#if data.deletable}
+					<DeleteButton action="?/delete" id={v.id} label="la visite du {formatDate(v.date)}" />
+				{/if}
+			</div>
+		</div>
 		<p>{formatDate(v.date)}</p>
 		<span class={['badge', v.status === 'open' && 'accent']}>{statusLabels[v.status]}</span>
 	</header>
@@ -97,9 +108,6 @@
 					<h2>Gestion</h2>
 					<p class="hint">Créée par {v.creator}.</p>
 					<div class="actions">
-						{#if v.status !== 'closed'}
-							<a class="button secondary" href="/visits/{v.id}/edit">Modifier la visite</a>
-						{/if}
 						{#if v.status === 'open'}
 							<form method="POST" action="?/status" use:enhance>
 								<button class="secondary" name="to" value="closed">Fermer la visite</button>
@@ -108,13 +116,6 @@
 							<form method="POST" action="?/status" use:enhance>
 								<button class="secondary" name="to" value="open">Rouvrir (admin)</button>
 							</form>
-						{:else if confirmDelete}
-							<form method="POST" action="?/delete" use:enhance>
-								<button class="danger">Confirmer la suppression</button>
-							</form>
-							<button class="secondary" onclick={() => (confirmDelete = false)}>Annuler</button>
-						{:else}
-							<button class="secondary" onclick={() => (confirmDelete = true)}>Supprimer</button>
 						{/if}
 					</div>
 					{#if v.status === 'open'}

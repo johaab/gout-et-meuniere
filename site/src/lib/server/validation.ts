@@ -27,6 +27,13 @@ const website = optional(
 	)
 );
 
+export const nicknameSchema = z
+	.string()
+	.trim()
+	.min(2, 'Au moins 2 caractères.')
+	.max(30, '30 caractères maximum.')
+	.regex(/^[\p{L}\p{N} '._-]+$/u, "Lettres, chiffres, espaces et . _ - ' uniquement.");
+
 export const restaurantSchema = z.object({
 	name: z.string().trim().min(2, 'Au moins 2 caractères.').max(100, '100 caractères maximum.'),
 	address: optional(

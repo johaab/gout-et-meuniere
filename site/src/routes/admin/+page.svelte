@@ -1,10 +1,9 @@
 <script lang="ts">
-	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { statusLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
-	let { data, form }: PageProps = $props();
+	let { data }: PageProps = $props();
 
 	let tabs = $derived([
 		{ id: 'members', label: 'Membres', count: data.members.length },
@@ -17,9 +16,6 @@
 
 {#snippet open(href: string, label: string)}
 	<a class="icon-button" {href} aria-label="Ouvrir {label}"><Icon name="open" /></a>
-{/snippet}
-{#snippet editLink(href: string, label: string)}
-	<a class="icon-button" {href} aria-label="Modifier {label}"><Icon name="edit" /></a>
 {/snippet}
 
 <main class="page">
@@ -34,8 +30,6 @@
 			</a>
 		{/each}
 	</nav>
-
-	{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
 
 	<section class="table-wrap">
 		{#if data.tab === 'members'}
@@ -67,10 +61,6 @@
 							<td class="num">{r.visits}</td>
 							<td class="row-actions">
 								{@render open(`/restaurants/${r.id}`, r.name)}
-								{@render editLink(`/restaurants/${r.id}/edit`, r.name)}
-								{#if r.visits === 0}
-									<DeleteButton action="?/deleteRestaurant" id={r.id} label={r.name} />
-								{/if}
 							</td>
 						</tr>
 					{/each}
@@ -95,10 +85,6 @@
 							<td class="num">{v.reviews}</td>
 							<td class="row-actions">
 								{@render open(`/visits/${v.id}`, label)}
-								{#if v.editable}{@render editLink(`/visits/${v.id}/edit`, label)}{/if}
-								{#if v.reviews === 0}
-									<DeleteButton action="?/deleteVisit" id={v.id} {label} />
-								{/if}
 							</td>
 						</tr>
 					{/each}
@@ -121,8 +107,7 @@
 							<td>{r.critic}</td>
 							<td class="num">{r.average}</td>
 							<td class="row-actions">
-								{@render open(`/visits/${r.visitId}`, label)}
-								<DeleteButton action="?/deleteReview" id={r.id} {label} />
+								{@render open(`/admin/reviews/${r.id}`, label)}
 							</td>
 						</tr>
 					{/each}

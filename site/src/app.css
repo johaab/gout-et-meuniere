@@ -311,3 +311,8 @@ a.icon-button {
 .icon-button.danger-hover:hover {
 	color: var(--danger);
 }
+/* Pen and trash icons next to a page title. */
+.icon-actions {
+	display: flex;
+	gap: var(--space-1);
+}

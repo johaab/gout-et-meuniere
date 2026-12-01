@@ -1,4 +1,6 @@
 <script lang="ts">
+	import DeleteButton from '#lib/components/DeleteButton.svelte';
+	import EditLink from '#lib/components/EditLink.svelte';
 	import { formatDate, statusLabels, wouldReturnLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
@@ -7,7 +9,15 @@
 
 <main class="page">
 	<header class="page-header">
-		<h1>{data.critic.name}</h1>
+		<div class="title-row">
+			<h1>{data.critic.name}</h1>
+			<div class="icon-actions">
+				<EditLink href="/admin/critics/{data.critic.id}/edit" label={data.critic.name} />
+				{#if data.deletable}
+					<DeleteButton action="?/delete" id={data.critic.id} label={data.critic.name} />
+				{/if}
+			</div>
+		</div>
 		<p class="hint">{data.critic.email}</p>
 		<p class="hint">Inscrit le {formatDate(data.critic.since)}</p>
 	</header>

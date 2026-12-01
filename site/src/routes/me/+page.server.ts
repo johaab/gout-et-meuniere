@@ -1,18 +1,11 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { and, desc, eq, ne, sql } from 'drizzle-orm';
-import { z } from 'zod';
 import { db } from '#lib/server/db/index.js';
 import { safeNext } from '#lib/server/redirect.js';
+import { nicknameSchema } from '#lib/server/validation.js';
 import { critic, rating, visit } from '#lib/server/db/schema.js';
 import type { Actions, PageServerLoad } from './$types';
 import { profileCrumb } from '#lib/crumbs.js';
-
-const nicknameSchema = z
-	.string()
-	.trim()
-	.min(2, 'Au moins 2 caractères.')
-	.max(30, '30 caractères maximum.')
-	.regex(/^[\p{L}\p{N} '._-]+$/u, "Lettres, chiffres, espaces et . _ - ' uniquement.");
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const me = locals.critic!;
