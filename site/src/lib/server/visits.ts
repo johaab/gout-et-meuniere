@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { and, asc, eq, inArray, isNotNull, ne } from 'drizzle-orm';
+import { toDayText } from '../labels.js';
 import { db } from './db/index.js';
 import { critic, restaurant, visit, visitAttendee } from './db/schema.js';
 
@@ -26,15 +27,19 @@ export const toFormValues = (
 	v: typeof visit.$inferSelect & { attendees: { criticId: number }[] }
 ) => ({
 	restaurantId: String(v.restaurantId),
-	date: v.date,
+	date: toDayText(v.date),
 	priceChf: v.priceChf?.toString() ?? '',
 	perchOrigin: v.perchOrigin ?? '',
-	hasFries: v.hasFries === null ? '' : v.hasFries ? 'yes' : 'no',
-	otherSides: v.otherSides ?? '',
-	cooking: v.cooking ?? '',
-	sauces: v.sauces ?? [],
+	preparation: v.preparation ?? '',
+	preparationOther: v.preparationOther ?? '',
+	fishSauce: v.fishSauce ?? '',
+	fishSauceOther: v.fishSauceOther ?? '',
+	dipSauces: v.dipSauces ?? [],
+	dipSaucesOther: v.dipSaucesOther ?? '',
+	sides: v.sides ?? [],
+	sidesOther: v.sidesOther ?? '',
 	starter: v.starter ?? '',
-	preparationNotes: v.preparationNotes ?? '',
+	starterOther: v.starterOther ?? '',
 	attendees: v.attendees.map((a) => String(a.criticId))
 });
 

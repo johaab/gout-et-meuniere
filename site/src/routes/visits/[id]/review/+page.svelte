@@ -11,7 +11,7 @@
 	let errors = $derived<Record<string, string>>(form?.errors ?? {});
 	let scores = $derived(
 		(Object.keys(scoreLabels) as (keyof typeof scoreLabels)[]).filter(
-			(k) => k !== 'fries' || data.visit.hasFries !== false
+			(k) => k !== 'fries' || data.visit.friesApply
 		)
 	);
 </script>

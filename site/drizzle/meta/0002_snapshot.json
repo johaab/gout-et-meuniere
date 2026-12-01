@@ -1,6 +1,6 @@
 {
-  "id": "af1bc768-842a-432d-b737-c0132bfd4203",
-  "prevId": "ac11bf5b-d5dc-4eee-a34f-ae3b5d71b4fe",
+  "id": "451e5092-d6ae-4c5f-8e8e-c4e85f225aeb",
+  "prevId": "fd93564d-6116-40cb-9f9a-3ece078a57fd",
   "version": "6",
   "dialect": "sqlite",
   "tables": {
@@ -418,29 +418,57 @@
           "notNull": false,
           "autoincrement": false
         },
-        "has_fries": {
-          "name": "has_fries",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "other_sides": {
-          "name": "other_sides",
+        "preparation": {
+          "name": "preparation",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         },
-        "cooking": {
-          "name": "cooking",
+        "preparation_other": {
+          "name": "preparation_other",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         },
-        "sauces": {
-          "name": "sauces",
+        "fish_sauce": {
+          "name": "fish_sauce",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "fish_sauce_other": {
+          "name": "fish_sauce_other",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "dip_sauces": {
+          "name": "dip_sauces",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "dip_sauces_other": {
+          "name": "dip_sauces_other",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sides": {
+          "name": "sides",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sides_other": {
+          "name": "sides_other",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -453,8 +481,8 @@
           "notNull": false,
           "autoincrement": false
         },
-        "preparation_notes": {
-          "name": "preparation_notes",
+        "starter_other": {
+          "name": "starter_other",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

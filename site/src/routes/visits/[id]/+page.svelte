@@ -4,10 +4,13 @@
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
 	import {
-		cookingLabels,
+		describe,
+		dipSauceLabels,
+		fishSauceLabels,
+		preparationLabels,
+		sideLabels,
 		countryName,
 		formatDate,
-		sauceLabels,
 		starterLabels,
 		statusLabels,
 		wouldReturnLabels
@@ -17,8 +20,6 @@
 	let { data, form }: PageProps = $props();
 	let v = $derived(data.visit);
 	let myReview = $derived(v.ratings.some((r) => r.mine));
-
-	const yesNo = (b: boolean | null) => (b === null ? 'Non renseigné' : b ? 'Oui' : 'Non');
 </script>
 
 <main class="page">
@@ -80,22 +81,16 @@
 				<dd>{v.priceChf === null ? 'Non renseigné' : `CHF ${v.priceChf}`}</dd>
 				<dt>Origine des perches</dt>
 				<dd>{v.perchOrigin ? countryName(v.perchOrigin) : 'On ne sait pas'}</dd>
-				<dt>Cuisson</dt>
-				<dd>{v.cooking ? cookingLabels[v.cooking] : 'Non renseigné'}</dd>
-				<dt>Sauces</dt>
-				<dd>
-					{v.sauces?.length ? v.sauces.map((s) => sauceLabels[s]).join(', ') : 'Non renseigné'}
-				</dd>
-				<dt>Frites</dt>
-				<dd>{yesNo(v.hasFries)}</dd>
-				<dt>Autres accompagnements</dt>
-				<dd>{v.otherSides ?? 'Non renseigné'}</dd>
+				<dt>Préparation</dt>
+				<dd>{describe(v.preparation, preparationLabels, v.preparationOther)}</dd>
+				<dt>Sauce sur les filets</dt>
+				<dd>{describe(v.fishSauce, fishSauceLabels, v.fishSauceOther)}</dd>
+				<dt>Sauces à part</dt>
+				<dd>{describe(v.dipSauces, dipSauceLabels, v.dipSaucesOther)}</dd>
+				<dt>Accompagnements</dt>
+				<dd>{describe(v.sides, sideLabels, v.sidesOther)}</dd>
 				<dt>Entrée</dt>
-				<dd>{v.starter ? starterLabels[v.starter] : 'Non renseigné'}</dd>
-				{#if v.preparationNotes}
-					<dt>Précisions</dt>
-					<dd>{v.preparationNotes}</dd>
-				{/if}
+				<dd>{describe(v.starter, starterLabels, v.starterOther)}</dd>
 			</dl>
 		</section>
 

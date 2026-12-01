@@ -1,22 +1,44 @@
 // French UI labels.
-import type { cookings, starters, wouldReturnAnswers, Sauce, VisitStatus } from './enums.js';
+import type {
+	dipSauces,
+	fishSauces,
+	preparations,
+	sides,
+	starters,
+	wouldReturnAnswers,
+	VisitStatus
+} from './enums.js';
 
 export const statusLabels: Record<VisitStatus, string> = {
 	draft: 'Brouillon',
 	open: 'Ouverte',
 	closed: 'Fermée'
 };
-export const cookingLabels: Record<(typeof cookings)[number], string> = {
-	meuniere: 'Meunière',
-	fried: 'Frits (panés)',
+export const preparationLabels: Record<(typeof preparations)[number], string> = {
+	meuniere: 'Meunière (farinés et poêlés au beurre)',
+	fried: 'Frits (panés ou en beignets)',
 	other: 'Autre'
 };
-export const sauceLabels: Record<Sauce, string> = {
-	tartare: 'Sauce tartare',
+export const fishSauceLabels: Record<(typeof fishSauces)[number], string> = {
+	none: 'Sans sauce',
+	meuniere_butter: 'Beurre meunière',
 	lemon_butter: 'Beurre citron',
 	herb_butter: 'Beurre aux herbes',
 	cream: 'Sauce à la crème',
-	none: 'Sans sauce',
+	other: 'Autre'
+};
+export const dipSauceLabels: Record<(typeof dipSauces)[number], string> = {
+	tartare: 'Sauce tartare',
+	mayonnaise: 'Mayonnaise',
+	ketchup: 'Ketchup',
+	other: 'Autre'
+};
+export const sideLabels: Record<(typeof sides)[number], string> = {
+	fries: 'Frites',
+	boiled_potatoes: 'Pommes vapeur',
+	salad: 'Salade',
+	vegetables: 'Légumes',
+	rice: 'Riz',
 	other: 'Autre'
 };
 export const starterLabels: Record<(typeof starters)[number], string> = {
@@ -76,3 +98,25 @@ export const reviewCount = (reviews: number, expected: number) =>
 	expected
 		? `${reviews} / ${expected} critique${expected === 1 ? '' : 's'}`
 		: `${reviews} critique${reviews === 1 ? '' : 's'}`;
+
+/** "Frites, Autre" → "Frites, polenta": the "other" entry shows its free text. */
+export const describe = <T extends string>(
+	values: readonly T[] | T | null,
+	labels: Record<T, string>,
+	other: string | null
+) => {
+	const list: readonly T[] = values === null ? [] : Array.isArray(values) ? values : [values as T];
+	if (!list.length) return 'Non renseigné';
+	return list.map((x: T) => (x === 'other' && other ? other : labels[x])).join(', ');
+};
+
+const dayMonthYear = /^\s*(\d{1,2})[\s./-]+(\d{1,2})[\s./-]+(\d{4})\s*$/;
+
+/** "4 12 2026", "04.12.2026" or "4/12/2026" → "2026-12-04" (ISO), else the input. */
+export const parseDay = (text: string) => {
+	const m = dayMonthYear.exec(text);
+	return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : text.trim();
+};
+
+/** "2026-12-04" → "04 12 2026", the format people type. */
+export const toDayText = (iso: string) => iso.split('-').reverse().join(' ');

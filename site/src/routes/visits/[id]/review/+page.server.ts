@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { asc, eq } from 'drizzle-orm';
+import { friesApply } from '#lib/enums.js';
 import { db } from '#lib/server/db/index.js';
 import { destinyAnswer, rating } from '#lib/server/db/schema.js';
 import { fieldErrors, formValues, reviewSchema } from '#lib/server/validation.js';
@@ -22,7 +23,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			id: v.id,
 			date: v.date,
 			status: v.status,
-			hasFries: v.hasFries,
+			friesApply: friesApply(v.sides),
 			restaurant: v.restaurant.name
 		},
 		values: mine && {
@@ -48,7 +49,7 @@ export const actions: Actions = {
 
 		const values = formValues(await request.formData()) as Record<string, string>; // no multi-value fields
 		const parsed = reviewSchema.safeParse(values);
-		const friesMissing = v.hasFries === true && !values.fries;
+		const friesMissing = Boolean(v.sides?.includes('fries')) && !values.fries; // fries known served
 		if (!parsed.success || friesMissing) {
 			const errors = parsed.success ? {} : fieldErrors(parsed.error);
 			if (friesMissing) errors.fries = 'Choisis une note de 1 à 5.';
@@ -60,7 +61,7 @@ export const actions: Actions = {
 		});
 		if (!answer) return fail(400, { values, errors: { destinyId: 'Choisis une réponse.' } });
 
-		const data = { ...parsed.data, fries: v.hasFries === false ? null : parsed.data.fries };
+		const data = { ...parsed.data, fries: friesApply(v.sides) ? parsed.data.fries : null };
 		await db
 			.insert(rating)
 			.values({ ...data, visitId: v.id, criticId: locals.critic!.id })

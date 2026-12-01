@@ -1,8 +1,22 @@
 import { z } from 'zod';
-import { cookings, sauces, starters, wouldReturnAnswers } from '../enums.js';
-import { perchOrigins } from '../labels.js';
+import {
+	dipSauces,
+	fishSauces,
+	preparations,
+	sides,
+	starters,
+	wouldReturnAnswers
+} from '../enums.js';
+import { parseDay, perchOrigins } from '../labels.js';
 
 z.config(z.locales.fr()); // French error messages
+
+// Checkbox lists: absent → [], duplicates removed.
+const uniqueList = <T extends z.ZodType>(item: T) =>
+	z
+		.array(item)
+		.default([])
+		.transform((list) => [...new Set(list)]);
 
 // Optional fields: absent or empty → null.
 const optionalText = (max: number) =>
@@ -52,8 +66,11 @@ const isoDay = (offsetDays: number) =>
 export const visitSchema = z
 	.object({
 		restaurantId: z.coerce.number({ error: 'Choisis un restaurant.' }).int().positive(),
-		date: z.iso
-			.date({ error: 'Date invalide.' })
+		date: z
+			.preprocess(
+				(v) => (typeof v === 'string' ? parseDay(v) : v),
+				z.iso.date({ error: 'Date invalide, écris-la comme 04 12 2026.' })
+			)
 			.refine((d) => d >= '2026-01-01', 'Date trop ancienne.')
 			.refine((d) => d <= isoDay(365), 'Date trop lointaine.'),
 		priceChf: optional(
@@ -64,35 +81,34 @@ export const visitSchema = z
 				.refine((n) => Math.round(n * 20) === n * 20, 'Au centime près : 0.05, 0.10…')
 		),
 		perchOrigin: optional(z.enum(perchOrigins)),
-		hasFries: z
-			.enum(['', 'yes', 'no'])
-			.default('')
-			.transform((v) => (v ? v === 'yes' : null)),
-		otherSides: optionalText(200),
-		cooking: optional(z.enum(cookings)),
-		sauces: z.array(z.enum(sauces)).transform((list) => [...new Set(list)]),
+		preparation: optional(z.enum(preparations)),
+		preparationOther: optionalText(100),
+		fishSauce: optional(z.enum(fishSauces)),
+		fishSauceOther: optionalText(100),
+		dipSauces: uniqueList(z.enum(dipSauces)),
+		dipSaucesOther: optionalText(100),
+		sides: uniqueList(z.enum(sides)),
+		sidesOther: optionalText(100),
 		starter: optional(z.enum(starters)),
-		preparationNotes: optionalText(500),
+		starterOther: optionalText(100),
 		attendees: z
 			.array(z.coerce.number().int().positive())
 			.default([])
 			.transform((ids) => [...new Set(ids)])
 	})
 	.superRefine((v, ctx) => {
-		if (v.sauces.includes('none') && v.sauces.length > 1) {
-			ctx.addIssue({
-				code: 'custom',
-				path: ['sauces'],
-				message: '« Sans sauce » ne va pas avec une autre sauce.'
-			});
-		}
-		const other = v.cooking === 'other' || v.starter === 'other' || v.sauces.includes('other');
-		if (other && !v.preparationNotes) {
-			ctx.addIssue({
-				code: 'custom',
-				path: ['preparationNotes'],
-				message: 'Précise ce que recouvre « autre ».'
-			});
+		// Every "Autre" needs its own precision.
+		const others = [
+			['preparationOther', v.preparation === 'other'],
+			['fishSauceOther', v.fishSauce === 'other'],
+			['dipSaucesOther', v.dipSauces.includes('other')],
+			['sidesOther', v.sides.includes('other')],
+			['starterOther', v.starter === 'other']
+		] as const;
+		for (const [field, isOther] of others) {
+			if (isOther && !v[field]) {
+				ctx.addIssue({ code: 'custom', path: [field], message: 'Précise ta réponse « Autre ».' });
+			}
 		}
 	});
 

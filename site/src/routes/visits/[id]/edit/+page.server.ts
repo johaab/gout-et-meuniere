@@ -40,7 +40,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 export const actions: Actions = {
 	default: async ({ params, locals, request }) => {
 		const v = await editableVisit(params.id, locals);
-		const values = formValues(await request.formData(), ['sauces', 'attendees']);
+		const values = formValues(await request.formData(), ['dipSauces', 'sides', 'attendees']);
 		const parsed = visitSchema.safeParse(values);
 		if (!parsed.success) return fail(400, { values, errors: fieldErrors(parsed.error) });
 		const dbErrors = await visitErrors(parsed.data, v.id);

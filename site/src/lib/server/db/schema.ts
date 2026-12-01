@@ -8,7 +8,15 @@ import {
 	text,
 	unique
 } from 'drizzle-orm/sqlite-core';
-import { cookings, starters, visitStatuses, wouldReturnAnswers, type Sauce } from '../../enums.js';
+import {
+	fishSauces,
+	preparations,
+	starters,
+	visitStatuses,
+	wouldReturnAnswers,
+	type DipSauce,
+	type Side
+} from '../../enums.js';
 
 const timestamps = {
 	createdAt: integer('created_at', { mode: 'timestamp' })
@@ -45,12 +53,17 @@ export const visit = sqliteTable('visit', {
 	date: text('date').notNull(), // ISO date, YYYY-MM-DD
 	priceChf: real('price_chf'),
 	perchOrigin: text('perch_origin'), // ISO 3166 country code, null = unknown
-	hasFries: integer('has_fries', { mode: 'boolean' }),
-	otherSides: text('other_sides'),
-	cooking: text('cooking', { enum: cookings }),
-	sauces: text('sauces', { mode: 'json' }).$type<Sauce[]>(),
+	// Each choice list has an "other" option, detailed in the matching *_other text.
+	preparation: text('preparation', { enum: preparations }),
+	preparationOther: text('preparation_other'),
+	fishSauce: text('fish_sauce', { enum: fishSauces }),
+	fishSauceOther: text('fish_sauce_other'),
+	dipSauces: text('dip_sauces', { mode: 'json' }).$type<DipSauce[]>(),
+	dipSaucesOther: text('dip_sauces_other'),
+	sides: text('sides', { mode: 'json' }).$type<Side[]>(), // null or [] = unknown
+	sidesOther: text('sides_other'),
 	starter: text('starter', { enum: starters }),
-	preparationNotes: text('preparation_notes'),
+	starterOther: text('starter_other'),
 	status: text('status', { enum: visitStatuses }).notNull().default('draft'),
 	createdBy: integer('created_by')
 		.notNull()
@@ -95,7 +108,7 @@ export const rating = sqliteTable(
 			.notNull()
 			.references(() => critic.id),
 		fish: score('fish').notNull(),
-		fries: score('fries'), // only if visit.has_fries
+		fries: score('fries'), // only if the plate has fries (see friesApply)
 		sides: score('sides').notNull(),
 		quantity: score('quantity').notNull(),
 		value: score('value').notNull(),
