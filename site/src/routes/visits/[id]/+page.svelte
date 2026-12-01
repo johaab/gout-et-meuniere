@@ -1,6 +1,4 @@
 <script lang="ts">
-	import Icon from '#lib/components/Icon.svelte';
-	import RestaurantLinks from '#lib/components/RestaurantLinks.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import { enhance } from '$app/forms';
@@ -114,25 +112,10 @@
 		<div class="side">
 			<section>
 				<h2>Le restaurant</h2>
-				<div class="card">
-					<div class="restaurant-line">
-						<strong>{v.restaurant.name}</strong>
-						<div class="icon-actions">
-							<RestaurantLinks
-								name={v.restaurant.name}
-								address={v.restaurant.address}
-								website={v.restaurant.website}
-							/>
-							<a
-								class="icon-button"
-								href="/restaurants/{v.restaurant.id}"
-								aria-label="Détails de {v.restaurant.name}"
-								title="Détails"><Icon name="open" /></a
-							>
-						</div>
-					</div>
+				<a class="card" href="/restaurants/{v.restaurant.id}">
+					<strong>{v.restaurant.name}</strong>
 					{#if v.restaurant.address}<span class="hint">{v.restaurant.address}</span>{/if}
-				</div>
+				</a>
 			</section>
 
 			<section>
@@ -190,15 +173,6 @@
 	}
 	dt {
 		color: var(--muted);
-	}
-	.restaurant-line {
-		display: flex;
-		align-items: center;
-		justify-content: space-between; /* name left, icons flush right */
-		gap: var(--space-2);
-	}
-	.restaurant-line .icon-actions {
-		flex-shrink: 0;
 	}
 	.waiting {
 		border-style: dashed;
