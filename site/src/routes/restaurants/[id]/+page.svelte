@@ -28,7 +28,7 @@
 			<RestaurantLinks name={r.name} address={r.address} website={r.website} />
 		</div>
 	</header>
-	{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
+	{#if form?.error}<p class="alert" role="alert">{form.error}</p>{/if}
 
 	<section>
 		<h2>Visites ({data.visits.length})</h2>

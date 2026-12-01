@@ -86,7 +86,7 @@
 			</form>
 		{/if}
 	</div>
-	{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
+	{#if form?.error}<p class="alert" role="alert">{form.error}</p>{/if}
 
 	<div class="columns">
 		<section>
