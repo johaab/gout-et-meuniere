@@ -16,26 +16,29 @@
 
 	<section class="narrow">
 		<h2 id="nickname-title">Mon surnom</h2>
-		<form method="POST" use:enhance>
-			<div class="inline-field">
-				<input
-					name="nickname"
-					aria-labelledby="nickname-title"
-					value={form?.nickname ?? data.nickname ?? ''}
-					required
-					minlength="2"
-					maxlength="30"
-					autocomplete="nickname"
-					aria-invalid={form?.error ? 'true' : undefined}
-					aria-describedby={form?.error ? 'nickname-error' : undefined}
-				/>
-				<button>Enregistrer</button>
-			</div>
-			{#if form?.error}
-				<p id="nickname-error" class="error">{form.error}</p>
-			{:else if form?.saved}
-				<p class="hint" role="status">Enregistré.</p>
-			{/if}
+		<!-- No button: saved on change (leaving the field) or Enter. -->
+		<form
+			method="POST"
+			use:enhance={() =>
+				({ update }) =>
+					update({ reset: false })}
+		>
+			<input
+				name="nickname"
+				aria-labelledby="nickname-title"
+				value={form?.nickname ?? data.nickname ?? ''}
+				required
+				minlength="2"
+				maxlength="30"
+				autocomplete="nickname"
+				enterkeyhint="done"
+				aria-invalid={form?.error ? 'true' : undefined}
+				aria-describedby="nickname-status"
+				onchange={(e) => e.currentTarget.form?.requestSubmit()}
+			/>
+			<p id="nickname-status" class={form?.error ? 'error' : 'hint'} role="status">
+				{form?.error ?? (form?.saved ? 'Enregistré.' : 'Enregistré automatiquement.')}
+			</p>
 		</form>
 	</section>
 
@@ -94,16 +97,8 @@
 	.narrow {
 		max-width: 40rem;
 	}
-	/* Input and its button on one line. */
-	.inline-field {
-		display: flex;
-		gap: var(--space-2);
-	}
-	.inline-field input {
-		flex: 1;
-		min-width: 0;
-	}
-	form > p {
-		margin-top: var(--space-1);
+	form {
+		display: grid;
+		gap: var(--space-1);
 	}
 </style>
