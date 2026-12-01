@@ -78,7 +78,7 @@ export const visitSchema = z
 				.number({ error: 'Prix invalide.' })
 				.min(5, 'Au moins CHF 5.')
 				.max(200, 'Au plus CHF 200.')
-				.refine((n) => Math.round(n * 20) === n * 20, 'Au centime près : 0.05, 0.10…')
+				.refine((n) => Math.round(n * 20) === n * 20, 'Au centime près : 0.05, 0.10…')
 		),
 		perchOrigin: optional(z.enum(perchOrigins)),
 		preparation: optional(z.enum(preparations)),
@@ -107,7 +107,7 @@ export const visitSchema = z
 		] as const;
 		for (const [field, isOther] of others) {
 			if (isOther && !v[field]) {
-				ctx.addIssue({ code: 'custom', path: [field], message: 'Précise ta réponse « Autre ».' });
+				ctx.addIssue({ code: 'custom', path: [field], message: 'Précise ta réponse « Autre ».' });
 			}
 		}
 	});

@@ -55,13 +55,13 @@ export const wouldReturnLabels: Record<(typeof wouldReturnAnswers)[number], stri
 // Each score: a short title and the points it covers.
 export const scoreLabels = {
 	fish: { label: 'Filets de perche', points: ['Fraîcheur', 'Cuisson', 'Texture', 'Goût'] },
-	fries: { label: 'Frites', points: [] },
+	fries: { label: 'Frites', points: ['Cuisson', 'Croustillant', 'Épices'] },
 	sides: {
 		label: 'Autres accompagnements',
 		points: ['Sauce', 'Légumes', 'Équilibre de l’assiette']
 	},
 	quantity: { label: 'Quantité', points: ['Portion', 'Satiété'] },
-	value: { label: 'Rapport qualité-prix', points: ['Le repas vaut-il son prix ?'] },
+	value: { label: 'Rapport qualité-prix', points: ['Le repas vaut-il son prix ?'] },
 	service: { label: 'Service et ambiance', points: ['Accueil', 'Rapidité', 'Cadre'] }
 } as const;
 
@@ -110,11 +110,19 @@ export const describe = <T extends string>(
 	return list.map((x: T) => (x === 'other' && other ? other : labels[x])).join(', ');
 };
 
+// "4 12 2026", "04.12.2026", "4/12/2026" or "04122026".
 const dayMonthYear = /^\s*(\d{1,2})[\s./-]+(\d{1,2})[\s./-]+(\d{4})\s*$/;
+const digitsOnly = /^\s*(\d{2})(\d{2})(\d{4})\s*$/;
 
-/** "4 12 2026", "04.12.2026" or "4/12/2026" → "2026-12-04" (ISO), else the input. */
+/** Typed date → "DD MM YYYY" when recognisable, else unchanged. */
+export const formatDayInput = (text: string) => {
+	const m = digitsOnly.exec(text) ?? dayMonthYear.exec(text);
+	return m ? `${m[1].padStart(2, '0')} ${m[2].padStart(2, '0')} ${m[3]}` : text;
+};
+
+/** Typed date → "2026-12-04" (ISO), else the input. */
 export const parseDay = (text: string) => {
-	const m = dayMonthYear.exec(text);
+	const m = digitsOnly.exec(text) ?? dayMonthYear.exec(text);
 	return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : text.trim();
 };
 

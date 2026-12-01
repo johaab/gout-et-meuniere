@@ -5,6 +5,7 @@
 	import { dipSauces, fishSauces, preparations, sides, starters } from '#lib/enums.js';
 	import {
 		countryName,
+		formatDayInput,
 		dipSauceLabels,
 		fishSauceLabels,
 		perchOrigins,
@@ -50,7 +51,7 @@
 			</select>
 			{@render err('restaurantId')}
 			<span class="hint">
-				Absent de la liste ? <a href="/restaurants/new?next={page.url.pathname}"
+				Absent de la liste ? <a href="/restaurants/new?next={page.url.pathname}"
 					>Ajouter un restaurant</a
 				>
 			</span>
@@ -64,6 +65,14 @@
 				placeholder="JJ MM AAAA"
 				autocomplete="off"
 				required
+				onchange={(e) => (e.currentTarget.value = formatDayInput(e.currentTarget.value))}
+				onkeydown={(e) => {
+					// Enter formats the date instead of submitting the whole form.
+					if (e.key === 'Enter') {
+						e.preventDefault();
+						e.currentTarget.value = formatDayInput(e.currentTarget.value);
+					}
+				}}
 			/>
 			{@render err('date')}
 		</label>
@@ -143,7 +152,7 @@
 			type="checkbox"
 			name="sides"
 			legend="Accompagnements dans l’assiette"
-			hint="Une salade servie avant le plat va dans « Entrée »."
+			hint="Une salade servie avant le plat va dans « Entrée »."
 			options={sides}
 			labels={sideLabels}
 			selected={list('sides')}

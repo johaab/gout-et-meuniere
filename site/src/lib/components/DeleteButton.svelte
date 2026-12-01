@@ -9,7 +9,7 @@
 	{action}
 	fields={{ id }}
 	label="Supprimer {label}"
-	question="Supprimer {label} ?"
+	question="Supprimer {label} ?"
 	detail="Cette action est définitive."
 	confirmLabel="Supprimer"
 	danger

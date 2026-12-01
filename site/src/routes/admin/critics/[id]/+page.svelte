@@ -31,9 +31,9 @@
 						<a class="card" href="/visits/{r.visitId}">
 							<strong>{r.restaurant}</strong>
 							<span class="hint">{formatDate(r.date)}</span>
-							<span>Filets {r.fish} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn]}</span>
+							<span>Filets {r.fish} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn]}</span>
 							{#if r.destiny}<span class="hint">{r.destiny}</span>{/if}
-							{#if r.comment}<span class="comment">« {r.comment} »</span>{/if}
+							{#if r.comment}<span class="comment">« {r.comment} »</span>{/if}
 						</a>
 					</li>
 				{/each}

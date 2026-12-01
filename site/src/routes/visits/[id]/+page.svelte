@@ -36,7 +36,7 @@
 						action="?/status"
 						fields={{ to: 'closed' }}
 						label="Fermer la visite"
-						question="Fermer la visite ?"
+						question="Fermer la visite ?"
 						detail="Plus personne ne pourra ajouter ou modifier sa critique. Seul un admin peut la rouvrir."
 						confirmLabel="Fermer"
 					/>
@@ -46,7 +46,7 @@
 						action="?/status"
 						fields={{ to: 'open' }}
 						label="Rouvrir la visite"
-						question="Rouvrir la visite ?"
+						question="Rouvrir la visite ?"
 						detail="Chacun pourra à nouveau ajouter ou modifier sa critique."
 						confirmLabel="Rouvrir"
 					/>
@@ -121,7 +121,7 @@
 									>
 										<strong>Ma critique</strong>
 										<span>
-											Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn]}
+											Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn]}
 										</span>
 										{#if v.status === 'open'}<span class="badge accent">Modifiable</span>{/if}
 									</svelte:element>

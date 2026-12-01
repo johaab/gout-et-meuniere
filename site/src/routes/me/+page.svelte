@@ -8,9 +8,9 @@
 
 <main class="page">
 	<header class="page-header">
-		<h1>{data.nickname ? `Bonjour ${data.nickname}` : 'Bienvenue !'}</h1>
+		<h1>{data.nickname ? `Bonjour ${data.nickname}` : 'Bienvenue !'}</h1>
 		{#if !data.nickname}
-			<p>Choisis un surnom : c'est lui qui apparaîtra sur le site, jamais ton e-mail.</p>
+			<p>Choisis un surnom : c'est lui qui apparaîtra sur le site, jamais ton e-mail.</p>
 		{/if}
 	</header>
 
@@ -61,7 +61,7 @@
 										<strong>{r.restaurant}</strong>
 										<span class="hint">{formatDate(r.date)}</span>
 										<span
-											>Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[
+											>Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[
 												r.wouldReturn
 											]}</span
 										>
