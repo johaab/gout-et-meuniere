@@ -2,37 +2,55 @@ import { error, redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { dev } from '$app/env';
 import { verifyAccessJwt } from '#lib/server/access.js';
-import { getOrCreateMember, isAdmin } from '#lib/server/member.js';
+import { getOrCreateMember, isAdmin, isAllowed } from '#lib/server/member.js';
 
-// Must match the Access application's paths (infra/access.tf).
+// Must match the Access application's paths (infra/access.tf). Checked on the
+// matched route, not the raw URL: "/%72estaurants" would otherwise slip through.
 const PROTECTED = ['/visits', '/me', '/admin', '/restaurants'];
 const DEV_EMAIL = 'dev@localhost'; // `dev` is false in production builds
 
+const SECURITY_HEADERS = {
+	'X-Frame-Options': 'SAMEORIGIN', // no framing by other sites (the dev gallery frames our own pages)
+	'X-Content-Type-Options': 'nosniff',
+	'Referrer-Policy': 'strict-origin-when-cross-origin',
+	'Strict-Transport-Security': 'max-age=15552000', // 180 days
+	'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+};
+
 export const handle: Handle = async ({ event, resolve }) => {
+	const response = await authenticate({ event, resolve });
+	for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+		response.headers.set(name, value);
+	}
+	return response;
+};
+
+const authenticate: Handle = async ({ event, resolve }) => {
 	event.locals.member = null;
 	event.locals.isAdmin = false;
-	const { pathname } = event.url;
-	const isProtected = PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+	const route = event.route.id ?? '';
+	const isProtected = PROTECTED.some((p) => route === p || route.startsWith(`${p}/`));
 
 	// Protected paths: Access adds a JWT header. Public paths: a logged-in visitor
 	// still sends Access's CF_Authorization cookie, holding the same JWT.
 	const token =
 		event.request.headers.get('cf-access-jwt-assertion') ?? event.cookies.get('CF_Authorization');
 	const email = dev ? DEV_EMAIL : token && (await verifyAccessJwt(token));
-	if (!email) {
+	const allowed = Boolean(email) && (dev || isAllowed(email as string));
+	if (!allowed) {
 		if (isProtected) error(403, 'Accès refusé');
 		return resolve(event);
 	}
-	event.locals.isAdmin = dev || isAdmin(email);
+	event.locals.isAdmin = dev || isAdmin(email as string);
 	if (!isProtected) return resolve(event); // no DB access needed on public pages
 
-	const member = await getOrCreateMember(email);
-	if (!member) error(500, 'Member not found');
+	const member = await getOrCreateMember(email as string);
+	if (!member) error(500, 'Membre introuvable');
 	event.locals.member = member;
 
 	// A nickname is required before anything else.
-	if (!member.nickname && pathname !== '/me') {
-		redirect(303, `/me?next=${encodeURIComponent(pathname)}`);
+	if (!member.nickname && route !== '/me') {
+		redirect(303, `/me?next=${encodeURIComponent(event.url.pathname)}`);
 	}
 
 	return resolve(event);

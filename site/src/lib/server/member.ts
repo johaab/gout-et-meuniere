@@ -11,10 +11,18 @@ export async function getOrCreateMember(email: string) {
 	return db.query.member.findFirst({ where: eq(member.email, email) });
 }
 
-/** Admins are listed in the ADMIN_EMAILS secret (comma-separated, from GitHub). */
-export function isAdmin(email: string) {
-	return (env.ADMIN_EMAILS ?? '')
+// Comma-separated email lists, Worker secrets set on deploy from the GitHub secrets.
+const emails = (list: string | undefined) =>
+	(list ?? '')
 		.split(',')
 		.map((e) => e.trim().toLowerCase())
-		.includes(email);
-}
+		.filter(Boolean);
+
+export const isAdmin = (email: string) => emails(env.ADMIN_EMAILS).includes(email);
+
+/**
+ * Allowed right now: an Access session lasts 30 days, so someone removed from
+ * CRITIC_EMAILS would otherwise keep access until it expires.
+ */
+export const isAllowed = (email: string) =>
+	isAdmin(email) || emails(env.CRITIC_EMAILS).includes(email);

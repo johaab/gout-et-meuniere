@@ -20,9 +20,7 @@ jobs:
       run:
         working-directory: site
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -31,9 +29,16 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      # Secrets only on the steps that need them, not on install or build scripts.
       - run: pnpm db:migrate:remote # before deploy: new code may need new columns
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Deploy with Worker secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          CRITIC_EMAILS: ${{ secrets.CRITIC_EMAILS }}
         run: |
           # Wrangler expands ${VAR} from the environment: values never touch disk.
-          echo 'ADMIN_EMAILS=${ADMIN_EMAILS}' > "$RUNNER_TEMP/secrets.env"
+          printf 'ADMIN_EMAILS=${ADMIN_EMAILS}\nCRITIC_EMAILS=${CRITIC_EMAILS}\n' > "$RUNNER_TEMP/secrets.env"
           pnpm run deploy --secrets-file "$RUNNER_TEMP/secrets.env"

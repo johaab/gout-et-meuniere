@@ -59,7 +59,7 @@ export const actions: Actions = {
 
 		await db.update(member).set({ nickname: parsed.data }).where(eq(member.id, me.id));
 
-		const next = safeNext(url.searchParams.get('next'));
+		const next = safeNext(url.searchParams.get('next'), url.origin);
 		if (next) redirect(303, next);
 		return { saved: true };
 	}

@@ -10,7 +10,8 @@ export async function verifyAccessJwt(token: string): Promise<string | null> {
 	try {
 		const { payload } = await jwtVerify(token, jwks, {
 			issuer: env.ACCESS_TEAM_DOMAIN,
-			audience: env.ACCESS_AUD
+			audience: env.ACCESS_AUD,
+			algorithms: ['RS256']
 		});
 		return typeof payload.email === 'string' ? payload.email.toLowerCase() : null;
 	} catch {

@@ -25,7 +25,7 @@ export const actions: Actions = {
 			.values(parsed.data)
 			.returning({ id: restaurant.id });
 		// Back to the visit form we came from with the new restaurant selected, else to its page.
-		const next = safeNext(url.searchParams.get('next'));
+		const next = safeNext(url.searchParams.get('next'), url.origin);
 		redirect(303, next ? `${next}?restaurant=${created.id}` : `/restaurants/${created.id}`);
 	}
 };

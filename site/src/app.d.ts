@@ -4,7 +4,8 @@ import type { Member } from '#lib/server/member.js';
 declare global {
 	namespace Cloudflare {
 		interface Env {
-			ADMIN_EMAILS?: string; // Worker secret, set on deploy
+			ADMIN_EMAILS?: string; // Worker secrets, set on deploy
+			CRITIC_EMAILS?: string;
 		}
 	}
 
