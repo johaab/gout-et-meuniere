@@ -337,7 +337,7 @@ a.icon-button {
 	gap: var(--space-1);
 }
 /* Read-only forms (disabled fieldset): readable, not greyed out, no pointer. */
-fieldset:disabled input,
+fieldset:disabled input:not([type='radio']):not([type='checkbox']),
 fieldset:disabled textarea,
 fieldset:disabled select {
 	color: var(--ink);
@@ -355,5 +355,32 @@ fieldset:disabled label {
 @media (max-width: 47.99rem) {
 	.wide-only {
 		display: none !important;
+	}
+}
+/* Action bar with a single action (dialogs don't count): the whole bar is that
+   action, in the accent colour. !important: beats the bar's own scoped button styles. */
+@media (max-width: 47.99rem) {
+	.action-bar:not(:has(> :not(dialog) ~ :not(dialog))) {
+		padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
+		background: var(--accent) !important;
+		border-top: 0 !important;
+	}
+	.action-bar:not(:has(> :not(dialog) ~ :not(dialog))) > :not(dialog) {
+		flex: 1 !important;
+		display: flex !important;
+		flex-direction: row !important;
+		align-items: center !important;
+		justify-content: center !important;
+		gap: var(--space-2) !important;
+		min-height: 3.5rem !important;
+		width: 100% !important;
+		margin: 0 !important;
+		padding: 0 var(--space-3) !important;
+		border: 0 !important;
+		border-radius: 0 !important;
+		background: var(--accent) !important;
+		color: var(--accent-ink) !important;
+		font-size: var(--text-base) !important;
+		font-weight: 600 !important;
 	}
 }
