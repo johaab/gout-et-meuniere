@@ -6,7 +6,7 @@
 	<h1>Le Perchomètre</h1>
 	<p class="joke">On ne classe pas les perches avant de les avoir goûtées.</p>
 	<p class="hint">
-		Le classement des restaurants arrivera ici dès que nous aurons assez de visites terminées.
+		Le classement des restaurants arrivera ici dès que nous aurons fait assez de visites.
 	</p>
 </main>
 
