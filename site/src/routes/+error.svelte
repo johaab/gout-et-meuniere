@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 </script>
 
-<main class="error-page">
+<main class="centered-page">
 	<p class="code">{page.status}</p>
 	{#if page.status === 404}
 		<p class="joke">
@@ -17,16 +17,6 @@
 </main>
 
 <style>
-	.error-page {
-		min-height: calc(100dvh - 3.75rem); /* minus the header */
-		box-sizing: border-box;
-		display: grid;
-		place-content: center;
-		justify-items: center;
-		gap: var(--space-3);
-		padding: var(--space-4) var(--space-3);
-		text-align: center;
-	}
 	.code {
 		font-size: var(--text-2xl);
 		font-weight: 700;

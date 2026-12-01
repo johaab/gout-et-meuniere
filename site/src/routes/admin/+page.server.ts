@@ -11,24 +11,31 @@ const tabs = ['members', 'restaurants', 'visits', 'ratings'] as const;
 export const load: PageServerLoad = async ({ url }) => {
 	const tab = tabs.find((t) => t === url.searchParams.get('tab')) ?? 'members';
 
+	// Only the active tab's table is loaded.
 	const [members, restaurants, visits] = await Promise.all([
-		db.query.member.findMany({
-			orderBy: asc(member.nickname),
-			with: { ratings: { columns: { id: true } } }
-		}),
-		db.query.restaurant.findMany({
-			orderBy: asc(restaurant.name),
-			with: { visits: { columns: { id: true } } }
-		}),
-		db.query.visit.findMany({
-			orderBy: desc(visit.date),
-			with: {
-				restaurant: { columns: { name: true } },
-				creator: { columns: { nickname: true } },
-				ratings: { with: { member: { columns: { nickname: true } } } },
-				attendees: { columns: { memberId: true } }
-			}
-		})
+		tab === 'members'
+			? db.query.member.findMany({
+					orderBy: asc(member.nickname),
+					with: { ratings: { columns: { id: true } } }
+				})
+			: [],
+		tab === 'restaurants'
+			? db.query.restaurant.findMany({
+					orderBy: asc(restaurant.name),
+					with: { visits: { columns: { id: true } } }
+				})
+			: [],
+		tab === 'visits' || tab === 'ratings'
+			? db.query.visit.findMany({
+					orderBy: desc(visit.date),
+					with: {
+						restaurant: { columns: { name: true } },
+						creator: { columns: { nickname: true } },
+						ratings: { with: { member: { columns: { nickname: true } } } },
+						attendees: { columns: { memberId: true } }
+					}
+				})
+			: []
 	]);
 
 	return {

@@ -1,6 +1,7 @@
 <script lang="ts">
+	import VisitCards from '#lib/components/VisitCards.svelte';
 	import { enhance } from '$app/forms';
-	import { formatDate, statusLabels, wouldReturnLabels } from '#lib/labels.js';
+	import { formatDate, wouldReturnLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -77,23 +78,7 @@
 
 				<section>
 					<h2>Mes visites ({data.visits.length})</h2>
-					{#if data.visits.length}
-						<ul class="cards">
-							{#each data.visits as v (v.id)}
-								<li>
-									<a class="card" href="/visits/{v.id}">
-										<strong>{v.restaurant}</strong>
-										<span class="hint">{formatDate(v.date)}</span>
-										<span class={['badge', v.status === 'open' && 'accent']}>
-											{statusLabels[v.status]}
-										</span>
-									</a>
-								</li>
-							{/each}
-						</ul>
-					{:else}
-						<p class="hint">Aucune visite créée.</p>
-					{/if}
+					<VisitCards visits={data.visits} />
 				</section>
 			</div>
 		{/if}

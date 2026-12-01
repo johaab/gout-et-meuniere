@@ -1,9 +1,10 @@
 <script lang="ts">
+	import RestaurantLinks from '#lib/components/RestaurantLinks.svelte';
+	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
-	import Icon from '#lib/components/Icon.svelte';
-	import { formatDate, mapsUrl, statusLabels } from '#lib/labels.js';
+	import { formatDate } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -24,26 +25,7 @@
 		<!-- Information: plain address, then links to Maps and the website. -->
 		<div class="place">
 			<span>{r.address ?? 'Adresse non renseignée'}</span>
-			{#if r.address}
-				<a
-					class="icon-button"
-					href={mapsUrl(r.name, r.address)}
-					target="_blank"
-					rel="noopener noreferrer"
-					aria-label="Voir {r.name} sur Google Maps"
-					title="Google Maps"><Icon name="pin" /></a
-				>
-			{/if}
-			{#if r.website}
-				<a
-					class="icon-button"
-					href={r.website}
-					target="_blank"
-					rel="noopener noreferrer"
-					aria-label="Site web de {r.name}"
-					title="Site web"><Icon name="globe" /></a
-				>
-			{/if}
+			<RestaurantLinks name={r.name} address={r.address} website={r.website} />
 		</div>
 	</header>
 	{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
@@ -57,9 +39,7 @@
 						<a class="card" href="/visits/{v.id}">
 							<strong>{formatDate(v.date)}</strong>
 							<span class="hint">{v.ratings} avis</span>
-							<span class={['badge', v.status === 'open' && 'accent']}>
-								{statusLabels[v.status]}
-							</span>
+							<StatusBadge status={v.status} />
 						</a>
 					</li>
 				{/each}

@@ -5,12 +5,20 @@
 
 	let { data }: PageProps = $props();
 
-	let tabs = $derived([
-		{ id: 'members', label: 'Membres', count: data.members.length },
-		{ id: 'restaurants', label: 'Restaurants', count: data.restaurants.length },
-		{ id: 'visits', label: 'Visites', count: data.visits.length },
-		{ id: 'ratings', label: 'Avis', count: data.ratings.length }
-	]);
+	const tabs = [
+		{ id: 'members', label: 'Membres' },
+		{ id: 'restaurants', label: 'Restaurants' },
+		{ id: 'visits', label: 'Visites' },
+		{ id: 'ratings', label: 'Avis' }
+	];
+	let rows = $derived(
+		{
+			members: data.members.length,
+			restaurants: data.restaurants.length,
+			visits: data.visits.length,
+			ratings: data.ratings.length
+		}[data.tab]
+	);
 	const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-CH');
 </script>
 
@@ -125,10 +133,7 @@
 			</table>
 		{/if}
 		<p class="hint">
-			{tabs.find((t) => t.id === data.tab)?.count} ligne{tabs.find((t) => t.id === data.tab)
-				?.count === 1
-				? ''
-				: 's'}
+			{rows} ligne{rows === 1 ? '' : 's'}
 		</p>
 	</section>
 </main>

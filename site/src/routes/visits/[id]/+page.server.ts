@@ -1,9 +1,10 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { eq, inArray } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
-import { member, visit } from '#lib/server/db/schema.js';
+import { visit } from '#lib/server/db/schema.js';
 import { canManage, getVisit, assertVisible, canRate } from '#lib/server/visits.js';
 import { currentMember } from '#lib/server/member.js';
+import { displayName } from '#lib/labels.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
 import { ratingAverage } from '#lib/scores.js';
@@ -12,26 +13,31 @@ import { ratingAverage } from '#lib/scores.js';
 const canDelete = (v: Awaited<ReturnType<typeof getVisit>>, locals: App.Locals) =>
 	(v.status === 'draft' && canManage(v, locals)) || (locals.isAdmin && v.ratings.length === 0);
 
-async function waitingFor(v: Awaited<ReturnType<typeof getVisit>>) {
-	const rated = new Set(v.ratings.map((r) => r.memberId));
-	const ids = v.attendees.map((a) => a.memberId).filter((id) => !rated.has(id));
-	if (!ids.length) return [];
-	const rows = await db.query.member.findMany({
-		columns: { id: true, nickname: true },
-		where: inArray(member.id, ids)
-	});
-	return rows.map((c) => ({ id: c.id, nickname: c.nickname }));
-}
-
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
 	assertVisible(v, locals);
 	const me = currentMember(locals).id;
 	return {
 		crumbs: visitCrumbs(v),
+		// Explicit fields: nothing else from the rows reaches the browser.
 		visit: {
-			...v,
-			creator: v.creator.nickname,
+			id: v.id,
+			date: v.date,
+			status: v.status,
+			priceChf: v.priceChf,
+			perchOrigin: v.perchOrigin,
+			preparation: v.preparation,
+			preparationOther: v.preparationOther,
+			fishSauce: v.fishSauce,
+			fishSauceOther: v.fishSauceOther,
+			dipSauces: v.dipSauces,
+			dipSaucesOther: v.dipSaucesOther,
+			sides: v.sides,
+			sidesOther: v.sidesOther,
+			starter: v.starter,
+			starterOther: v.starterOther,
+			restaurant: v.restaurant,
+			creator: displayName(v.creator.nickname),
 			// Mine first
 			ratings: v.ratings
 				// Blind: scores only for my own rating (admins see all on /admin).
@@ -48,12 +54,14 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 				)
 				.sort((a, b) => Number(b.mine) - Number(a.mine)),
 			expected: v.attendees.length,
-			waiting: await waitingFor(v) // attendees who haven't rated yet
+			// Attendees who haven't rated yet
+			waiting: v.attendees
+				.filter((a) => !v.ratings.some((r) => r.memberId === a.memberId))
+				.map((a) => ({ id: a.memberId, nickname: a.member.nickname }))
 		},
 		canManage: canManage(v, locals),
 		canRate: canRate(v, me),
-		deletable: canDelete(v, locals),
-		isAdmin: locals.isAdmin
+		deletable: canDelete(v, locals)
 	};
 };
 

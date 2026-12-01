@@ -380,3 +380,14 @@ fieldset:disabled label {
 	clip-path: inset(50%);
 	white-space: nowrap;
 }
+/* Home and error pages: content centred in the screen below the header. */
+.centered-page {
+	min-height: calc(100dvh - 3.75rem); /* 3.75rem = header height */
+	box-sizing: border-box;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	text-align: center;
+	gap: var(--space-3);
+	padding: var(--space-4) var(--space-3);
+}

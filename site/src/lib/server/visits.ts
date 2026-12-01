@@ -9,9 +9,9 @@ export async function getVisit(id: string) {
 		where: eq(visit.id, Number(id)),
 		with: {
 			restaurant: true,
-			creator: true,
-			ratings: { with: { member: true } },
-			attendees: { columns: { memberId: true } }
+			creator: { columns: { nickname: true } },
+			ratings: { with: { member: { columns: { nickname: true } } } },
+			attendees: { columns: { memberId: true }, with: { member: { columns: { nickname: true } } } }
 		}
 	});
 	if (!found) error(404, 'Visite introuvable');

@@ -23,7 +23,11 @@ async function editableVisit(id: string, locals: App.Locals) {
 }
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
-	const v = await editableVisit(params.id, locals);
+	const [v, restaurants, members] = await Promise.all([
+		editableVisit(params.id, locals),
+		listRestaurants(),
+		listMembers()
+	]);
 	return {
 		crumbs: [...visitCrumbs(v), { href: `/visits/${v.id}/edit`, label: 'Modifier' }],
 		id: v.id,
@@ -32,8 +36,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 			// preselected after adding a restaurant
 			restaurantId: url.searchParams.get('restaurant') ?? String(v.restaurantId)
 		},
-		restaurants: await listRestaurants(),
-		members: await listMembers()
+		restaurants,
+		members
 	};
 };
 

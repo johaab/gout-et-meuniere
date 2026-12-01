@@ -9,13 +9,16 @@ import type { Actions, PageServerLoad } from './$types';
 import { visitsCrumb } from '#lib/crumbs.js';
 import { toDayText } from '#lib/labels.js';
 
-export const load: PageServerLoad = async ({ url }) => ({
-	restaurantId: url.searchParams.get('restaurant') ?? '', // preselected after adding one
-	crumbs: [visitsCrumb, { href: '/visits/new', label: 'Nouvelle visite' }],
-	restaurants: await listRestaurants(),
-	members: await listMembers(),
-	today: toDayText(new Date().toISOString().slice(0, 10))
-});
+export const load: PageServerLoad = async ({ url }) => {
+	const [restaurants, members] = await Promise.all([listRestaurants(), listMembers()]);
+	return {
+		restaurantId: url.searchParams.get('restaurant') ?? '', // preselected after adding one
+		crumbs: [visitsCrumb, { href: '/visits/new', label: 'Nouvelle visite' }],
+		restaurants,
+		members,
+		today: toDayText(new Date().toISOString().slice(0, 10))
+	};
+};
 
 export const actions: Actions = {
 	default: async ({ request, locals }) => {

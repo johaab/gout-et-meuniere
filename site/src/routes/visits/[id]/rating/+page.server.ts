@@ -11,10 +11,9 @@ import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
-	const v = await getVisit(params.id);
+	const [v, destinyAnswers] = await Promise.all([getVisit(params.id), listDestinyAnswers()]);
 	assertVisible(v, locals);
 	const mine = v.ratings.find((r) => r.memberId === currentMember(locals).id);
-	const destinyAnswers = await listDestinyAnswers();
 	return {
 		destinyAnswers,
 		crumbs: [...visitCrumbs(v), { href: `/visits/${v.id}/rating`, label: 'Mon avis' }],

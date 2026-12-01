@@ -1,10 +1,11 @@
 <script lang="ts">
+	import RestaurantLinks from '#lib/components/RestaurantLinks.svelte';
+	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import { enhance } from '$app/forms';
 	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
-	import Icon from '#lib/components/Icon.svelte';
 	import {
 		describe,
 		dipSauceLabels,
@@ -13,9 +14,7 @@
 		sideLabels,
 		countryName,
 		formatDate,
-		mapsUrl,
 		starterLabels,
-		statusLabels,
 		wouldReturnLabels
 	} from '#lib/labels.js';
 	import type { PageProps } from './$types';
@@ -74,7 +73,7 @@
 			<div class="icon-actions wide-only">{@render pageActions(false)}</div>
 		</div>
 		<p>{formatDate(v.date)}</p>
-		<span class={['badge', v.status === 'open' && 'accent']}>{statusLabels[v.status]}</span>
+		<StatusBadge status={v.status} />
 		<p class="hint">Créée par {v.creator}</p>
 	</header>
 
@@ -118,26 +117,11 @@
 					<div class="restaurant-line">
 						<a href="/restaurants/{v.restaurant.id}"><strong>{v.restaurant.name}</strong></a>
 						<div class="icon-actions">
-							{#if v.restaurant.address}
-								<a
-									class="icon-button"
-									href={mapsUrl(v.restaurant.name, v.restaurant.address)}
-									target="_blank"
-									rel="noopener noreferrer"
-									aria-label="Voir {v.restaurant.name} sur Google Maps"
-									title="Google Maps"><Icon name="pin" /></a
-								>
-							{/if}
-							{#if v.restaurant.website}
-								<a
-									class="icon-button"
-									href={v.restaurant.website}
-									target="_blank"
-									rel="noopener noreferrer"
-									aria-label="Site web de {v.restaurant.name}"
-									title="Site web"><Icon name="globe" /></a
-								>
-							{/if}
+							<RestaurantLinks
+								name={v.restaurant.name}
+								address={v.restaurant.address}
+								website={v.restaurant.website}
+							/>
 						</div>
 					</div>
 					{#if v.restaurant.address}<span class="hint">{v.restaurant.address}</span>{/if}
