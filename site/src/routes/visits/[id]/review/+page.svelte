@@ -20,7 +20,6 @@
 	<header class="page-header">
 		<h1>Ma critique</h1>
 		<p><strong>{data.visit.restaurant}</strong> · {formatDate(data.visit.date)}</p>
-		<p class="hint">1 (pas top) à 5 (sublime)</p>
 	</header>
 
 	{#if data.visit.status !== 'open'}
@@ -31,6 +30,7 @@
 			<div class="columns">
 				<section>
 					<h2>Les notes</h2>
+					<p class="hint">1 (pas top) à 5 (sublime)</p>
 					<div class="scores">
 						{#each scores as key (key)}
 							<ScorePicker
