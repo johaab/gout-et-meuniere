@@ -50,8 +50,6 @@ CREATE TABLE `restaurant` (
 	`name` text NOT NULL,
 	`address` text,
 	`website` text,
-	`lat` real,
-	`lng` real,
 	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
 	`updated_at` integer DEFAULT (unixepoch()) NOT NULL
 );

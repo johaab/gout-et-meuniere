@@ -1,6 +1,6 @@
 {
-  "id": "408dc0a3-53f1-4294-8ebf-9f1d779321c2",
-  "prevId": "2397e74e-c26d-4fc8-bff6-683aa228cd2e",
+  "id": "68e8be4b-f8e2-4e74-b4ea-4bfa0f2cff19",
+  "prevId": "bdae0dfe-58d8-4a2a-af67-1f6d416b0777",
   "version": "6",
   "dialect": "sqlite",
   "tables": {
@@ -339,20 +339,6 @@
         "website": {
           "name": "website",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "lat": {
-          "name": "lat",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "lng": {
-          "name": "lng",
-          "type": "real",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

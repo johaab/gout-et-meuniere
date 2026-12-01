@@ -4,7 +4,6 @@ import { db } from '#lib/server/db/index.js';
 import { visit } from '#lib/server/db/schema.js';
 import { fieldErrors, formValues, visitSchema } from '#lib/server/validation.js';
 import {
-	canManage,
 	getVisit,
 	listMembers,
 	listRestaurants,
@@ -12,6 +11,7 @@ import {
 	toFormValues,
 	visitErrors
 } from '#lib/server/visits.js';
+import { canManage } from '#lib/server/rules.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
 

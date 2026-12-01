@@ -10,6 +10,14 @@ pnpm db:migrate:local   # local SQLite copy of D1 (in .wrangler/)
 pnpm dev                # http://localhost:5173
 ```
 
+## Checks
+
+```sh
+pnpm lint    # Prettier and ESLint
+pnpm check   # types
+pnpm test    # unit tests for the pure logic (dates, validation, permissions)
+```
+
 ## Database changes
 
 1. Edit `src/lib/server/db/schema.ts`
@@ -18,7 +26,7 @@ pnpm dev                # http://localhost:5173
 
 ## CI
 
-- PRs: lint, type check, build ([`site-check.yml`](../.github/workflows/site-check.yml)).
+- PRs: lint (Prettier, ESLint), type check, unit tests (Vitest), build ([`site-check.yml`](../.github/workflows/site-check.yml)).
 - `main`: build, migrate remote D1, deploy ([`site-deploy.yml`](../.github/workflows/site-deploy.yml)).
 
 Admins: emails in the `ADMIN_EMAILS` GitHub secret (comma-separated), pushed to the Worker as a secret on each deploy. Locally, the dev user is admin.

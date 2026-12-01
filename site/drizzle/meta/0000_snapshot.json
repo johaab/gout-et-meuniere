@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "2397e74e-c26d-4fc8-bff6-683aa228cd2e",
+  "id": "bdae0dfe-58d8-4a2a-af67-1f6d416b0777",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "destiny_answer": {
@@ -339,20 +339,6 @@
         "website": {
           "name": "website",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "lat": {
-          "name": "lat",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "lng": {
-          "name": "lng",
-          "type": "real",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

@@ -18,10 +18,6 @@ export async function getVisit(id: string) {
 	return found;
 }
 
-/** The visit's creator and admins manage a visit. */
-export const canManage = (v: { createdBy: number }, locals: App.Locals) =>
-	locals.isAdmin || v.createdBy === locals.member?.id;
-
 /** Visit row → values for VisitForm. */
 export const toFormValues = (
 	v: typeof visit.$inferSelect & { attendees: { memberId: number }[] }
@@ -90,17 +86,4 @@ export function replaceAttendees(visitId: number, memberIds: number[]) {
 				db.insert(visitAttendee).values(memberIds.map((memberId) => ({ visitId, memberId })))
 			] as const)
 		: ([clear] as const);
-}
-
-/** Who may rate: anyone while no attendees are listed, else only the attendees. */
-export const canRate = (
-	v: { status: string; attendees: { memberId: number }[] },
-	memberId: number
-) =>
-	v.status === 'open' &&
-	(v.attendees.length === 0 || v.attendees.some((a) => a.memberId === memberId));
-
-/** Drafts are visible to their creator and admins only. */
-export function assertVisible(v: { status: string; createdBy: number }, locals: App.Locals) {
-	if (v.status === 'draft' && !canManage(v, locals)) error(404, 'Visite introuvable');
 }
