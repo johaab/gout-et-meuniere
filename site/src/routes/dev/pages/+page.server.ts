@@ -1,11 +1,16 @@
 import { error } from '@sveltejs/kit';
 import { dev } from '$app/env';
 import { db } from '#lib/server/db/index.js';
+import { devRoles } from '#lib/dev.js';
 import type { PageServerLoad } from './$types';
 
 // Dev-only gallery of every page, to check the UI without clicking around.
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ url, cookies }) => {
 	if (!dev) error(404, 'Not found');
+	// ?role=… switches the role the whole site (and these frames) is seen with.
+	const picked = devRoles.find((r) => r === url.searchParams.get('role'));
+	if (picked) cookies.set('dev_role', picked, { path: '/', httpOnly: true, sameSite: 'lax' });
+	const role = picked ?? devRoles.find((r) => r === cookies.get('dev_role')) ?? 'admin';
 	const [visits, restaurant, member, rating] = await Promise.all([
 		db.query.visit.findMany({ columns: { id: true, status: true } }),
 		db.query.restaurant.findFirst({ columns: { id: true } }),
@@ -39,5 +44,8 @@ export const load: PageServerLoad = async () => {
 		{ title: 'Avis (admin)', path: rating && `/admin/ratings/${rating.id}` },
 		{ title: 'Page introuvable', path: '/nope' }
 	];
-	return { pages: pages.filter((p): p is { title: string; path: string } => Boolean(p.path)) };
+	return {
+		role,
+		pages: pages.filter((p): p is { title: string; path: string } => Boolean(p.path))
+	};
 };
