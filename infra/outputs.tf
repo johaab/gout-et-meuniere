@@ -25,3 +25,8 @@ output "d1_database_id" {
 output "access_aud" {
   value = cloudflare_zero_trust_access_application.site.aud
 }
+
+# Public site key of the suggestion form's bot check (site/wrangler.jsonc).
+output "turnstile_sitekey" {
+  value = cloudflare_turnstile_widget.suggest.sitekey
+}
