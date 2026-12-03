@@ -1,6 +1,5 @@
 <script lang="ts">
 	import ActionBar from '#lib/components/ActionBar.svelte';
-	import Address from '#lib/components/Address.svelte';
 	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
 	import { formatDate } from '#lib/labels.js';
 	import type { PageProps } from './$types';
@@ -34,7 +33,7 @@
 		<dt>Nom</dt>
 		<dd>{s.name}</dd>
 		<dt>Adresse</dt>
-		<dd><Address address={s.address} /></dd>
+		<dd>{s.address}</dd>
 		<dt>Site web</dt>
 		<dd>
 			{#if s.website}<a href={s.website} target="_blank" rel="noopener noreferrer">{s.website}</a
