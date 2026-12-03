@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '#lib/components/Icon.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
 	import { formatDate } from '#lib/labels.js';
@@ -47,7 +48,8 @@
 	<a class="button wide-only" href={data.createUrl}>Créer la fiche</a>
 
 	<ActionBar>
-		<a class="icon-button" href={data.createUrl}><span>Créer la fiche</span></a>
+		<a class="icon-button" href={data.createUrl}><Icon name="check" /><span>Créer la fiche</span></a
+		>
 		{@render dismiss(true)}
 	</ActionBar>
 </main>
