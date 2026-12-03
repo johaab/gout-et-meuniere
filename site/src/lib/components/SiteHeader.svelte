@@ -44,7 +44,15 @@
 
 <header>
 	<div class="left">
-		<a class="brand" href="/">Goût&amp;Meunière</a>
+		<!-- Phones with a breadcrumb: the short form leaves it more room. -->
+		<a
+			class={['brand', page.data.crumbs?.length && 'with-crumbs']}
+			href="/"
+			aria-label="Goût&amp;Meunière"
+		>
+			<span class="full" aria-hidden="true">Goût&amp;Meunière</span>
+			<span class="short" aria-hidden="true">G&amp;M</span>
+		</a>
 		{#if page.data.crumbs?.length}<Breadcrumb crumbs={page.data.crumbs} />{/if}
 	</div>
 	<!-- Wide screens: inline links. Narrow screens: burger + side drawer. -->
@@ -113,6 +121,17 @@
 		flex-shrink: 0;
 		font-weight: 700;
 		color: var(--accent);
+	}
+	.short {
+		display: none;
+	}
+	@media (max-width: 47.99rem) {
+		.with-crumbs .full {
+			display: none;
+		}
+		.with-crumbs .short {
+			display: inline;
+		}
 	}
 	details {
 		position: relative;
