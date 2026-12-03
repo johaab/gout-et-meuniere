@@ -13,7 +13,7 @@
 		<h1>Suggérer un restaurant</h1>
 		<p class="hint">
 			Tu connais un restaurant qui sert des filets de perche à midi autour de Lausanne&nbsp;?
-			Dis-le-nous, nous irons peut-être y goûter.
+			Dis-le-nous, nous irons peut-être le visiter.
 		</p>
 	</header>
 
