@@ -12,7 +12,10 @@ export const load: PageServerLoad = async ({ params }) => {
 	});
 	if (!s) error(404, 'Suggestion introuvable');
 	return {
-		crumbs: [adminCrumb('suggestions'), { href: `/admin/suggestions/${s.id}`, label: s.name }],
+		crumbs: [
+			adminCrumb('suggestions'),
+			{ href: `/admin/suggestions/${s.id}`, label: 'Nouvelle suggestion' }
+		],
 		suggestion: {
 			id: s.id,
 			name: s.name,

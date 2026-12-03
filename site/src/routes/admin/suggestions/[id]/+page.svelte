@@ -13,25 +13,26 @@
 	<ConfirmIconButton
 		icon="trash"
 		action="?/dismiss"
-		label="Écarter la suggestion"
-		question="Écarter la suggestion « {s.name} » ?"
+		label="Supprimer la suggestion"
+		question="Supprimer la suggestion « {s.name} » ?"
 		detail="Elle sera supprimée."
-		confirmLabel="Écarter"
+		confirmLabel="Supprimer"
 		danger
-		text={bar ? 'Écarter' : undefined}
+		text={bar ? 'Supprimer' : undefined}
 	/>
 {/snippet}
 
 <main class="page narrow">
 	<header class="page-header">
 		<div class="title-row">
-			<h1>{s.name}</h1>
+			<h1>Nouvelle suggestion</h1>
 			<div class="icon-actions wide-only">{@render dismiss(false)}</div>
 		</div>
-		<p class="hint">Suggéré le {formatDate(s.date)}</p>
 	</header>
 
 	<dl class="card">
+		<dt>Nom</dt>
+		<dd>{s.name}</dd>
 		<dt>Adresse</dt>
 		<dd><Address address={s.address} /></dd>
 		<dt>Site web</dt>
@@ -43,10 +44,7 @@
 		<dd>{s.message ?? 'Aucun'}</dd>
 	</dl>
 
-	<p class="hint">
-		Pour l’ajouter, crée la fiche à partir de la suggestion. Tu pourras corriger chaque champ avant
-		d’enregistrer, et la suggestion disparaîtra ensuite.
-	</p>
+	<p class="hint">Suggéré le {formatDate(s.date)}</p>
 	<a class="button wide-only" href={data.createUrl}>Créer la fiche</a>
 
 	<ActionBar>
