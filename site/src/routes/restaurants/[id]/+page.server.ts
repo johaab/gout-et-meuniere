@@ -14,8 +14,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	return {
 		crumbs: [restaurantsCrumb, { href: `/restaurants/${r.id}`, label: r.name }],
 		restaurant: { id: r.id, name: r.name, address: r.address, website: r.website },
+		editable: locals.loggedIn,
 		deletable: locals.isAdmin && r.visits.length === 0, // drafts count too
-		visits: r.visits
+		// Visits are members-only.
+		visits: (locals.loggedIn ? r.visits : [])
 			.filter((v) => v.status !== 'draft')
 			.map((v) => ({ id: v.id, date: v.date, status: v.status, ratings: v.ratings.length }))
 			.sort((a, b) => b.date.localeCompare(a.date))

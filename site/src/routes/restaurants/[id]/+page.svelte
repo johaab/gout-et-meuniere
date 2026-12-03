@@ -16,12 +16,12 @@
 	<header class="page-header">
 		<div class="title-row">
 			<h1>{r.name}</h1>
-			<div class="icon-actions wide-only">
-				<EditLink href="/restaurants/{r.id}/edit" label={r.name} />
-				{#if data.deletable}
-					<DeleteButton action="?/delete" label={r.name} />
-				{/if}
-			</div>
+			{#if data.editable}<div class="icon-actions wide-only">
+					<EditLink href="/restaurants/{r.id}/edit" label={r.name} />
+					{#if data.deletable}
+						<DeleteButton action="?/delete" label={r.name} />
+					{/if}
+				</div>{/if}
 		</div>
 		<!-- Information: plain address, then links to Maps and the website. -->
 		<div class="place">
@@ -31,31 +31,35 @@
 	</header>
 	{#if form?.error}<p class="alert" role="alert">{form.error}</p>{/if}
 
-	<section>
-		<h2>Visites</h2>
-		{#if data.visits.length}
-			<ul class="cards">
-				{#each data.visits as v (v.id)}
-					<li>
-						<a class="card" href="/visits/{v.id}">
-							<strong>{formatDate(v.date)}</strong>
-							<span class="hint">{v.ratings} avis</span>
-							<StatusBadge status={v.status} />
-						</a>
-					</li>
-				{/each}
-			</ul>
-		{:else}
-			<p class="hint">Pas encore visité.</p>
-		{/if}
-		<ListCount count={data.visits.length} one="visite" many="visites" />
-	</section>
-	<ActionBar>
-		<EditLink href="/restaurants/{r.id}/edit" label={r.name} text="Modifier" />
-		{#if data.deletable}
-			<DeleteButton action="?/delete" label={r.name} text="Supprimer" />
-		{/if}
-	</ActionBar>
+	{#if data.editable}
+		<section>
+			<h2>Visites</h2>
+			{#if data.visits.length}
+				<ul class="cards">
+					{#each data.visits as v (v.id)}
+						<li>
+							<a class="card" href="/visits/{v.id}">
+								<strong>{formatDate(v.date)}</strong>
+								<span class="hint">{v.ratings} avis</span>
+								<StatusBadge status={v.status} />
+							</a>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="hint">Pas encore visité.</p>
+			{/if}
+			<ListCount count={data.visits.length} one="visite" many="visites" />
+		</section>
+	{/if}
+	{#if data.editable}
+		<ActionBar>
+			<EditLink href="/restaurants/{r.id}/edit" label={r.name} text="Modifier" />
+			{#if data.deletable}
+				<DeleteButton action="?/delete" label={r.name} text="Supprimer" />
+			{/if}
+		</ActionBar>
+	{/if}
 </main>
 
 <style>

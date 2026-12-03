@@ -5,7 +5,8 @@
 
 	const publicLinks = [
 		{ href: '/', label: 'Accueil' },
-		{ href: '/rankings', label: 'Le Perchomètre' }
+		{ href: '/rankings', label: 'Le Perchomètre' },
+		{ href: '/restaurants', label: 'Restaurants' }
 	];
 	const contact = { href: '/contact', label: 'Contact' };
 	// Anonymous visitors: the login link goes to a protected page, so Access asks for the code.
@@ -14,7 +15,6 @@
 			? [
 					...publicLinks,
 					{ href: '/visits', label: 'Visites' },
-					{ href: '/restaurants', label: 'Restaurants' },
 					{ href: '/me', label: 'Mon profil' },
 					contact
 				]
