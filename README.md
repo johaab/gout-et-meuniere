@@ -37,6 +37,10 @@ infra/           OpenTofu: DNS, mail records, DNSSEC, D1, Cloudflare Access
 site/            The website (SvelteKit on a Cloudflare Worker)
 ```
 
+## Licence
+
+Code under the [MIT licence](LICENSE). Content (ratings, texts, the Goût&Meunière name and logo) all rights reserved.
+
 ## Contact
 
 contact@goutetmeuniere.ch
