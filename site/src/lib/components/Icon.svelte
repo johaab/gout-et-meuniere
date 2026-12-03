@@ -31,6 +31,8 @@
 			'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2'
 		]
 	};
+	// A single open line (the check) reads lighter than closed shapes: give it more weight.
+	const strokes: Partial<Record<keyof typeof paths, number>> = { check: 2.5 };
 	let { name, size = 18 }: { name: keyof typeof paths; size?: number } = $props();
 </script>
 
@@ -40,7 +42,7 @@
 	height={size}
 	fill="none"
 	stroke="currentColor"
-	stroke-width="2"
+	stroke-width={strokes[name] ?? 2}
 	stroke-linecap="round"
 	stroke-linejoin="round"
 	aria-hidden="true"
