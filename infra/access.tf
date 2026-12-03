@@ -52,7 +52,8 @@ resource "cloudflare_zero_trust_access_application" "site" {
     { type = "public", uri = "${var.zone_name}/visits" },
     { type = "public", uri = "${var.zone_name}/me" },
     { type = "public", uri = "${var.zone_name}/admin" },
-    { type = "public", uri = "${var.zone_name}/restaurants" },
+    { type = "public", uri = "${var.zone_name}/restaurants/new" },
+    { type = "public", uri = "${var.zone_name}/restaurants/*/edit" },
   ]
 
   policies = [{ id = cloudflare_zero_trust_access_policy.members.id, precedence = 1 }]

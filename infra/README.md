@@ -8,7 +8,7 @@ Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and
 | `zone.tf` | Zone lookup, zone settings (TLS/HTTPS), DNSSEC |
 | `dns-mail.tf` | Infomaniak kSuite mail records (MX, SPF, DKIM, DMARC, SRV…) |
 | `d1.tf` | D1 database (EU jurisdiction) |
-| `access.tf` | Cloudflare Access: one-time-code login for members on `/visits`, `/me`, `/admin` and `/restaurants` |
+| `access.tf` | Cloudflare Access: one-time-code login for members on `/visits`, `/me`, `/admin` and restaurant editing (the restaurant pages themselves are public) |
 | `outputs.tf` | Zone ID, nameservers, DNSSEC DS values, D1 ID, Access audience |
 
 Not managed here: nameservers and DNSSEC DS record at the registrar (Infomaniak), and Worker deploys (Wrangler, see `site/`).
