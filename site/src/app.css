@@ -79,17 +79,17 @@ p {
 	margin: 0;
 }
 
-/* Page structure: header (back link + title + meta), then sections. */
-.page > * + * {
-	margin-top: var(--space-4);
+/* Vertical rhythm, the same on every page:
+   between page blocks (header, sections, cards, forms, alerts)  --space-5
+   inside a block (title to content, field to field)               --space-3 / --space-4
+   inside a field (label to input)                                 --space-1
+   The action bar's spacer (aria-hidden) is not a block. */
+.page > * + *:not([aria-hidden='true']) {
+	margin-top: var(--space-5);
 }
 .page section {
 	display: grid;
 	gap: var(--space-3);
-}
-.page > section,
-.page > .columns {
-	margin-top: var(--space-5);
 }
 /* A section title and its subtitle belong together: small gap. */
 .section-header {
