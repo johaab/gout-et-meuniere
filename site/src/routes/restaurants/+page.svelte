@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Address from '#lib/components/Address.svelte';
 	import RestaurantLinks from '#lib/components/RestaurantLinks.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
@@ -28,20 +29,20 @@
 					{#if data.loggedIn}
 						<a class="card" href="/restaurants/{r.id}">
 							<strong>{r.name}</strong>
-							{#if r.address}<span class="hint">{r.address}</span>{/if}
+							{#if r.address}<Address address={r.address} muted />{/if}
 							<span class="hint">
 								{r.visits ? `${r.visits} visite${r.visits === 1 ? '' : 's'}` : 'Pas encore visité'}
 							</span>
 						</a>
 					{:else}
 						<!-- Anonymous visitors: no details page, just the links to Maps and the website. -->
-						<div class="card public">
-							<div>
-								<strong>{r.name}</strong>
-								{#if r.address}<span class="hint">{r.address}</span>{/if}
-							</div>
-							<div class="icon-actions">
-								<RestaurantLinks name={r.name} address={r.address} website={r.website} />
+						<div class="card">
+							<strong>{r.name}</strong>
+							<div class="address-row">
+								{#if r.address}<Address address={r.address} muted />{:else}<span></span>{/if}
+								<div class="icon-actions">
+									<RestaurantLinks name={r.name} address={r.address} website={r.website} />
+								</div>
 							</div>
 						</div>
 					{/if}
@@ -60,13 +61,15 @@
 </main>
 
 <style>
-	.public {
+	/* Address left, icons right, level with the address's first line. */
+	.address-row {
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		justify-content: space-between;
 		gap: var(--space-2);
 	}
-	.public > div:first-child {
-		display: grid;
+	.address-row .icon-actions {
+		flex-shrink: 0;
+		margin-top: calc((1lh - var(--tap)) / 2); /* centre the 44px icons on the first line */
 	}
 </style>

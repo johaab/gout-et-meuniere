@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Address from '#lib/components/Address.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import RestaurantLinks from '#lib/components/RestaurantLinks.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
@@ -25,8 +26,10 @@
 		</div>
 		<!-- Information: plain address, then links to Maps and the website. -->
 		<div class="place">
-			<span>{r.address ?? 'Adresse non renseignée'}</span>
-			<RestaurantLinks name={r.name} address={r.address} website={r.website} />
+			{#if r.address}<Address address={r.address} />{:else}<span>Adresse non renseignée</span>{/if}
+			<div class="icon-actions">
+				<RestaurantLinks name={r.name} address={r.address} website={r.website} />
+			</div>
 		</div>
 	</header>
 	{#if form?.error}<p class="alert" role="alert">{form.error}</p>{/if}
@@ -63,13 +66,13 @@
 </main>
 
 <style>
+	/* Address left, icons level with its first line. */
 	.place {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 var(--space-1);
+		align-items: flex-start;
+		gap: var(--space-2);
 	}
-	.place span {
-		margin-right: var(--space-1);
+	.place .icon-actions {
+		margin-top: calc((1lh - var(--tap)) / 2);
 	}
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Address from '#lib/components/Address.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import { enhance } from '$app/forms';
@@ -114,7 +115,7 @@
 				<h2>Le restaurant</h2>
 				<a class="card" href="/restaurants/{v.restaurant.id}">
 					<strong>{v.restaurant.name}</strong>
-					{#if v.restaurant.address}<span class="hint">{v.restaurant.address}</span>{/if}
+					{#if v.restaurant.address}<Address address={v.restaurant.address} muted />{/if}
 				</a>
 			</section>
 
