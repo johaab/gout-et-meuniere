@@ -16,7 +16,7 @@
 <main class="page">
 	<header class="page-header">
 		<div class="title-row">
-			<h1>Visites</h1>
+			<h1>Nos Visites</h1>
 			<a
 				class="icon-button wide-only"
 				href="/visits/new"
