@@ -1,4 +1,4 @@
-# <img src="site/src/lib/assets/favicon.svg" height="36" alt=""> Goût&Meunière
+# <img src="site/src/lib/assets/favicon.svg" height="28" alt=""> Goût&Meunière
 
 *Le guide (très) amateur des filets de perche lausannois.*
 
