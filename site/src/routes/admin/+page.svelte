@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { statusLabels } from '#lib/labels.js';
@@ -10,20 +11,23 @@
 		{ id: 'members', label: 'Membres' },
 		{ id: 'restaurants', label: 'Restaurants' },
 		{ id: 'visits', label: 'Visites' },
-		{ id: 'ratings', label: 'Avis' }
+		{ id: 'ratings', label: 'Avis' },
+		{ id: 'suggestions', label: 'Suggestions' }
 	];
 	const words = {
 		members: ['membre', 'membres'],
 		restaurants: ['restaurant', 'restaurants'],
 		visits: ['visite', 'visites'],
-		ratings: ['avis', 'avis']
+		ratings: ['avis', 'avis'],
+		suggestions: ['suggestion', 'suggestions']
 	};
 	let rows = $derived(
 		{
 			members: data.members.length,
 			restaurants: data.restaurants.length,
 			visits: data.visits.length,
-			ratings: data.ratings.length
+			ratings: data.ratings.length,
+			suggestions: data.suggestions.length
 		}[data.tab]
 	);
 	const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-CH');
@@ -109,6 +113,46 @@
 							<td class="num">{v.expected ? `${v.ratings} / ${v.expected}` : v.ratings}</td>
 							<td class="row-actions">
 								{@render open(`/visits/${v.id}`, label)}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		{:else if data.tab === 'suggestions'}
+			<table>
+				<thead>
+					<tr>
+						<th class="date">Date</th><th>Restaurant</th><th class="wide">Lieu</th>
+						<th><span class="sr-only">Actions</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.suggestions as s (s.id)}
+						<tr>
+							<td>{shortDate(s.date)}</td>
+							<td title={s.message ?? undefined}>{s.name}</td>
+							<td class="wide">{s.place ?? ''}</td>
+							<td class="row-actions">
+								<a
+									class="icon-button"
+									href="/restaurants/new?{new URLSearchParams({
+										name: s.name,
+										address: s.place ?? '',
+										website: s.website ?? '',
+										suggestion: String(s.id)
+									})}"
+									aria-label="Créer la fiche de {s.name}"
+									title="Créer la fiche"><Icon name="plus" /></a
+								>
+								<ConfirmIconButton
+									icon="trash"
+									action="?/dismissSuggestion"
+									fields={{ id: s.id }}
+									label="Écarter {s.name}"
+									question="Écarter la suggestion « {s.name} » ?"
+									confirmLabel="Écarter"
+									danger
+								/>
 							</td>
 						</tr>
 					{/each}

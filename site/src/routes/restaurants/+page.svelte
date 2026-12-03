@@ -18,6 +18,7 @@
 					href="/restaurants/new"
 					aria-label="Ajouter un restaurant"
 					title="Ajouter un restaurant"><Icon name="plus" /></a
+				>{:else}<a class="button wide-only" href="/restaurants/suggest">Suggérer un restaurant</a
 				>{/if}
 		</div>
 	</header>
@@ -57,6 +58,9 @@
 				><Icon name="plus" /><span>Ajouter un restaurant</span></a
 			>
 		</ActionBar>
+	{/if}
+	{#if !data.loggedIn}
+		<ActionBar><a class="button" href="/restaurants/suggest">Suggérer un restaurant</a></ActionBar>
 	{/if}
 </main>
 

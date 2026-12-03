@@ -48,6 +48,13 @@ export const nicknameSchema = z
 	.max(30, '30 caractères maximum.')
 	.regex(/^[\p{L}\p{N} '._-]+$/u, "Lettres, chiffres, espaces et . _ - ' uniquement.");
 
+export const suggestionSchema = z.object({
+	name: z.string().trim().min(2, 'Au moins 2 caractères.').max(100, '100 caractères maximum.'),
+	place: optionalText(100),
+	website,
+	message: optionalText(500)
+});
+
 export const restaurantSchema = z.object({
 	name: z.string().trim().min(2, 'Au moins 2 caractères.').max(100, '100 caractères maximum.'),
 	address: optional(

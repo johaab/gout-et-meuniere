@@ -22,6 +22,13 @@
       "when": 1796126146941,
       "tag": "0002_seed_destiny_answers",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796329993961,
+      "tag": "0003_restaurant_suggestions",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { nicknameSchema, ratingSchema, restaurantSchema, visitSchema } from './validation.js';
+import {
+	nicknameSchema,
+	ratingSchema,
+	restaurantSchema,
+	suggestionSchema,
+	visitSchema
+} from './validation.js';
 
 const errors = (result: { success: boolean; error?: { issues: { path: PropertyKey[] }[] } }) =>
 	result.success ? [] : result.error!.issues.map((i) => i.path.join('.'));
@@ -70,4 +76,22 @@ describe('nicknameSchema', () => {
 	it.each(['x', '<script>', 'a'.repeat(31)])('refuses %j', (n) =>
 		expect(nicknameSchema.safeParse(n).success).toBe(false)
 	);
+});
+
+describe('suggestionSchema', () => {
+	it('needs only a name, with strict lengths', () => {
+		expect(suggestionSchema.parse({ name: 'Le Lacustre' })).toMatchObject({
+			name: 'Le Lacustre',
+			place: null
+		});
+		expect(suggestionSchema.safeParse({ name: 'x' }).success).toBe(false);
+		expect(suggestionSchema.safeParse({ name: 'Ok', message: 'a'.repeat(501) }).success).toBe(
+			false
+		);
+	});
+	it('refuses non-web links', () => {
+		expect(suggestionSchema.safeParse({ name: 'Ok', website: 'javascript:alert(1)' }).success).toBe(
+			false
+		);
+	});
 });

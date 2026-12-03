@@ -6,6 +6,7 @@ declare global {
 		interface Env {
 			ADMIN_EMAILS?: string; // Worker secrets, set on deploy
 			MEMBER_EMAILS?: string;
+			TURNSTILE_SECRET?: string;
 		}
 	}
 

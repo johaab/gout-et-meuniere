@@ -1,18 +1,20 @@
-import { asc, desc } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { ratingAverage } from '#lib/scores.js';
-import { member, restaurant, visit } from '#lib/server/db/schema.js';
+import { member, restaurant, restaurantSuggestion, visit } from '#lib/server/db/schema.js';
+import { deleteExpiredSuggestions } from '#lib/server/suggestions.js';
 import { displayName } from '#lib/labels.js';
 import { adminCrumb } from '#lib/crumbs.js';
-import type { PageServerLoad } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
-const tabs = ['members', 'restaurants', 'visits', 'ratings'] as const;
+const tabs = ['members', 'restaurants', 'visits', 'ratings', 'suggestions'] as const;
 
 export const load: PageServerLoad = async ({ url }) => {
 	const tab = tabs.find((t) => t === url.searchParams.get('tab')) ?? 'members';
 
 	// Only the active tab's table is loaded.
-	const [members, restaurants, visits] = await Promise.all([
+	if (tab === 'suggestions') await deleteExpiredSuggestions();
+	const [members, restaurants, visits, suggestions] = await Promise.all([
 		tab === 'members'
 			? db.query.member.findMany({
 					orderBy: asc(member.nickname),
@@ -35,6 +37,9 @@ export const load: PageServerLoad = async ({ url }) => {
 						attendees: { columns: { memberId: true } }
 					}
 				})
+			: [],
+		tab === 'suggestions'
+			? db.query.restaurantSuggestion.findMany({ orderBy: desc(restaurantSuggestion.createdAt) })
 			: []
 	]);
 
@@ -62,6 +67,14 @@ export const load: PageServerLoad = async ({ url }) => {
 			ratings: v.ratings.length,
 			expected: v.attendees.length
 		})),
+		suggestions: suggestions.map((s) => ({
+			id: s.id,
+			name: s.name,
+			place: s.place,
+			website: s.website,
+			message: s.message,
+			date: s.createdAt.toISOString().slice(0, 10)
+		})),
 		ratings: visits.flatMap((v) =>
 			v.ratings.map((r) => ({
 				id: r.id,
@@ -73,4 +86,12 @@ export const load: PageServerLoad = async ({ url }) => {
 			}))
 		)
 	};
+};
+
+export const actions: Actions = {
+	// Admins only (guarded for /admin in the hook).
+	dismissSuggestion: async ({ request }) => {
+		const id = Number((await request.formData()).get('id'));
+		await db.delete(restaurantSuggestion).where(eq(restaurantSuggestion.id, id));
+	}
 };
