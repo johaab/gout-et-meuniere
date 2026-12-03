@@ -44,6 +44,8 @@ pnpm test    # unit tests for the pure logic (dates, validation, permissions)
 2. `pnpm db:generate --name <what-changed>`: writes SQL to `drizzle/`
 3. `pnpm db:migrate:local`, then commit the SQL. CI applies it to D1 before deploying.
 
+- `pnpm check:layout /restaurants …`: with `pnpm dev` running, checks every role at phone width for anything overflowing, and saves screenshots in `layout-check/`.
+
 ## CI
 
 - PRs: lint, type check, unit tests, build ([`site-check.yml`](../.github/workflows/site-check.yml)).
