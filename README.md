@@ -31,6 +31,9 @@ This repository hosts the website: **[goutetmeuniere.ch](https://goutetmeuniere.
 
 ## Repository layout
 
+See [ARCHITECTURE.md](ARCHITECTURE.md) for a diagram.
+
+
 ```
 .devcontainer/   Dev environment (Node, pnpm, OpenTofu, gh, Claude Code)
 .github/         CI workflows (site checks and deploy, infra plan and apply)
