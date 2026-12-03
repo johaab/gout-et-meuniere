@@ -3,7 +3,9 @@
 How requests reach the site, what protects them, and how the repository deploys it.
 
 ```mermaid
+%%{init: {'theme': 'default'}}%%
 flowchart TD
+subgraph root[" "]
 
 node_visitor(("Visitor"))
 node_member(("Member"))
@@ -83,6 +85,9 @@ node_ci -->|"build and deploy"| group_worker
 node_infra -.-> node_ci
 node_ci -->|"tofu apply"| group_edge
 node_infra -.->|"state"| node_r2
+
+end
+style root fill:#ffffff,stroke:#ffffff
 
 click node_hook "https://github.com/johaab/gout-et-meuniere/blob/main/site/src/hooks.server.ts"
 click node_home "https://github.com/johaab/gout-et-meuniere/blob/main/site/src/routes/%2Bpage.svelte"
