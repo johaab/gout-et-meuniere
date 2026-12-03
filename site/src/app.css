@@ -326,7 +326,6 @@ a.icon-button {
 }
 .icon-button:hover {
 	color: var(--accent);
-	background: var(--bg);
 }
 .icon-button.danger-hover:hover {
 	color: var(--danger);
