@@ -33,17 +33,22 @@
 						{:else}
 							<strong>{r.name}</strong>
 						{/if}
-						<div class="address-row">
-							{#if r.address}<Address address={r.address} muted />{:else}<span></span>{/if}
+						{#if r.address}<Address address={r.address} muted />{/if}
+						<!-- Footer: visit count left (members), links bottom right. -->
+						<div class="tile-footer">
+							{#if r.visits !== null}
+								<span class="hint">
+									{r.visits
+										? `${r.visits} visite${r.visits === 1 ? '' : 's'}`
+										: 'Pas encore visité'}
+								</span>
+							{:else}
+								<span></span>
+							{/if}
 							<div class="icon-actions">
 								<RestaurantLinks name={r.name} address={r.address} website={r.website} />
 							</div>
 						</div>
-						{#if r.visits !== null}
-							<span class="hint">
-								{r.visits ? `${r.visits} visite${r.visits === 1 ? '' : 's'}` : 'Pas encore visité'}
-							</span>
-						{/if}
 					</div>
 				</li>
 			{/each}
@@ -71,18 +76,14 @@
 		position: absolute;
 		inset: 0;
 	}
-	.linked .icon-actions {
+	.linked .tile-footer .icon-actions {
 		position: relative; /* above the tile's link */
 	}
-	/* Address left, icons right, level with the address's first line. */
-	.address-row {
+	.tile-footer {
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-2);
-	}
-	.address-row .icon-actions {
-		flex-shrink: 0;
-		margin-top: calc((1lh - var(--tap)) / 2); /* centre the 44px icons on the first line */
+		margin-right: calc(-1 * var(--space-2)); /* icons' padding: line up with the tile edge */
 	}
 </style>
