@@ -26,26 +26,25 @@
 		<ul class="cards">
 			{#each data.restaurants as r (r.id)}
 				<li>
-					{#if data.loggedIn}
-						<a class="card" href="/restaurants/{r.id}">
+					<div class={['card', data.loggedIn && 'linked']}>
+						{#if data.loggedIn}
+							<!-- The whole tile opens the details, except the icons (their own links). -->
+							<a class="stretched" href="/restaurants/{r.id}"><strong>{r.name}</strong></a>
+						{:else}
 							<strong>{r.name}</strong>
-							{#if r.address}<Address address={r.address} muted />{/if}
+						{/if}
+						<div class="address-row">
+							{#if r.address}<Address address={r.address} muted />{:else}<span></span>{/if}
+							<div class="icon-actions">
+								<RestaurantLinks name={r.name} address={r.address} website={r.website} />
+							</div>
+						</div>
+						{#if r.visits !== null}
 							<span class="hint">
 								{r.visits ? `${r.visits} visite${r.visits === 1 ? '' : 's'}` : 'Pas encore visité'}
 							</span>
-						</a>
-					{:else}
-						<!-- Anonymous visitors: no details page, just the links to Maps and the website. -->
-						<div class="card">
-							<strong>{r.name}</strong>
-							<div class="address-row">
-								{#if r.address}<Address address={r.address} muted />{:else}<span></span>{/if}
-								<div class="icon-actions">
-									<RestaurantLinks name={r.name} address={r.address} website={r.website} />
-								</div>
-							</div>
-						</div>
-					{/if}
+						{/if}
+					</div>
 				</li>
 			{/each}
 		</ul>
@@ -61,6 +60,20 @@
 </main>
 
 <style>
+	.linked {
+		position: relative;
+	}
+	.linked:hover {
+		border-color: var(--accent);
+	}
+	.stretched::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	.linked .icon-actions {
+		position: relative; /* above the tile's link */
+	}
 	/* Address left, icons right, level with the address's first line. */
 	.address-row {
 		display: flex;
