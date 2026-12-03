@@ -3,7 +3,7 @@
 	const paths = {
 		open: ['m9 18 6-6-6-6'],
 		plus: ['M5 12h14', 'M12 5v14'],
-		check: ['M20 6 9 17l-5-5'],
+		check: ['M3 13l6 6L21 5'], // fills the box like the other icons
 		pin: [
 			'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0',
 			'M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'
@@ -31,8 +31,6 @@
 			'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2'
 		]
 	};
-	// A single open line (the check) reads lighter than closed shapes: give it more weight.
-	const strokes: Partial<Record<keyof typeof paths, number>> = { check: 2.5 };
 	let { name, size = 18 }: { name: keyof typeof paths; size?: number } = $props();
 </script>
 
@@ -42,7 +40,7 @@
 	height={size}
 	fill="none"
 	stroke="currentColor"
-	stroke-width={strokes[name] ?? 2}
+	stroke-width="2"
 	stroke-linecap="round"
 	stroke-linejoin="round"
 	aria-hidden="true"
