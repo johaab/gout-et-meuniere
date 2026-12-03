@@ -48,8 +48,8 @@
 			<nav class="crumbs" aria-label="Fil d’Ariane">
 				<ol>
 					{#each page.data.crumbs as crumb, i (crumb.href)}
-						{#if i === page.data.crumbs.length - 1 && i > 0}
-							<!-- Phones: "…" stands for the hidden steps and leads to the previous one. -->
+						{#if i === page.data.crumbs.length - 1 && i > 1}
+							<!-- Phones, 3+ levels: "…" stands for the hidden steps and leads to the previous one. -->
 							<li class="ellipsis">
 								<a
 									href={page.data.crumbs[i - 1].href}
@@ -144,9 +144,9 @@
 		display: none;
 		flex-shrink: 0; /* never clipped: only the current page's name may be cut */
 	}
-	/* Phones: brand › … › current page. */
+	/* Phones: brand › … › current page, or brand › parent › current page with 2 levels. */
 	@media (max-width: 47.99rem) {
-		.crumbs li:not(:last-child):not(.ellipsis) {
+		.crumbs li:not(:last-child):not(:nth-last-child(2):first-child):not(.ellipsis) {
 			display: none;
 		}
 		.ellipsis {
