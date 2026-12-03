@@ -24,6 +24,7 @@ This repository hosts the website: **[goutetmeuniere.ch](https://goutetmeuniere.
 | Hosting | Cloudflare Workers |
 | Data | Cloudflare D1 (SQLite) via [Drizzle ORM](https://orm.drizzle.team) |
 | Login | Cloudflare Access (email one-time code) |
+| Bot protection | Cloudflare Turnstile and a WAF rate limit on the public suggestion form |
 | Infrastructure | [OpenTofu](https://opentofu.org) + Cloudflare provider, see [`infra/`](infra/) |
 | CI/CD | GitHub Actions: checks on pull requests, deploy and infra apply on `main` |
 | Mail | Infomaniak kSuite |
@@ -33,7 +34,7 @@ This repository hosts the website: **[goutetmeuniere.ch](https://goutetmeuniere.
 ```
 .devcontainer/   Dev environment (Node, pnpm, OpenTofu, gh, Claude Code)
 .github/         CI workflows (site checks and deploy, infra plan and apply)
-infra/           OpenTofu: DNS, mail records, DNSSEC, D1, Cloudflare Access
+infra/           OpenTofu: DNS, mail records, DNSSEC, D1, Cloudflare Access, Turnstile, rate limit
 site/            The website (SvelteKit on a Cloudflare Worker)
 ```
 
