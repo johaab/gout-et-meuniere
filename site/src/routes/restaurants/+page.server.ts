@@ -15,6 +15,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			id: r.id,
 			name: r.name,
 			address: r.address,
+			website: r.website,
 			// Visits are members-only: anonymous visitors don't even get the count.
 			visits: locals.loggedIn ? r.visits.filter((v) => v.status !== 'draft').length : null
 		}))

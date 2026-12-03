@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RestaurantLinks from '#lib/components/RestaurantLinks.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -24,15 +25,26 @@
 		<ul class="cards">
 			{#each data.restaurants as r (r.id)}
 				<li>
-					<a class="card" href="/restaurants/{r.id}">
-						<strong>{r.name}</strong>
-						{#if r.address}<span class="hint">{r.address}</span>{/if}
-						{#if r.visits !== null}
+					{#if data.loggedIn}
+						<a class="card" href="/restaurants/{r.id}">
+							<strong>{r.name}</strong>
+							{#if r.address}<span class="hint">{r.address}</span>{/if}
 							<span class="hint">
 								{r.visits ? `${r.visits} visite${r.visits === 1 ? '' : 's'}` : 'Pas encore visité'}
 							</span>
-						{/if}
-					</a>
+						</a>
+					{:else}
+						<!-- Anonymous visitors: no details page, just the links to Maps and the website. -->
+						<div class="card public">
+							<div>
+								<strong>{r.name}</strong>
+								{#if r.address}<span class="hint">{r.address}</span>{/if}
+							</div>
+							<div class="icon-actions">
+								<RestaurantLinks name={r.name} address={r.address} website={r.website} />
+							</div>
+						</div>
+					{/if}
 				</li>
 			{/each}
 		</ul>
@@ -46,3 +58,15 @@
 		</ActionBar>
 	{/if}
 </main>
+
+<style>
+	.public {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+	}
+	.public > div:first-child {
+		display: grid;
+	}
+</style>
