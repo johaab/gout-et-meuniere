@@ -46,6 +46,7 @@
 			justify-items: center;
 			gap: 2px;
 			font-size: var(--text-sm);
+			font-weight: 600; /* same for links and buttons */
 		}
 		.action-bar :global(:where(.button, button:not(.icon-button))) {
 			flex: 1;
