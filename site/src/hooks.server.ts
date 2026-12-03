@@ -7,7 +7,8 @@ import { getOrCreateMember, isAdmin, isAllowed, saveNickname } from '#lib/server
 
 // Must match the Access application's paths (infra/access.tf). Checked on the
 // matched route, not the raw URL: "/%72estaurants" would otherwise slip through.
-const PROTECTED = ['/visits', '/me', '/admin', '/restaurants'];
+// The restaurant list is public; everything under it (details, new, edit) needs a login.
+const PROTECTED = ['/visits', '/me', '/admin', '/restaurants/new', '/restaurants/[id]'];
 // Dev only (`dev` is false in production builds): the role is picked on /dev/pages.
 const DEV_EMAILS: Record<DevRole, string | null> = {
 	anon: null,

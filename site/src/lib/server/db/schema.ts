@@ -72,6 +72,17 @@ export const visit = sqliteTable('visit', {
 const score = (name: string) => integer(name);
 const scoreCheck = (col: string) => sql.raw(`${col} IS NULL OR ${col} BETWEEN 1 AND 5`);
 
+// Restaurants suggested by anyone on /restaurants/suggest, until an admin handles them.
+// No personal data: only what the visitor tells about the restaurant.
+export const restaurantSuggestion = sqliteTable('restaurant_suggestion', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	name: text('name').notNull(),
+	address: text('address').notNull(),
+	website: text('website'),
+	message: text('message'),
+	...timestamps
+});
+
 // Members expected at a visit (optional): sets how many ratings to expect.
 export const visitAttendee = sqliteTable(
 	'visit_attendee',

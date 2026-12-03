@@ -24,7 +24,7 @@ pnpm test    # unit tests for the pure logic (dates, validation, permissions)
 ## Access and roles
 
 - **Cloudflare Access** asks for the email code on `/visits`, `/me`, `/admin` and `/restaurants` (see `infra/access.tf`). The Worker verifies its token again in `src/hooks.server.ts`.
-- **Members**: emails in the `MEMBER_EMAILS` GitHub secret (comma-separated). **Admins**: `ADMIN_EMAILS`. Both are pushed to the Worker as secrets on each deploy, so removing someone takes effect on their next request.
+- **Members**: emails in the `MEMBER_EMAILS` GitHub secret (comma-separated). **Admins**: `ADMIN_EMAILS`. Both are pushed to the Worker as secrets on each deploy, with `TURNSTILE_SECRET` (bot check of the public suggestion form), so removing someone takes effect on their next request.
 - Permission rules (who manages a visit, who may rate, who sees a draft) live in `src/lib/server/rules.ts`.
 
 ## Code map
@@ -43,6 +43,8 @@ pnpm test    # unit tests for the pure logic (dates, validation, permissions)
 1. Edit `src/lib/server/db/schema.ts`
 2. `pnpm db:generate --name <what-changed>`: writes SQL to `drizzle/`
 3. `pnpm db:migrate:local`, then commit the SQL. CI applies it to D1 before deploying.
+
+- `pnpm check:layout /restaurants …`: with `pnpm dev` running, checks every role at phone width for anything overflowing, and saves screenshots in `layout-check/`.
 
 ## CI
 

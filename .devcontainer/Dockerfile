@@ -16,6 +16,9 @@ RUN arch="$(dpkg --print-architecture)" \
 
 RUN corepack enable && npm install -g @anthropic-ai/claude-code
 
+# System libraries for the headless Chromium used by `pnpm check:layout` (site/).
+RUN npx -y playwright@1.65.1 install-deps chromium && rm -rf /var/lib/apt/lists/*
+
 # Pre-create volume targets so Docker initialises the named volumes owned by node.
 RUN mkdir -p /home/node/.claude /home/node/.secrets \
     && chown node:node /home/node/.claude /home/node/.secrets \

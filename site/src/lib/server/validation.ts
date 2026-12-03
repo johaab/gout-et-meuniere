@@ -48,15 +48,26 @@ export const nicknameSchema = z
 	.max(30, '30 caractères maximum.')
 	.regex(/^[\p{L}\p{N} '._-]+$/u, "Lettres, chiffres, espaces et . _ - ' uniquement.");
 
+// "Rue du Simplon 7, 1006 Lausanne": street, number (6C ok), comma, 4-digit postcode, city.
+const swissAddress = z
+	.string()
+	.trim()
+	.max(200, '200 caractères maximum.')
+	.regex(
+		/^\p{L}[\p{L}\p{M}'’. -]*\s\d+[a-zA-Z]?\s*,\s*\d{4}\s+\p{L}[\p{L}\p{M}'’. -]*$/u,
+		'Écris l’adresse complète, par exemple Rue du Simplon 7, 1006 Lausanne.'
+	);
+
+export const suggestionSchema = z.object({
+	name: z.string().trim().min(2, 'Au moins 2 caractères.').max(100, '100 caractères maximum.'),
+	address: swissAddress,
+	website,
+	message: optionalText(500)
+});
+
 export const restaurantSchema = z.object({
 	name: z.string().trim().min(2, 'Au moins 2 caractères.').max(100, '100 caractères maximum.'),
-	address: optional(
-		z
-			.string()
-			.trim()
-			.max(200, '200 caractères maximum.')
-			.regex(/\b\d{4}\s+\p{L}/u, 'Indique aussi le NPA et la localité, par exemple 1003 Lausanne.')
-	),
+	address: optional(swissAddress),
 	website
 });
 

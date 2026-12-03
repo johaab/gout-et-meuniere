@@ -4,7 +4,7 @@ import { db } from '#lib/server/db/index.js';
 import { restaurant } from '#lib/server/db/schema.js';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ locals }) => {
 	const restaurants = await db.query.restaurant.findMany({
 		orderBy: asc(restaurant.name),
 		with: { visits: { columns: { status: true } } }
@@ -15,7 +15,9 @@ export const load: PageServerLoad = async () => {
 			id: r.id,
 			name: r.name,
 			address: r.address,
-			visits: r.visits.filter((v) => v.status !== 'draft').length
+			website: r.website,
+			// Visits are members-only: anonymous visitors don't even get the count.
+			visits: locals.loggedIn ? r.visits.filter((v) => v.status !== 'draft').length : null
 		}))
 	};
 };

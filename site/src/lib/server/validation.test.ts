@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { nicknameSchema, ratingSchema, restaurantSchema, visitSchema } from './validation.js';
+import {
+	nicknameSchema,
+	ratingSchema,
+	restaurantSchema,
+	suggestionSchema,
+	visitSchema
+} from './validation.js';
 
 const errors = (result: { success: boolean; error?: { issues: { path: PropertyKey[] }[] } }) =>
 	result.success ? [] : result.error!.issues.map((i) => i.path.join('.'));
@@ -70,4 +76,41 @@ describe('nicknameSchema', () => {
 	it.each(['x', '<script>', 'a'.repeat(31)])('refuses %j', (n) =>
 		expect(nicknameSchema.safeParse(n).success).toBe(false)
 	);
+});
+
+describe('suggestionSchema', () => {
+	const address = 'Quai d’Ouchy 1, 1006 Lausanne';
+	it('needs a name and a full address, with strict lengths', () => {
+		expect(suggestionSchema.parse({ name: 'Le Lacustre', address })).toMatchObject({ address });
+		expect(suggestionSchema.safeParse({ name: 'x', address }).success).toBe(false);
+		expect(suggestionSchema.safeParse({ name: 'Ok' }).success).toBe(false);
+		expect(
+			suggestionSchema.safeParse({ name: 'Ok', address, message: 'a'.repeat(501) }).success
+		).toBe(false);
+	});
+	it('refuses non-web links', () => {
+		expect(
+			suggestionSchema.safeParse({ name: 'Ok', address, website: 'javascript:alert(1)' }).success
+		).toBe(false);
+	});
+});
+
+describe('Swiss address format', () => {
+	it.each([
+		'Rue du Simplon 7, 1006 Lausanne',
+		'Allée E. Ansermet 3, 1003 Lausanne',
+		'Rue du Village 6C, 1164 Buchillon',
+		"Avenue d'Ouchy 38, 1006 Lausanne",
+		'Rue du Petit-Chêne 10, 1003 Lausanne'
+	])('accepts %j', (address) => {
+		expect(suggestionSchema.safeParse({ name: 'Ok', address }).success).toBe(true);
+	});
+	it.each([
+		'Ouchy',
+		'Rue du Simplon, 1006 Lausanne',
+		'Rue du Simplon 7 1006 Lausanne',
+		'Rue du Simplon 7, Lausanne'
+	])('refuses %j', (address) => {
+		expect(suggestionSchema.safeParse({ name: 'Ok', address }).success).toBe(false);
+	});
 });

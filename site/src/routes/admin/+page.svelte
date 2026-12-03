@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tabs from '#lib/components/Tabs.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { statusLabels } from '#lib/labels.js';
@@ -10,20 +11,23 @@
 		{ id: 'members', label: 'Membres' },
 		{ id: 'restaurants', label: 'Restaurants' },
 		{ id: 'visits', label: 'Visites' },
-		{ id: 'ratings', label: 'Avis' }
+		{ id: 'ratings', label: 'Avis' },
+		{ id: 'suggestions', label: 'Suggestions' }
 	];
 	const words = {
 		members: ['membre', 'membres'],
 		restaurants: ['restaurant', 'restaurants'],
 		visits: ['visite', 'visites'],
-		ratings: ['avis', 'avis']
+		ratings: ['avis', 'avis'],
+		suggestions: ['suggestion', 'suggestions']
 	};
 	let rows = $derived(
 		{
 			members: data.members.length,
 			restaurants: data.restaurants.length,
 			visits: data.visits.length,
-			ratings: data.ratings.length
+			ratings: data.ratings.length,
+			suggestions: data.suggestions.length
 		}[data.tab]
 	);
 	const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-CH');
@@ -38,13 +42,7 @@
 		<h1>Administration</h1>
 	</header>
 
-	<nav class="tabs" aria-label="Sections">
-		{#each tabs as t (t.id)}
-			<a href="?tab={t.id}" aria-current={data.tab === t.id ? 'page' : undefined}>
-				{t.label}
-			</a>
-		{/each}
-	</nav>
+	<Tabs {tabs} current={data.tab} label="Sections" />
 
 	<section class="table-wrap">
 		{#if data.tab === 'members'}
@@ -114,6 +112,25 @@
 					{/each}
 				</tbody>
 			</table>
+		{:else if data.tab === 'suggestions'}
+			<table>
+				<thead>
+					<tr>
+						<th class="date">Date</th><th>Restaurant</th><th class="wide">Adresse</th>
+						<th><span class="sr-only">Actions</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.suggestions as s (s.id)}
+						<tr>
+							<td>{shortDate(s.date)}</td>
+							<td>{s.name}</td>
+							<td class="wide">{s.address}</td>
+							<td class="row-actions">{@render open(`/admin/suggestions/${s.id}`, s.name)}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
 		{:else}
 			<table>
 				<thead>
@@ -144,26 +161,6 @@
 </main>
 
 <style>
-	.tabs {
-		display: flex;
-		flex-wrap: nowrap;
-		gap: 0;
-		border-bottom: 1px solid var(--line);
-	}
-	.tabs a {
-		display: flex;
-		align-items: center;
-		gap: var(--space-1);
-		min-height: var(--tap);
-		padding: 0 var(--space-2);
-		border-bottom: 2px solid transparent;
-		margin-bottom: -1px;
-	}
-	.tabs a[aria-current='page'] {
-		color: var(--accent);
-		border-bottom-color: var(--accent);
-		font-weight: 600;
-	}
 	/* Phones: secondary columns and tab counts hidden, long names cut with « … ». */
 	@media (max-width: 47.99rem) {
 		.wide {
