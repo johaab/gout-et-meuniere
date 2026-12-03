@@ -11,8 +11,7 @@
 	"vars": {
 		"ACCESS_TEAM_DOMAIN": "https://goutetmeuniere.cloudflareaccess.com",
 		// Public site key of the suggestion form's bot check (infra output turnstile_sitekey).
-		// Until set, this is Cloudflare's test key: the form then fails closed in production.
-		"TURNSTILE_SITEKEY": "1x00000000000000000000AA",
+		"TURNSTILE_SITEKEY": "0x4AAAAAAGeu_-dx6qpTdnXs",
 		"ACCESS_AUD": "de7bc449d7a0a87e6d2b76b38210334758478f2a3558b0a5cef7b9ea3b98b8b9" // infra output access_aud
 	},
 	"d1_databases": [

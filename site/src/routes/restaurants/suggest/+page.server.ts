@@ -1,5 +1,4 @@
 import { fail } from '@sveltejs/kit';
-import { env } from 'cloudflare:workers';
 import { restaurantsCrumb } from '#lib/crumbs.js';
 import { db } from '#lib/server/db/index.js';
 import { restaurantSuggestion } from '#lib/server/db/schema.js';
@@ -9,13 +8,13 @@ import {
 	MAX_PENDING,
 	pendingSuggestions
 } from '#lib/server/suggestions.js';
-import { verifyTurnstile } from '#lib/server/turnstile.js';
+import { turnstileSitekey, verifyTurnstile } from '#lib/server/turnstile.js';
 import { fieldErrors, formValues, suggestionSchema } from '#lib/server/validation.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => ({
 	crumbs: [restaurantsCrumb, { href: '/restaurants/suggest', label: 'Suggérer un restaurant' }],
-	sitekey: env.TURNSTILE_SITEKEY
+	sitekey: turnstileSitekey()
 });
 
 export const actions: Actions = {

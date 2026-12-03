@@ -1,8 +1,12 @@
 import { env } from 'cloudflare:workers';
 import { dev } from '$app/env';
 
-// Cloudflare's official test secret: always passes, for local development only.
+// Cloudflare's official test keys: always pass, for local development only (the real
+// widget only accepts our domain).
+const DEV_SITEKEY = '1x00000000000000000000AA';
 const DEV_SECRET = '1x0000000000000000000000000000000AA';
+
+export const turnstileSitekey = () => (dev ? DEV_SITEKEY : env.TURNSTILE_SITEKEY);
 
 /** Checks the Turnstile token a form sent (fails closed when anything is missing). */
 export async function verifyTurnstile(token: string | null, ip: string | null) {
