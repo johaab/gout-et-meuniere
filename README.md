@@ -1,4 +1,4 @@
-# Goût&Meunière
+# <img src="site/src/lib/assets/favicon.svg" height="28" alt=""> Goût&Meunière
 
 *Le guide (très) amateur des filets de perche lausannois.*
 
@@ -14,7 +14,7 @@ This repository hosts the website: **[goutetmeuniere.ch](https://goutetmeuniere.
 - **Members** log in with a one-time code sent by email (no password), then pick a public nickname.
 - A member prepares a **visit** (restaurant, date, menu, participants) as a draft, opens it on the day, and everyone attending gives their **avis**. Closing the visit freezes it.
 - Each member sees their own avis only. **Admins** see everything, manage members, restaurants and visits.
-- Anonymous visitors see the home page and Le Perchomètre.
+- Anonymous visitors see the home page, Le Perchomètre and the restaurant list, and can suggest a restaurant.
 
 ## Stack
 
@@ -24,6 +24,7 @@ This repository hosts the website: **[goutetmeuniere.ch](https://goutetmeuniere.
 | Hosting | Cloudflare Workers |
 | Data | Cloudflare D1 (SQLite) via [Drizzle ORM](https://orm.drizzle.team) |
 | Login | Cloudflare Access (email one-time code) |
+| Bot protection | Cloudflare Turnstile and a WAF rate limit on the public suggestion form |
 | Infrastructure | [OpenTofu](https://opentofu.org) + Cloudflare provider, see [`infra/`](infra/) |
 | CI/CD | GitHub Actions: checks on pull requests, deploy and infra apply on `main` |
 | Mail | Infomaniak kSuite |
@@ -33,9 +34,13 @@ This repository hosts the website: **[goutetmeuniere.ch](https://goutetmeuniere.
 ```
 .devcontainer/   Dev environment (Node, pnpm, OpenTofu, gh, Claude Code)
 .github/         CI workflows (site checks and deploy, infra plan and apply)
-infra/           OpenTofu: DNS, mail records, DNSSEC, D1, Cloudflare Access
+infra/           OpenTofu: DNS, mail records, DNSSEC, D1, Cloudflare Access, Turnstile, rate limit
 site/            The website (SvelteKit on a Cloudflare Worker)
 ```
+
+## Licence
+
+Code under the [MIT licence](LICENSE). Content (ratings, texts, the Goût&Meunière name and logo) all rights reserved.
 
 ## Contact
 
