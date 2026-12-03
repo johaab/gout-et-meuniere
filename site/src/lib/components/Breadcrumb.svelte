@@ -2,8 +2,8 @@
 	import { tick } from 'svelte';
 	import type { Crumb } from '#lib/crumbs.js';
 
-	// Full trail when it fits. Otherwise "… › current page", where "…" leads to the previous
-	// step; the current page's name is cut last. Decided by measuring, never by counting
+	// Full trail when it fits. Otherwise, from 3 levels, "… › current page", where "…" leads to
+	// the previous step (with 2 levels the parent stays). The current page's name is cut last. Decided by measuring, never by counting
 	// crumbs, so any new page works.
 	let { crumbs }: { crumbs: Crumb[] } = $props();
 
@@ -21,7 +21,7 @@
 			await tick();
 			const tooLong = list.scrollWidth > list.clientWidth;
 			measuring = false;
-			collapsed = crumbs.length > 1 && tooLong;
+			collapsed = crumbs.length > 2 && tooLong;
 		};
 		// Watch the space the header gives us (fixed by layout), not the list's own width,
 		// which changes when it collapses.
