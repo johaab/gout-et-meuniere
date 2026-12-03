@@ -1,3 +1,5 @@
+<img src="site/src/lib/assets/favicon.svg" width="72" alt="">
+
 # Goût&Meunière
 
 *Le guide (très) amateur des filets de perche lausannois.*
@@ -14,7 +16,7 @@ This repository hosts the website: **[goutetmeuniere.ch](https://goutetmeuniere.
 - **Members** log in with a one-time code sent by email (no password), then pick a public nickname.
 - A member prepares a **visit** (restaurant, date, menu, participants) as a draft, opens it on the day, and everyone attending gives their **avis**. Closing the visit freezes it.
 - Each member sees their own avis only. **Admins** see everything, manage members, restaurants and visits.
-- Anonymous visitors see the home page and Le Perchomètre.
+- Anonymous visitors see the home page, Le Perchomètre and the restaurant list, and can suggest a restaurant.
 
 ## Stack
 
