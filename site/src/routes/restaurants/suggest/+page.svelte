@@ -37,13 +37,16 @@
 				{#if errors.name}<span class="error">{errors.name}</span>{/if}
 			</label>
 			<label>
-				Lieu ou adresse
+				Adresse
 				<input
-					name="place"
-					value={values.place ?? ''}
-					maxlength="100"
-					placeholder="Ouchy, Pully…"
+					name="address"
+					value={values.address ?? ''}
+					maxlength="200"
+					required
+					placeholder="Rue du Simplon 7, 1006 Lausanne"
+					aria-invalid={errors.address ? 'true' : undefined}
 				/>
+				{#if errors.address}<span class="error">{errors.address}</span>{/if}
 			</label>
 			<label>
 				Site web

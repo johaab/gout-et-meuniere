@@ -122,7 +122,7 @@
 			<table>
 				<thead>
 					<tr>
-						<th class="date">Date</th><th>Restaurant</th><th class="wide">Lieu</th>
+						<th class="date">Date</th><th>Restaurant</th><th class="wide">Adresse</th>
 						<th><span class="sr-only">Actions</span></th>
 					</tr>
 				</thead>
@@ -131,13 +131,13 @@
 						<tr>
 							<td>{shortDate(s.date)}</td>
 							<td title={s.message ?? undefined}>{s.name}</td>
-							<td class="wide">{s.place ?? ''}</td>
+							<td class="wide">{s.address}</td>
 							<td class="row-actions">
 								<a
 									class="icon-button"
 									href="/restaurants/new?{new URLSearchParams({
 										name: s.name,
-										address: s.place ?? '',
+										address: s.address,
 										website: s.website ?? '',
 										suggestion: String(s.id)
 									})}"

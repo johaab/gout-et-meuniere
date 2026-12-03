@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "c8194a7c-4486-42c2-b793-5a24c948eed6",
+  "id": "6053b0bd-c240-4934-a402-b11dc4ef21a8",
   "prevId": "597d422b-d07d-4494-9072-3cf3941b8f67",
   "tables": {
     "destiny_answer": {
@@ -383,11 +383,11 @@
           "notNull": true,
           "autoincrement": false
         },
-        "place": {
-          "name": "place",
+        "address": {
+          "name": "address",
           "type": "text",
           "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         },
         "website": {

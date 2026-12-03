@@ -70,7 +70,7 @@ export const load: PageServerLoad = async ({ url }) => {
 		suggestions: suggestions.map((s) => ({
 			id: s.id,
 			name: s.name,
-			place: s.place,
+			address: s.address,
 			website: s.website,
 			message: s.message,
 			date: s.createdAt.toISOString().slice(0, 10)

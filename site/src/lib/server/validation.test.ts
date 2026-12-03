@@ -79,19 +79,38 @@ describe('nicknameSchema', () => {
 });
 
 describe('suggestionSchema', () => {
-	it('needs only a name, with strict lengths', () => {
-		expect(suggestionSchema.parse({ name: 'Le Lacustre' })).toMatchObject({
-			name: 'Le Lacustre',
-			place: null
-		});
-		expect(suggestionSchema.safeParse({ name: 'x' }).success).toBe(false);
-		expect(suggestionSchema.safeParse({ name: 'Ok', message: 'a'.repeat(501) }).success).toBe(
-			false
-		);
+	const address = 'Quai d’Ouchy 1, 1006 Lausanne';
+	it('needs a name and a full address, with strict lengths', () => {
+		expect(suggestionSchema.parse({ name: 'Le Lacustre', address })).toMatchObject({ address });
+		expect(suggestionSchema.safeParse({ name: 'x', address }).success).toBe(false);
+		expect(suggestionSchema.safeParse({ name: 'Ok' }).success).toBe(false);
+		expect(
+			suggestionSchema.safeParse({ name: 'Ok', address, message: 'a'.repeat(501) }).success
+		).toBe(false);
 	});
 	it('refuses non-web links', () => {
-		expect(suggestionSchema.safeParse({ name: 'Ok', website: 'javascript:alert(1)' }).success).toBe(
-			false
-		);
+		expect(
+			suggestionSchema.safeParse({ name: 'Ok', address, website: 'javascript:alert(1)' }).success
+		).toBe(false);
+	});
+});
+
+describe('Swiss address format', () => {
+	it.each([
+		'Rue du Simplon 7, 1006 Lausanne',
+		'Allée E. Ansermet 3, 1003 Lausanne',
+		'Rue du Village 6C, 1164 Buchillon',
+		"Avenue d'Ouchy 38, 1006 Lausanne",
+		'Rue du Petit-Chêne 10, 1003 Lausanne'
+	])('accepts %j', (address) => {
+		expect(suggestionSchema.safeParse({ name: 'Ok', address }).success).toBe(true);
+	});
+	it.each([
+		'Ouchy',
+		'Rue du Simplon, 1006 Lausanne',
+		'Rue du Simplon 7 1006 Lausanne',
+		'Rue du Simplon 7, Lausanne'
+	])('refuses %j', (address) => {
+		expect(suggestionSchema.safeParse({ name: 'Ok', address }).success).toBe(false);
 	});
 });

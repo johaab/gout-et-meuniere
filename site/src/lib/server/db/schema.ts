@@ -77,7 +77,7 @@ const scoreCheck = (col: string) => sql.raw(`${col} IS NULL OR ${col} BETWEEN 1 
 export const restaurantSuggestion = sqliteTable('restaurant_suggestion', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	name: text('name').notNull(),
-	place: text('place'),
+	address: text('address').notNull(),
 	website: text('website'),
 	message: text('message'),
 	...timestamps
