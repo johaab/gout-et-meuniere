@@ -4,6 +4,7 @@ import { restaurantsCrumb } from '#lib/crumbs.js';
 import { db } from '#lib/server/db/index.js';
 import { restaurantSuggestion } from '#lib/server/db/schema.js';
 import {
+	alreadyKnown,
 	deleteExpiredSuggestions,
 	MAX_PENDING,
 	pendingSuggestions
@@ -30,6 +31,13 @@ export const actions: Actions = {
 
 		if (!(await verifyTurnstile(values['cf-turnstile-response'] ?? null, getClientAddress()))) {
 			return fail(400, { values, error: 'La vérification anti-robot a échoué. Réessaie.' });
+		}
+
+		if (await alreadyKnown(parsed.data.name, parsed.data.address)) {
+			return fail(409, {
+				values,
+				error: 'Ce restaurant est déjà dans notre liste ou déjà suggéré. Merci quand même !'
+			});
 		}
 
 		await deleteExpiredSuggestions();

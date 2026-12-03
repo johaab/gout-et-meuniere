@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Tabs from '#lib/components/Tabs.svelte';
-	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { statusLabels } from '#lib/labels.js';
@@ -125,30 +124,9 @@
 					{#each data.suggestions as s (s.id)}
 						<tr>
 							<td>{shortDate(s.date)}</td>
-							<td title={s.message ?? undefined}>{s.name}</td>
+							<td>{s.name}</td>
 							<td class="wide">{s.address}</td>
-							<td class="row-actions">
-								<a
-									class="icon-button"
-									href="/restaurants/new?{new URLSearchParams({
-										name: s.name,
-										address: s.address,
-										website: s.website ?? '',
-										suggestion: String(s.id)
-									})}"
-									aria-label="Créer la fiche de {s.name}"
-									title="Créer la fiche"><Icon name="plus" /></a
-								>
-								<ConfirmIconButton
-									icon="trash"
-									action="?/dismissSuggestion"
-									fields={{ id: s.id }}
-									label="Écarter {s.name}"
-									question="Écarter la suggestion « {s.name} » ?"
-									confirmLabel="Écarter"
-									danger
-								/>
-							</td>
+							<td class="row-actions">{@render open(`/admin/suggestions/${s.id}`, s.name)}</td>
 						</tr>
 					{/each}
 				</tbody>

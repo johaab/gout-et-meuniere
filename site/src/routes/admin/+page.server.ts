@@ -1,11 +1,11 @@
-import { asc, desc, eq } from 'drizzle-orm';
+import { asc, desc } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { ratingAverage } from '#lib/scores.js';
 import { member, restaurant, restaurantSuggestion, visit } from '#lib/server/db/schema.js';
 import { deleteExpiredSuggestions } from '#lib/server/suggestions.js';
 import { displayName } from '#lib/labels.js';
 import { adminCrumb } from '#lib/crumbs.js';
-import type { Actions, PageServerLoad } from './$types';
+import type { PageServerLoad } from './$types';
 
 const tabs = ['members', 'restaurants', 'visits', 'ratings', 'suggestions'] as const;
 
@@ -86,12 +86,4 @@ export const load: PageServerLoad = async ({ url }) => {
 			}))
 		)
 	};
-};
-
-export const actions: Actions = {
-	// Admins only (guarded for /admin in the hook).
-	dismissSuggestion: async ({ request }) => {
-		const id = Number((await request.formData()).get('id'));
-		await db.delete(restaurantSuggestion).where(eq(restaurantSuggestion.id, id));
-	}
 };

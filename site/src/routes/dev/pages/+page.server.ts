@@ -11,11 +11,12 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
 	const picked = devRoles.find((r) => r === url.searchParams.get('role'));
 	if (picked) cookies.set('dev_role', picked, { path: '/', httpOnly: true, sameSite: 'lax' });
 	const role = picked ?? devRoles.find((r) => r === cookies.get('dev_role')) ?? 'admin';
-	const [visits, restaurant, member, rating] = await Promise.all([
+	const [visits, restaurant, member, rating, suggestion] = await Promise.all([
 		db.query.visit.findMany({ columns: { id: true, status: true } }),
 		db.query.restaurant.findFirst({ columns: { id: true } }),
 		db.query.member.findFirst({ columns: { id: true } }),
-		db.query.rating.findFirst({ columns: { id: true } })
+		db.query.rating.findFirst({ columns: { id: true } }),
+		db.query.restaurantSuggestion.findFirst({ columns: { id: true } })
 	]);
 	const byStatus = (s: string) => visits.find((v) => v.status === s)?.id;
 	const visitPath = (s: string, suffix = '') =>
@@ -42,6 +43,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
 		{ title: 'Administration, visites', path: '/admin?tab=visits' },
 		{ title: 'Administration, avis', path: '/admin?tab=ratings' },
 		{ title: 'Administration, suggestions', path: '/admin?tab=suggestions' },
+		{ title: 'Suggestion (admin)', path: suggestion && `/admin/suggestions/${suggestion.id}` },
 		{ title: 'Membre', path: member && `/admin/members/${member.id}` },
 		{ title: 'Modifier le membre', path: member && `/admin/members/${member.id}/edit` },
 		{ title: 'Avis (admin)', path: rating && `/admin/ratings/${rating.id}` },
