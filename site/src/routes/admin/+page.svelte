@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tabs from '#lib/components/Tabs.svelte';
 	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -42,13 +43,7 @@
 		<h1>Administration</h1>
 	</header>
 
-	<nav class="tabs" aria-label="Sections">
-		{#each tabs as t (t.id)}
-			<a href="?tab={t.id}" aria-current={data.tab === t.id ? 'page' : undefined}>
-				{t.label}
-			</a>
-		{/each}
-	</nav>
+	<Tabs {tabs} current={data.tab} label="Sections" />
 
 	<section class="table-wrap">
 		{#if data.tab === 'members'}
@@ -188,26 +183,6 @@
 </main>
 
 <style>
-	.tabs {
-		display: flex;
-		flex-wrap: nowrap;
-		gap: 0;
-		border-bottom: 1px solid var(--line);
-	}
-	.tabs a {
-		display: flex;
-		align-items: center;
-		gap: var(--space-1);
-		min-height: var(--tap);
-		padding: 0 var(--space-2);
-		border-bottom: 2px solid transparent;
-		margin-bottom: -1px;
-	}
-	.tabs a[aria-current='page'] {
-		color: var(--accent);
-		border-bottom-color: var(--accent);
-		font-weight: 600;
-	}
 	/* Phones: secondary columns and tab counts hidden, long names cut with « … ». */
 	@media (max-width: 47.99rem) {
 		.wide {

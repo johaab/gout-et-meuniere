@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Breadcrumb from './Breadcrumb.svelte';
 	import { page } from '$app/state';
 
 	let { isAdmin, loggedIn }: { isAdmin: boolean; loggedIn: boolean } = $props();
@@ -44,31 +45,7 @@
 <header>
 	<div class="left">
 		<a class="brand" href="/">Goût&amp;Meunière</a>
-		{#if page.data.crumbs?.length}
-			<nav class="crumbs" aria-label="Fil d’Ariane">
-				<ol>
-					{#each page.data.crumbs as crumb, i (crumb.href)}
-						{#if i === page.data.crumbs.length - 1 && i > 1}
-							<!-- Phones, 3+ levels: "…" stands for the hidden steps and leads to the previous one. -->
-							<li class="ellipsis">
-								<a
-									href={page.data.crumbs[i - 1].href}
-									aria-label="Retour à {page.data.crumbs[i - 1].label}"
-									title={page.data.crumbs[i - 1].label}>…</a
-								>
-							</li>
-						{/if}
-						<li>
-							{#if i === page.data.crumbs.length - 1}
-								<span aria-current="page">{crumb.label}</span>
-							{:else}
-								<a href={crumb.href}>{crumb.label}</a>
-							{/if}
-						</li>
-					{/each}
-				</ol>
-			</nav>
-		{/if}
+		{#if page.data.crumbs?.length}<Breadcrumb crumbs={page.data.crumbs} />{/if}
 	</div>
 	<!-- Wide screens: inline links. Narrow screens: burger + side drawer. -->
 	<div class="right">
@@ -108,54 +85,6 @@
 		border-bottom: 1px solid var(--line);
 		background: var(--surface);
 	}
-	.crumbs {
-		min-width: 0;
-	}
-	.crumbs ol {
-		display: flex;
-		align-items: center;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		color: var(--muted);
-		white-space: nowrap;
-	}
-	.crumbs li {
-		display: flex;
-		min-width: 0;
-		flex-shrink: 0;
-	}
-	.crumbs li:last-child {
-		flex-shrink: 1;
-	}
-	.crumbs li::before {
-		content: '›';
-		padding: 0 var(--space-2);
-	}
-	.crumbs a,
-	.crumbs span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	.crumbs [aria-current] {
-		color: var(--ink);
-	}
-	.ellipsis {
-		display: none;
-		flex-shrink: 0; /* never clipped: only the current page's name may be cut */
-	}
-	/* Phones: brand › … › current page, or brand › parent › current page with 2 levels. */
-	@media (max-width: 47.99rem) {
-		.crumbs li:not(:last-child):not(:nth-last-child(2):first-child):not(.ellipsis) {
-			display: none;
-		}
-		.ellipsis {
-			display: flex;
-		}
-		.ellipsis a {
-			padding: 0 var(--space-1);
-		}
-	}
 	.right {
 		display: flex;
 		align-items: center;
@@ -174,6 +103,7 @@
 		color: var(--accent);
 	}
 	.left {
+		flex: 1;
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
