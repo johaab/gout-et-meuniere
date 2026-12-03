@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import Breadcrumb from './Breadcrumb.svelte';
 	import { page } from '$app/state';
 
@@ -6,7 +7,7 @@
 
 	const publicLinks = [
 		{ href: '/', label: 'Accueil' },
-		{ href: '/rankings', label: 'Le Perchomètre' },
+		{ href: '/rankings', label: 'Perchomètre' },
 		{ href: '/restaurants', label: 'Restaurants' }
 	];
 	const contact = { href: '/contact', label: 'Contact' };
@@ -21,6 +22,25 @@
 				]
 			: [...publicLinks, contact, { href: '/me', label: 'Se connecter' }]
 	);
+
+	// Inline menu only when it fits next to the brand (and a bit of breadcrumb), else the
+	// burger. Measured, never decided by screen width alone, so adding a link can't break it.
+	let compact = $state(false);
+	function fit(header: HTMLElement) {
+		void links; // measure again when the links change (login, admin)
+		const measure = async () => {
+			compact = false;
+			await tick();
+			const left = header.querySelector<HTMLElement>('.left')!;
+			const brand = header.querySelector<HTMLElement>('.brand')!;
+			const room = page.data.crumbs?.length ? 64 : 0; // at least "› …" of the breadcrumb
+			compact = left.clientWidth < brand.scrollWidth + room;
+		};
+		const observer = new ResizeObserver(() => measure());
+		observer.observe(header);
+		measure();
+		return () => observer.disconnect();
+	}
 
 	// <details> opens and closes without JavaScript; with JS we also close it on navigation.
 	let open = $state(false);
@@ -42,7 +62,7 @@
 	</ul>
 {/snippet}
 
-<header>
+<header class={[compact && 'compact']} {@attach fit}>
 	<div class="left">
 		<!-- Phones with a breadcrumb: the short form leaves it more room. -->
 		<a
@@ -55,7 +75,7 @@
 		</a>
 		{#if page.data.crumbs?.length}<Breadcrumb crumbs={page.data.crumbs} />{/if}
 	</div>
-	<!-- Wide screens: inline links. Narrow screens: burger + side drawer. -->
+	<!-- Inline links when they fit, else burger + side drawer. -->
 	<div class="right">
 		<nav class="inline" aria-label="Menu principal">{@render linkList()}</nav>
 		{#if isAdmin}
@@ -125,6 +145,7 @@
 	.short {
 		display: none;
 	}
+	/* Burger mode (phones, or not enough room): short brand when a breadcrumb is shown. */
 	@media (max-width: 47.99rem) {
 		.with-crumbs .full {
 			display: none;
@@ -132,6 +153,12 @@
 		.with-crumbs .short {
 			display: inline;
 		}
+	}
+	.compact .with-crumbs .full {
+		display: none;
+	}
+	.compact .with-crumbs .short {
+		display: inline;
 	}
 	details {
 		position: relative;
@@ -236,11 +263,13 @@
 		min-height: var(--tap);
 		padding: 0 var(--space-3);
 	}
+	/* Phones always use the burger (also before the page's script runs); wider screens
+	   show the inline menu unless the measurement says it doesn't fit. */
 	@media (min-width: 48rem) {
-		.inline {
+		header:not(.compact) .inline {
 			display: block;
 		}
-		details {
+		header:not(.compact) details {
 			display: none;
 		}
 	}

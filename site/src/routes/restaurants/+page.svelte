@@ -12,7 +12,7 @@
 <main class="page">
 	<header class="page-header">
 		<div class="title-row">
-			<h1>Restaurants</h1>
+			<h1>Les Restaurants</h1>
 			{#if data.loggedIn}<a
 					class="icon-button wide-only"
 					href="/restaurants/new"
