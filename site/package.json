@@ -22,7 +22,7 @@
 		"db:migrate:remote": "wrangler d1 migrations apply DB --remote",
 		"deploy": "wrangler deploy",
 		"test": "vitest run",
-		"check:layout": "node scripts/check-layout.mjs"
+		"check:layout": "node scripts/check-layout.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

@@ -22,7 +22,7 @@ for (const role of ['anon', 'member', 'admin']) {
 		const res = await page.goto('http://localhost:5173' + path, { waitUntil: 'networkidle' });
 		await page.waitForTimeout(300); // let the breadcrumb measure itself
 		const m = await page.evaluate(() => {
-			const over = (el) => (el ? el.scrollWidth - el.clientWidth : null);
+			const over = (el: Element | null) => (el ? el.scrollWidth - el.clientWidth : null);
 			const ol = document.querySelector('header nav[aria-label="Fil d’Ariane"] ol');
 			const tabs = document.querySelector('main nav[aria-label="Sections"]');
 			const header = document.querySelector('header');
@@ -41,7 +41,7 @@ for (const role of ['anon', 'member', 'admin']) {
 		});
 		const tabsOneLine = new Set(m.tabsTop).size <= 1;
 		console.log(
-			`${role.padEnd(6)} ${path.padEnd(24)} ${res.status()} page+${m.pageOverflow} header+${m.headerOverflow} crumbs+${m.crumbsOverflow} [${m.crumbs}]${m.tabsTop.length ? ` tabs+${m.tabsOverflow} oneLine=${tabsOneLine}` : ''}`
+			`${role.padEnd(6)} ${path.padEnd(24)} ${res?.status()} page+${m.pageOverflow} header+${m.headerOverflow} crumbs+${m.crumbsOverflow} [${m.crumbs}]${m.tabsTop.length ? ` tabs+${m.tabsOverflow} oneLine=${tabsOneLine}` : ''}`
 		);
 		await page.screenshot({ path: `${out}/${role}${path.replace(/[/?=]/g, '_')}.png` });
 	}
