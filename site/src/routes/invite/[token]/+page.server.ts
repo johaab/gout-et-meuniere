@@ -17,7 +17,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	const { guest, visit: v } = await invited(params.token);
 	const mine = v.ratings.find((r) => r.memberId === guest.id);
 	return {
-		crumbs: [{ href: url.pathname, label: 'Ton avis' }],
+		crumbs: [{ href: url.pathname, label: 'Mon avis' }],
 		guest: guest.nickname!,
 		visit: {
 			date: v.date,
