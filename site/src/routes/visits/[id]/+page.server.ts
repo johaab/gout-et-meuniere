@@ -119,7 +119,12 @@ export const actions: Actions = {
 	uninvite: async ({ params, locals, request }) => {
 		const v = await getVisit(params.id);
 		if (!canInvite(v, locals)) return fail(403, { error: 'Action non autorisée.' });
-		await removeInvite(v.id, Number((await request.formData()).get('guestId')));
+		const guestId = Number((await request.formData()).get('guestId'));
+		// Once they rated, a guest stays: their avis is part of the expected total.
+		if (v.ratings.some((r) => r.memberId === guestId)) {
+			return fail(409, { error: 'Cet invité a déjà donné son avis.' });
+		}
+		await removeInvite(v.id, guestId);
 	},
 	delete: async ({ params, locals }) => {
 		const v = await getVisit(params.id);

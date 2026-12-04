@@ -1,4 +1,4 @@
-import { error } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
 import { friesApply } from '#lib/enums.js';
 import { findInvite } from '#lib/server/guests.js';
 import { listDestinyAnswers, saveRating, toRatingValues } from '#lib/server/ratings.js';
@@ -33,7 +33,11 @@ export const load: PageServerLoad = async ({ params, url }) => {
 export const actions: Actions = {
 	default: async ({ params, request }) => {
 		const { guest, visit: v } = await invited(params.token);
-		if (v.status !== 'open') error(403, 'Cette visite n’est pas ouverte aux avis.');
+		if (v.status !== 'open') {
+			return fail(403, {
+				error: 'La visite vient d’être fermée, ton avis n’a pas pu être enregistré.'
+			});
+		}
 		return (await saveRating(v, guest.id, request)) ?? { saved: true };
 	}
 };

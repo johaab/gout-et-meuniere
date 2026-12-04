@@ -28,7 +28,9 @@
 	{submit}
 >
 	{#snippet notice()}
-		{#if form && 'saved' in form}
+		{#if form && 'error' in form}
+			<p class="alert" role="alert">{form.error}</p>
+		{:else if form && 'saved' in form}
 			<p class="card" role="status">
 				Merci {data.guest}&nbsp;! Ton avis est enregistré. Tu peux le modifier avec ce même lien
 				jusqu’à la fermeture de la visite.

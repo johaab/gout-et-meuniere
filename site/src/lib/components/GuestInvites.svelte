@@ -17,6 +17,7 @@
 
 	let linkFor = $derived(link && invited.find((g) => g.id === link.guestId));
 	let copied = $state(false);
+	let linkInput = $state<HTMLInputElement>();
 
 	// Phones: the share sheet (WhatsApp, Signal…). Elsewhere: copy to the clipboard.
 	async function send(url: string, nickname: string) {
@@ -25,8 +26,12 @@
 				.share({ title: `Ton avis sur Goût&Meunière, ${nickname}`, url })
 				.catch(() => {});
 		} else {
-			await navigator.clipboard.writeText(url);
-			copied = true;
+			try {
+				await navigator.clipboard.writeText(url);
+				copied = true;
+			} catch {
+				linkInput?.select(); // clipboard refused: select it for a manual copy
+			}
 		}
 	}
 </script>
@@ -38,6 +43,7 @@
 		<div class="card link" role="status">
 			<strong>Lien pour {linkFor.nickname}</strong>
 			<input
+				bind:this={linkInput}
 				readonly
 				value={link.url}
 				aria-label="Lien d’invitation"
@@ -69,16 +75,18 @@
 						<input type="hidden" name="guestId" value={g.id} />
 						<button class="secondary">Nouveau lien</button>
 					</form>
-					<ConfirmIconButton
-						icon="trash"
-						action="?/uninvite"
-						fields={{ guestId: g.id }}
-						label="Retirer {g.nickname}"
-						question="Retirer {g.nickname} de la visite ?"
-						detail="Son lien ne marchera plus. Un avis déjà donné reste."
-						confirmLabel="Retirer"
-						danger
-					/>
+					{#if !g.rated}
+						<ConfirmIconButton
+							icon="trash"
+							action="?/uninvite"
+							fields={{ guestId: g.id }}
+							label="Retirer {g.nickname}"
+							question="Retirer {g.nickname} de la visite ?"
+							detail="Son lien ne marchera plus. Un avis déjà donné reste."
+							confirmLabel="Retirer"
+							danger
+						/>
+					{/if}
 				</li>
 			{/each}
 		</ul>

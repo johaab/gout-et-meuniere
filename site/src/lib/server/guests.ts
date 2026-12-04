@@ -1,4 +1,5 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
+import { nicknameHolder } from './member.js';
 import { db } from './db/index.js';
 import { guestInvite, member } from './db/schema.js';
 import { nicknameSchema } from './validation.js';
@@ -26,16 +27,15 @@ export function newToken() {
 export async function findOrCreateGuest(raw: string) {
 	const parsed = nicknameSchema.safeParse(raw);
 	if (!parsed.success) return { error: parsed.error.issues[0].message };
-	const same = await db.query.member.findFirst({
-		where: sql`lower(${member.nickname}) = lower(${parsed.data})`
-	});
+	const same = await nicknameHolder(parsed.data);
 	if (same?.kind === 'member') return { error: 'Ce surnom est celui d’un membre.' };
 	if (same) return { id: same.id };
-	const [created] = await db
-		.insert(member)
-		.values({ nickname: parsed.data, kind: 'guest' })
-		.returning({ id: member.id });
-	return { id: created.id };
+	// Two invites at once: the second insert hits the unique nickname and reuses the first.
+	await db.insert(member).values({ nickname: parsed.data, kind: 'guest' }).onConflictDoNothing();
+	const created = await db.query.member.findFirst({ where: eq(member.nickname, parsed.data) });
+	return created?.kind === 'guest'
+		? { id: created.id }
+		: { error: 'Ce surnom est celui d’un membre.' };
 }
 
 /** Creates or renews a guest's link to a visit: the previous link stops working. */

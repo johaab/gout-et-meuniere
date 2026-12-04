@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { env } from 'cloudflare:workers';
-import { and, eq, ne, sql } from 'drizzle-orm';
+import { eq, isNotNull } from 'drizzle-orm';
 import { db } from './db/index.js';
 import { member } from './db/schema.js';
 import { nicknameSchema } from './validation.js';
@@ -33,14 +33,25 @@ export function currentMember(locals: App.Locals) {
 	return locals.member;
 }
 
+// SQLite's lower() only folds ASCII (« Élodie » ≠ « élodie »), so nicknames are compared here.
+export const nicknameKey = (s: string) => s.normalize('NFC').toLocaleLowerCase('fr');
+
+/** Whoever holds this nickname, ignoring case and accents' composition. Tables are small. */
+export async function nicknameHolder(nickname: string) {
+	const key = nicknameKey(nickname);
+	const all = await db.query.member.findMany({
+		columns: { id: true, nickname: true, kind: true },
+		where: isNotNull(member.nickname)
+	});
+	return all.find((m) => nicknameKey(m.nickname!) === key);
+}
+
 /** Validates and saves a nickname (unique, ignoring case). Returns an error message or null. */
 export async function saveNickname(memberId: number, raw: string) {
 	const parsed = nicknameSchema.safeParse(raw);
 	if (!parsed.success) return parsed.error.issues[0].message;
-	const taken = await db.query.member.findFirst({
-		where: and(sql`lower(${member.nickname}) = lower(${parsed.data})`, ne(member.id, memberId))
-	});
-	if (taken) return 'Ce surnom est déjà pris.';
+	const taken = await nicknameHolder(parsed.data);
+	if (taken && taken.id !== memberId) return 'Ce surnom est déjà pris.';
 	await db.update(member).set({ nickname: parsed.data }).where(eq(member.id, memberId));
 	return null;
 }
