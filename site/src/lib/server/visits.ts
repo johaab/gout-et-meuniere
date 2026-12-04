@@ -10,8 +10,9 @@ export async function getVisit(id: string) {
 		with: {
 			restaurant: true,
 			creator: { columns: { nickname: true } },
-			ratings: { with: { member: { columns: { nickname: true } } } },
-			attendees: { columns: { memberId: true }, with: { member: { columns: { nickname: true } } } }
+			ratings: { with: { member: { columns: { nickname: true, kind: true } } } },
+			attendees: { columns: { memberId: true }, with: { member: { columns: { nickname: true } } } },
+			guests: { columns: { memberId: true }, with: { member: { columns: { nickname: true } } } }
 		}
 	});
 	if (!found) error(404, 'Visite introuvable');
@@ -62,18 +63,18 @@ export async function visitErrors(
 	if (data.attendees.length) {
 		const known = await db.query.member.findMany({
 			columns: { id: true },
-			where: inArray(member.id, data.attendees)
+			where: and(inArray(member.id, data.attendees), eq(member.kind, 'member'))
 		});
 		if (known.length !== data.attendees.length) return { attendees: 'Membre inconnu.' };
 	}
 	return null;
 }
 
-/** Members with a nickname, for the attendees checkboxes. */
+/** Members with a nickname, for the attendees checkboxes (guests are invited apart). */
 export const listMembers = () =>
 	db.query.member.findMany({
 		columns: { id: true, nickname: true },
-		where: isNotNull(member.nickname),
+		where: and(isNotNull(member.nickname), eq(member.kind, 'member')),
 		orderBy: asc(member.nickname)
 	});
 

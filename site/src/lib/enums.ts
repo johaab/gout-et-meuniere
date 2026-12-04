@@ -1,4 +1,7 @@
 // Allowed values, shared by the DB schema, validation and the UI.
+// Guests: invited to rate one visit with a personal link, no email, no login.
+export const memberKinds = ['member', 'guest'] as const;
+
 export const visitStatuses = ['draft', 'open', 'closed'] as const;
 export const preparations = ['meuniere', 'fried', 'other'] as const;
 // Sauce on the fillets (one) vs sauces served apart, for dipping (several).

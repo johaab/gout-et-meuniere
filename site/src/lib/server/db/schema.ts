@@ -10,6 +10,7 @@ import {
 } from 'drizzle-orm/sqlite-core';
 import {
 	fishSauces,
+	memberKinds,
 	preparations,
 	starters,
 	visitStatuses,
@@ -30,8 +31,9 @@ const timestamps = {
 
 export const member = sqliteTable('member', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
-	email: text('email').notNull().unique(), // login only, never rendered
-	nickname: text('nickname').unique(), // public; null until set on /me
+	email: text('email').unique(), // login only, never rendered. Members only: guests have none
+	nickname: text('nickname').unique(), // public; null until set on /me (guests: set at creation)
+	kind: text('kind', { enum: memberKinds }).notNull().default('member'),
 	...timestamps
 });
 
@@ -98,6 +100,22 @@ export const visitAttendee = sqliteTable(
 	(t) => [primaryKey({ columns: [t.visitId, t.memberId] })]
 );
 
+// A guest's personal link to rate one visit. Only the token's hash is stored.
+export const guestInvite = sqliteTable(
+	'guest_invite',
+	{
+		visitId: integer('visit_id')
+			.notNull()
+			.references(() => visit.id, { onDelete: 'cascade' }),
+		memberId: integer('member_id')
+			.notNull()
+			.references(() => member.id, { onDelete: 'cascade' }),
+		tokenHash: text('token_hash').notNull().unique(),
+		...timestamps
+	},
+	(t) => [primaryKey({ columns: [t.visitId, t.memberId] })]
+);
+
 // Answers to "did the perch fulfil their destiny?", shown in `position` order.
 export const destinyAnswer = sqliteTable('destiny_answer', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
@@ -143,11 +161,16 @@ export const visitRelations = relations(visit, ({ one, many }) => ({
 	restaurant: one(restaurant, { fields: [visit.restaurantId], references: [restaurant.id] }),
 	creator: one(member, { fields: [visit.createdBy], references: [member.id] }),
 	ratings: many(rating),
-	attendees: many(visitAttendee)
+	attendees: many(visitAttendee),
+	guests: many(guestInvite)
 }));
 export const visitAttendeeRelations = relations(visitAttendee, ({ one }) => ({
 	visit: one(visit, { fields: [visitAttendee.visitId], references: [visit.id] }),
 	member: one(member, { fields: [visitAttendee.memberId], references: [member.id] })
+}));
+export const guestInviteRelations = relations(guestInvite, ({ one }) => ({
+	visit: one(visit, { fields: [guestInvite.visitId], references: [visit.id] }),
+	member: one(member, { fields: [guestInvite.memberId], references: [member.id] })
 }));
 export const ratingRelations = relations(rating, ({ one }) => ({
 	visit: one(visit, { fields: [rating.visitId], references: [visit.id] }),

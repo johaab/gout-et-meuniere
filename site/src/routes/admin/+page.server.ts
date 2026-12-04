@@ -3,7 +3,7 @@ import { db } from '#lib/server/db/index.js';
 import { ratingAverage } from '#lib/scores.js';
 import { member, restaurant, restaurantSuggestion, visit } from '#lib/server/db/schema.js';
 import { deleteExpiredSuggestions } from '#lib/server/suggestions.js';
-import { displayName } from '#lib/labels.js';
+import { displayName, expectedRatings } from '#lib/labels.js';
 import { adminCrumb } from '#lib/crumbs.js';
 import type { PageServerLoad } from './$types';
 
@@ -33,8 +33,9 @@ export const load: PageServerLoad = async ({ url }) => {
 					with: {
 						restaurant: { columns: { name: true } },
 						creator: { columns: { nickname: true } },
-						ratings: { with: { member: { columns: { nickname: true } } } },
-						attendees: { columns: { memberId: true } }
+						ratings: { with: { member: { columns: { nickname: true, kind: true } } } },
+						attendees: { columns: { memberId: true } },
+						guests: { columns: { memberId: true } }
 					}
 				})
 			: [],
@@ -48,8 +49,8 @@ export const load: PageServerLoad = async ({ url }) => {
 		tab,
 		members: members.map((c) => ({
 			id: c.id,
-			nickname: displayName(c.nickname),
-			email: c.email,
+			nickname: displayName(c.nickname, c.kind),
+			email: c.email ?? 'Invité, sans email',
 			ratings: c.ratings.length
 		})),
 		restaurants: restaurants.map((r) => ({
@@ -65,7 +66,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			status: v.status,
 			creator: displayName(v.creator.nickname),
 			ratings: v.ratings.length,
-			expected: v.attendees.length
+			expected: expectedRatings(v)
 		})),
 		suggestions: suggestions.map((s) => ({
 			id: s.id,
@@ -81,7 +82,7 @@ export const load: PageServerLoad = async ({ url }) => {
 				visitId: v.id,
 				date: v.date,
 				restaurant: v.restaurant.name,
-				member: displayName(r.member.nickname),
+				member: displayName(r.member.nickname, r.member.kind),
 				average: ratingAverage(r)
 			}))
 		)

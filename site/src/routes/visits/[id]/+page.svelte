@@ -6,6 +6,7 @@
 	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
+	import GuestInvites from '#lib/components/GuestInvites.svelte';
 	import {
 		describe,
 		dipSauceLabels,
@@ -87,7 +88,7 @@
 			</form>
 		{/if}
 	</div>
-	{#if form?.error}<p class="alert" role="alert">{form.error}</p>{/if}
+	{#if form && 'error' in form}<p class="alert" role="alert">{form.error}</p>{/if}
 
 	<div class="columns">
 		<section>
@@ -157,6 +158,15 @@
 					</p>
 				{/if}
 			</section>
+
+			{#if data.guests}
+				<GuestInvites
+					invited={data.guests.invited}
+					known={data.guests.known}
+					link={form && 'link' in form ? form.link : undefined}
+					error={form && 'guestError' in form ? form.guestError : undefined}
+				/>
+			{/if}
 		</div>
 	</div>
 	<ActionBar>{@render pageActions(true)}</ActionBar>

@@ -27,13 +27,13 @@ export const load: PageServerLoad = async ({ params }) => {
 	const attending = await db.query.visitAttendee.findFirst({
 		where: eq(visitAttendee.memberId, found.id)
 	});
-	const name = displayName(found.nickname);
+	const name = displayName(found.nickname, found.kind);
 	return {
 		crumbs: [adminCrumb(), { href: `/admin/members/${found.id}`, label: name }],
 		member: {
 			id: found.id,
 			name,
-			email: found.email,
+			email: found.email ?? 'Invité, sans email',
 			since: found.createdAt.toISOString().slice(0, 10)
 		},
 		// Only someone with no ratings and no visits; they come back on their next login if still allowed.

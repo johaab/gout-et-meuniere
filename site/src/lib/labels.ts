@@ -93,6 +93,10 @@ export const formatDate = (isoDate: string) =>
 		year: 'numeric'
 	});
 
+/** Ratings expected: attendees plus invited guests, or 0 (unknown) when no attendees are listed. */
+export const expectedRatings = (v: { attendees: unknown[]; guests: unknown[] }) =>
+	v.attendees.length ? v.attendees.length + v.guests.length : 0;
+
 /** "2 avis", or "2 / 5 avis" when attendees are known. */
 export const ratingCount = (ratings: number, expected: number) =>
 	expected ? `${ratings} / ${expected} avis` : `${ratings} avis`;
@@ -132,4 +136,5 @@ export const mapsUrl = (name: string, address: string) =>
 	`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}, ${address}`)}`;
 
 /** Public name of a member, before they picked a nickname. */
-export const displayName = (nickname: string | null) => nickname ?? 'Sans surnom';
+export const displayName = (nickname: string | null, kind = 'member') =>
+	(nickname ?? 'Sans surnom') + (kind === 'guest' ? ' (invité)' : '');

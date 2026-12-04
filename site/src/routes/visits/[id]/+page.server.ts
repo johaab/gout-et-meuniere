@@ -5,7 +5,8 @@ import { visit } from '#lib/server/db/schema.js';
 import { getVisit } from '#lib/server/visits.js';
 import { canManage, assertVisible, canRate } from '#lib/server/rules.js';
 import { currentMember } from '#lib/server/member.js';
-import { displayName } from '#lib/labels.js';
+import { displayName, expectedRatings } from '#lib/labels.js';
+import { findOrCreateGuest, listGuests, removeInvite, renewInvite } from '#lib/server/guests.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
 import { ratingAverage } from '#lib/scores.js';
@@ -14,10 +15,19 @@ import { ratingAverage } from '#lib/scores.js';
 const canDelete = (v: Awaited<ReturnType<typeof getVisit>>, locals: App.Locals) =>
 	(v.status === 'draft' && canManage(v, locals)) || (locals.isAdmin && v.ratings.length === 0);
 
+// Guests are invited by the visit's manager, until it closes.
+const canInvite = (v: Awaited<ReturnType<typeof getVisit>>, locals: App.Locals) =>
+	v.status !== 'closed' && canManage(v, locals);
+
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
 	assertVisible(v, locals);
 	const me = currentMember(locals).id;
+	const invited = v.guests.map((g) => ({
+		id: g.memberId,
+		nickname: g.member.nickname!, // guests always have one
+		rated: v.ratings.some((r) => r.memberId === g.memberId)
+	}));
 	return {
 		crumbs: visitCrumbs(v),
 		// Explicit fields: nothing else from the rows reaches the browser.
@@ -51,15 +61,29 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 								average: ratingAverage(r),
 								wouldReturn: r.wouldReturn
 							}
-						: { id: r.id, nickname: r.member.nickname, mine: false }
+						: { id: r.id, nickname: displayName(r.member.nickname, r.member.kind), mine: false }
 				)
 				.sort((a, b) => Number(b.mine) - Number(a.mine)),
-			expected: v.attendees.length,
-			// Attendees who haven't rated yet
-			waiting: v.attendees
-				.filter((a) => !v.ratings.some((r) => r.memberId === a.memberId))
-				.map((a) => ({ id: a.memberId, nickname: a.member.nickname }))
+			expected: expectedRatings(v),
+			// Attendees and guests who haven't rated yet
+			waiting: [
+				...v.attendees
+					.filter((a) => !v.ratings.some((r) => r.memberId === a.memberId))
+					.map((a) => ({ id: a.memberId, nickname: displayName(a.member.nickname) })),
+				...invited
+					.filter((g) => !g.rated)
+					.map((g) => ({ id: g.id, nickname: displayName(g.nickname, 'guest') }))
+			]
 		},
+		// Managers only: who is invited, and past guests to pick from.
+		guests: canInvite(v, locals)
+			? {
+					invited,
+					known: (await listGuests())
+						.filter((g) => !invited.some((i) => i.id === g.id))
+						.map((g) => g.nickname!)
+				}
+			: null,
 		canManage: canManage(v, locals),
 		canRate: canRate(v, me),
 		deletable: canDelete(v, locals)
@@ -77,6 +101,25 @@ export const actions: Actions = {
 			(to === 'open' && v.status === 'closed' && locals.isAdmin);
 		if (!allowed) return fail(403, { error: 'Action non autorisée.' });
 		await db.update(visit).set({ status: to }).where(eq(visit.id, v.id));
+	},
+	// Invites a past or new guest, or renews a guest's link: returns the link, shown once.
+	invite: async ({ params, locals, request, url }) => {
+		const v = await getVisit(params.id);
+		if (!canInvite(v, locals)) return fail(403, { error: 'Action non autorisée.' });
+		const data = await request.formData();
+		const guestId = Number(data.get('guestId'));
+		const guest = guestId
+			? v.guests.find((g) => g.memberId === guestId) && { id: guestId }
+			: await findOrCreateGuest(String(data.get('nickname') ?? ''));
+		if (!guest) return fail(404, { error: 'Invité introuvable.' });
+		if ('error' in guest) return fail(400, { guestError: guest.error });
+		const token = await renewInvite(v.id, guest.id);
+		return { link: { guestId: guest.id, url: `${url.origin}/invite/${token}` } };
+	},
+	uninvite: async ({ params, locals, request }) => {
+		const v = await getVisit(params.id);
+		if (!canInvite(v, locals)) return fail(403, { error: 'Action non autorisée.' });
+		await removeInvite(v.id, Number((await request.formData()).get('guestId')));
 	},
 	delete: async ({ params, locals }) => {
 		const v = await getVisit(params.id);
