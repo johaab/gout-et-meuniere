@@ -11,6 +11,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	});
 	return {
 		crumbs: [restaurantsCrumb],
+		description: 'Les restaurants qui servent des filets de perche à midi autour de Lausanne.',
 		restaurants: restaurants.map((r) => ({
 			id: r.id,
 			name: r.name,

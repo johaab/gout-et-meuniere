@@ -13,6 +13,7 @@ declare global {
 	namespace App {
 		interface PageData {
 			crumbs?: import('#lib/crumbs.js').Crumb[];
+			description?: string; // public pages: shown by search engines and link previews
 		}
 		interface Locals {
 			member: Member | null; // set on protected routes only

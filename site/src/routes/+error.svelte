@@ -3,6 +3,8 @@
 	import { page } from '$app/state';
 </script>
 
+<svelte:head><meta name="robots" content="noindex" /></svelte:head>
+
 <main class="centered-page">
 	<p class="code">{page.status}</p>
 	{#if page.status === 404}

@@ -14,6 +14,8 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => ({
 	crumbs: [restaurantsCrumb, { href: '/restaurants/suggest', label: 'Suggérer un restaurant' }],
+	description:
+		'Tu connais un restaurant qui sert des filets de perche à midi autour de Lausanne\u00a0? Dis-le-nous.',
 	sitekey: turnstileSitekey()
 });
 
