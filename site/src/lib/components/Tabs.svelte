@@ -28,6 +28,7 @@
 		};
 		const observer = new ResizeObserver(() => measure());
 		observer.observe(nav);
+		document.fonts.ready.then(measure); // the web font changes the widths
 		return () => observer.disconnect();
 	}
 </script>

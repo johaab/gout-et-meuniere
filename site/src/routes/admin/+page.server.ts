@@ -47,12 +47,17 @@ export const load: PageServerLoad = async ({ url }) => {
 	return {
 		crumbs: [adminCrumb()],
 		tab,
-		members: members.map((c) => ({
-			id: c.id,
-			nickname: displayName(c.nickname, c.kind),
-			email: c.email ?? 'Invité, sans email',
-			ratings: c.ratings.length
-		})),
+		members: members
+			.filter((c) => c.kind === 'member')
+			.map((c) => ({
+				id: c.id,
+				nickname: displayName(c.nickname),
+				email: c.email,
+				ratings: c.ratings.length
+			})),
+		guests: members
+			.filter((c) => c.kind === 'guest')
+			.map((c) => ({ id: c.id, nickname: displayName(c.nickname), ratings: c.ratings.length })),
 		restaurants: restaurants.map((r) => ({
 			id: r.id,
 			name: r.name,
