@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import { dev } from '$app/env';
 import { db } from '#lib/server/db/index.js';
 import { devRoles } from '#lib/dev.js';
+import { findOrCreateGuest, renewInvite } from '#lib/server/guests.js';
 import type { PageServerLoad } from './$types';
 
 // Dev-only gallery of every page, to check the UI without clicking around.
@@ -21,6 +22,11 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
 	const byStatus = (s: string) => visits.find((v) => v.status === s)?.id;
 	const visitPath = (s: string, suffix = '') =>
 		byStatus(s) ? `/visits/${byStatus(s)}${suffix}` : undefined;
+	// Links are stored hashed: a test guest gets a fresh one to the open visit on each load.
+	const openVisit = byStatus('open');
+	const guest = openVisit ? await findOrCreateGuest('Invité test') : undefined;
+	const invitePath =
+		openVisit && guest?.id ? `/invite/${await renewInvite(openVisit, guest.id)}` : undefined;
 	const pages: { title: string; path: string | undefined }[] = [
 		{ title: 'Accueil', path: '/' },
 		{ title: 'Le Perchomètre', path: '/rankings' },
@@ -32,6 +38,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
 		{ title: 'Brouillon', path: visitPath('draft') },
 		{ title: 'Modifier la visite', path: visitPath('open', '/edit') },
 		{ title: 'Mon avis', path: visitPath('open', '/rating') },
+		{ title: 'Avis d’un invité (lien personnel)', path: invitePath },
 		{ title: 'Restaurants', path: '/restaurants' },
 		{ title: 'Restaurant', path: restaurant && `/restaurants/${restaurant.id}` },
 		{ title: 'Suggérer un restaurant', path: '/restaurants/suggest' },
