@@ -8,14 +8,14 @@
 	let { data }: PageProps = $props();
 
 	const tabs = [
-		{ id: 'members', label: 'Membres' },
+		{ id: 'members', label: 'Membres et invités', short: 'Membres' },
 		{ id: 'restaurants', label: 'Restaurants' },
 		{ id: 'visits', label: 'Visites' },
 		{ id: 'ratings', label: 'Avis' },
 		{ id: 'suggestions', label: 'Suggestions' }
 	];
 	const words = {
-		members: ['membre', 'membres'],
+		members: ['membre ou invité', 'membres et invités'],
 		restaurants: ['restaurant', 'restaurants'],
 		visits: ['visite', 'visites'],
 		ratings: ['avis', 'avis'],

@@ -1,17 +1,41 @@
 <script lang="ts">
+	import { tick } from 'svelte';
+
 	// Tabs on one line whatever their number: they share the width and shrink together,
-	// with smaller text on phones and a clean "…" cut if a label still doesn't fit.
+	// with smaller text on phones. Tabs with a `short` name use it when the full names
+	// don't fit (measured, never guessed), and a clean "…" cut is the last resort.
 	let {
 		tabs,
 		current,
 		label
-	}: { tabs: { id: string; label: string }[]; current: string; label: string } = $props();
+	}: {
+		tabs: { id: string; label: string; short?: string }[];
+		current: string;
+		label: string;
+	} = $props();
+
+	let useShort = $state(false);
+	let measuring = $state(false); // natural widths: nothing shrinks while measuring
+
+	function fit(nav: HTMLElement) {
+		const measure = async () => {
+			useShort = false;
+			measuring = true;
+			await tick();
+			const tooLong = nav.scrollWidth > nav.clientWidth;
+			measuring = false;
+			useShort = tooLong;
+		};
+		const observer = new ResizeObserver(() => measure());
+		observer.observe(nav);
+		return () => observer.disconnect();
+	}
 </script>
 
-<nav aria-label={label}>
+<nav aria-label={label} class={[measuring && 'measuring']} {@attach fit}>
 	{#each tabs as t (t.id)}
 		<a href="?tab={t.id}" aria-current={t.id === current ? 'page' : undefined} title={t.label}>
-			<span>{t.label}</span>
+			<span>{useShort ? (t.short ?? t.label) : t.label}</span>
 		</a>
 	{/each}
 </nav>
@@ -32,6 +56,9 @@
 		border-bottom: 2px solid transparent;
 		margin-bottom: -1px;
 		white-space: nowrap;
+	}
+	.measuring a {
+		flex-shrink: 0;
 	}
 	span {
 		overflow: hidden;
