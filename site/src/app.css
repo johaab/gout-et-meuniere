@@ -268,6 +268,7 @@ button.danger {
 /* Modules */
 .card {
 	display: grid;
+	align-content: start; /* a taller card in the row must not stretch the lines */
 	gap: var(--space-1);
 	background: var(--surface);
 	border: 1px solid var(--line);
