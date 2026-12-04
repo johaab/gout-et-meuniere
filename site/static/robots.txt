@@ -1,3 +1,9 @@
-# allow crawling everything by default
 User-agent: *
-Disallow:
+Disallow: /visits
+Disallow: /me
+Disallow: /admin
+Disallow: /dev
+Disallow: /restaurants/
+Allow: /restaurants/suggest
+
+Sitemap: https://goutetmeuniere.ch/sitemap.xml
