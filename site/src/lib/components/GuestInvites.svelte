@@ -33,10 +33,6 @@
 
 <section>
 	<h2>Invités</h2>
-	<p class="hint">
-		Un invité donne son avis avec un lien personnel, sans compte. Le lien marche tant que la visite
-		est ouverte.
-	</p>
 
 	{#if link && linkFor}
 		<div class="card link" role="status">
