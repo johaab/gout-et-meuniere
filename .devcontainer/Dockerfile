@@ -17,10 +17,7 @@ RUN arch="$(dpkg --print-architecture)" \
 RUN corepack enable && npm install -g @anthropic-ai/claude-code
 
 # System libraries for the headless Chromium used by `pnpm check:layout` (site/).
-# Nimbus Sans: free Helvetica clone, so screenshots and generated images look like the site on Apple devices.
-RUN npx -y playwright@1.65.1 install-deps chromium \
-    && apt-get install -y --no-install-recommends fonts-urw-base35 \
-    && rm -rf /var/lib/apt/lists/*
+RUN npx -y playwright@1.65.1 install-deps chromium && rm -rf /var/lib/apt/lists/*
 
 # Pre-create volume targets so Docker initialises the named volumes owned by node.
 RUN mkdir -p /home/node/.claude /home/node/.secrets \

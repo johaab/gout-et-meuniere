@@ -31,7 +31,8 @@
 
 body {
 	margin: 0;
-	font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+	font-family:
+		'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif; /* Inter: served by the site, same on every device */
 	font-size: var(--text-base);
 	line-height: 1.5;
 	background: var(--bg);

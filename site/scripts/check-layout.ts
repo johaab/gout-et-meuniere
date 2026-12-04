@@ -19,7 +19,8 @@ for (const role of ['anon', 'member', 'admin']) {
 	await ctx.addCookies([{ name: 'dev_role', value: role, domain: 'localhost', path: '/' }]);
 	const page = await ctx.newPage();
 	for (const path of pages) {
-		const res = await page.goto('http://localhost:5173' + path, { waitUntil: 'networkidle' });
+		const res = await page.goto('http://localhost:5173' + path, { waitUntil: 'load' });
+		await page.evaluate(() => document.fonts.ready); // Turnstile keeps the network busy
 		await page.waitForTimeout(300); // let the breadcrumb measure itself
 		const m = await page.evaluate(() => {
 			const over = (el: Element | null) => (el ? el.scrollWidth - el.clientWidth : null);
