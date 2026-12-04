@@ -122,6 +122,9 @@
 	.link {
 		border-color: var(--accent);
 	}
+	ul {
+		grid-template-columns: 1fr; /* one guest per row, full width */
+	}
 	.guest {
 		display: flex;
 		align-items: center;
@@ -133,5 +136,6 @@
 	}
 	button {
 		justify-self: start;
+		white-space: nowrap;
 	}
 </style>
