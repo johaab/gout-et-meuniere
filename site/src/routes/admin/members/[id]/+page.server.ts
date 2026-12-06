@@ -1,5 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { promoteGuest } from '#lib/server/guests.js';
+import { awaitingAccess } from '#lib/server/todo.js';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { member, rating, visit, visitAttendee } from '#lib/server/db/schema.js';
@@ -37,7 +38,8 @@ export const load: PageServerLoad = async ({ params }) => {
 			email: found.email ?? 'Invité, sans email',
 			guest: found.kind === 'guest',
 			nickname: displayName(found.nickname),
-			since: found.createdAt.toISOString().slice(0, 10)
+			since: found.createdAt.toISOString().slice(0, 10),
+			awaitingAccess: awaitingAccess(found) // not in MEMBER_EMAILS yet
 		},
 		// Only someone with no ratings and no visits; they come back on their next login if still allowed.
 		deletable: found.ratings.length === 0 && visits.length === 0 && !attending,

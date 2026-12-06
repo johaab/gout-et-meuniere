@@ -45,11 +45,23 @@
 	</header>
 
 	{#if form?.promoted}
-		<p class={form.notAllowedYet ? 'alert' : 'card'} role="status">
-			{form.notAllowedYet
-				? 'Ajouté comme membre. Ajoute encore son e-mail à MEMBER_EMAILS pour qu’il puisse se connecter.'
-				: 'Ajouté comme membre. Sa première connexion retrouvera son surnom et ses avis.'}
+		<p class="card" role="status">
+			Ajouté comme membre.
+			{form.notAllowedYet ? '' : 'Sa première connexion retrouvera son surnom et ses avis.'}
 		</p>
+	{/if}
+
+	{#if data.member.awaitingAccess}
+		<section>
+			<h2>Action requise</h2>
+			<div class="card todo">
+				<strong><span class="dot" aria-hidden="true"></span>Accès à ajouter</strong>
+				<p>
+					Son e-mail n’est pas encore dans MEMBER_EMAILS, il ne peut donc pas se connecter. Ajoute
+					{data.member.email} à ce secret GitHub, puis relance les workflows infra et site.
+				</p>
+			</div>
+		</section>
 	{/if}
 
 	<section>
@@ -127,5 +139,20 @@
 <style>
 	.comment {
 		font-style: italic;
+	}
+	.todo {
+		border-color: var(--accent);
+	}
+	.todo p {
+		margin: 0;
+	}
+	.dot {
+		display: inline-block;
+		width: 0.5rem;
+		height: 0.5rem;
+		margin-right: var(--space-2);
+		border-radius: 50%;
+		background: var(--accent);
+		vertical-align: middle;
 	}
 </style>
