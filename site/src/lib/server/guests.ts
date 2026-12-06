@@ -82,7 +82,7 @@ export async function promoteGuest(guestId: number, rawEmail: string) {
 	if (!parsed.success) return { error: parsed.error.issues[0].message };
 	const email = parsed.data;
 	const guest = await db.query.member.findFirst({ where: eq(member.id, guestId) });
-	if (guest?.kind !== 'guest') return { error: 'Seul un invité peut passer membre.' };
+	if (guest?.kind !== 'guest') return { error: 'Seul un invité peut être ajouté comme membre.' };
 
 	const existing = await db.query.member.findFirst({ where: eq(member.email, email) });
 	if (existing) {

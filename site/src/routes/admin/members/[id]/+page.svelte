@@ -17,11 +17,11 @@
 	{#if data.member.guest}
 		<button
 			class="icon-button"
-			aria-label="Passer membre"
-			title="Passer membre"
+			aria-label="Ajouter comme membre"
+			title="Ajouter comme membre"
 			onclick={() => promoteDialog?.showModal()}
 		>
-			<Icon name="user-plus" />{#if bar}<span>Passer membre</span>{/if}
+			<Icon name="user-plus" />{#if bar}<span>Ajouter comme membre</span>{/if}
 		</button>
 	{/if}
 	<EditLink
@@ -47,8 +47,8 @@
 	{#if form?.promoted}
 		<p class={form.notAllowedYet ? 'alert' : 'card'} role="status">
 			{form.notAllowedYet
-				? 'Passé membre. Ajoute encore son e-mail à MEMBER_EMAILS pour qu’il puisse se connecter.'
-				: 'Passé membre. Sa première connexion retrouvera son surnom et ses avis.'}
+				? 'Ajouté comme membre. Ajoute encore son e-mail à MEMBER_EMAILS pour qu’il puisse se connecter.'
+				: 'Ajouté comme membre. Sa première connexion retrouvera son surnom et ses avis.'}
 		</p>
 	{/if}
 
@@ -95,7 +95,9 @@
 						if (result.type === 'success') promoteDialog?.close();
 					}}
 			>
-				<p id="promote-title"><strong>Passer {data.member.nickname} membre&nbsp;?</strong></p>
+				<p id="promote-title">
+					<strong>Ajouter {data.member.nickname} comme membre&nbsp;?</strong>
+				</p>
 				<p class="hint">Même surnom, mêmes avis. Il se connectera avec cet e-mail.</p>
 				<label>
 					E-mail
@@ -111,7 +113,7 @@
 				</label>
 				{#if form?.error}<p id="promote-error" class="error">{form.error}</p>{/if}
 				<div class="actions">
-					<button>Passer membre</button>
+					<button>Ajouter comme membre</button>
 					<button class="secondary" type="button" onclick={() => promoteDialog?.close()}>
 						Annuler
 					</button>
