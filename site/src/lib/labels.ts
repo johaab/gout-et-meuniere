@@ -55,7 +55,7 @@ export const wouldReturnLabels: Record<(typeof wouldReturnAnswers)[number], stri
 // Each score: a short title and the points it covers.
 export const scoreLabels = {
 	fish: { label: 'Filets de perche', points: ['Fraîcheur', 'Cuisson', 'Texture', 'Goût'] },
-	fries: { label: 'Frites', points: ['Cuisson', 'Croustillant', 'Épices'] },
+	fries: { label: 'Frites', points: ['Cuisson', 'Croustillant', 'Assaisonnement'] },
 	sides: {
 		label: 'Autres accompagnements',
 		points: ['Sauce', 'Légumes', 'Équilibre de l’assiette']
