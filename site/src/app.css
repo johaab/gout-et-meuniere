@@ -84,8 +84,8 @@ p {
    between page blocks (header, sections, cards, forms, alerts)  --space-5
    inside a block (title to content, field to field)               --space-3 / --space-4
    inside a field (label to input)                                 --space-1
-   The action bar's spacer (aria-hidden) is not a block. */
-.page > * + *:not([aria-hidden='true']) {
+   The action bar's spacer (aria-hidden) and dialogs are not blocks. */
+.page > * + *:not([aria-hidden='true'], dialog) {
 	margin-top: var(--space-5);
 }
 .page section {
@@ -400,4 +400,22 @@ fieldset:disabled label {
 	border-radius: var(--radius);
 	background: color-mix(in srgb, var(--danger) 6%, var(--bg)); /* cream with a hint of red */
 	color: var(--danger);
+}
+
+/* Dialogs (confirmations, small forms): a card over a dimmed page. */
+dialog {
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: var(--space-4);
+	max-width: min(24rem, 90vw);
+	margin: auto; /* centred, whatever page spacing applies to its place */
+	white-space: normal;
+	display: none;
+}
+dialog[open] {
+	display: grid;
+	gap: var(--space-2);
+}
+dialog::backdrop {
+	background: var(--backdrop);
 }

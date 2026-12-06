@@ -61,21 +61,6 @@
 </dialog>
 
 <style>
-	dialog {
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		padding: var(--space-4);
-		max-width: min(24rem, 90vw);
-		white-space: normal;
-		display: none;
-	}
-	dialog[open] {
-		display: grid;
-		gap: var(--space-2);
-	}
-	dialog::backdrop {
-		background: var(--backdrop);
-	}
 	form {
 		margin-top: var(--space-3);
 	}

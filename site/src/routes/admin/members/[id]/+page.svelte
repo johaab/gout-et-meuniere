@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import Icon from '#lib/components/Icon.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import VisitCards from '#lib/components/VisitCards.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
@@ -9,9 +10,20 @@
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+	let promoteDialog = $state<HTMLDialogElement>();
 </script>
 
 {#snippet pageActions(bar: boolean)}
+	{#if data.member.guest}
+		<button
+			class="icon-button"
+			aria-label="Passer membre"
+			title="Passer membre"
+			onclick={() => promoteDialog?.showModal()}
+		>
+			<Icon name="user-plus" />{#if bar}<span>Passer membre</span>{/if}
+		</button>
+	{/if}
 	<EditLink
 		href="/admin/members/{data.member.id}/edit"
 		label={data.member.name}
@@ -40,32 +52,6 @@
 		</p>
 	{/if}
 
-	{#if data.member.guest}
-		<section>
-			<h2>Passer membre</h2>
-			<p class="hint">
-				Son compte devient celui d’un membre&nbsp;: même surnom, mêmes avis. Il se connecte ensuite
-				avec cet e-mail.
-			</p>
-			<form method="POST" action="?/promote" class="stack" use:enhance>
-				<label>
-					E-mail
-					<input
-						name="email"
-						type="email"
-						required
-						autocomplete="off"
-						value={form?.email ?? ''}
-						aria-invalid={form?.error ? 'true' : undefined}
-						aria-describedby={form?.error ? 'promote-error' : undefined}
-					/>
-				</label>
-				{#if form?.error}<p id="promote-error" class="error">{form.error}</p>{/if}
-				<button class="secondary">Passer membre</button>
-			</form>
-		</section>
-	{/if}
-
 	<section>
 		<h2>Avis</h2>
 		{#if data.ratings.length}
@@ -88,11 +74,51 @@
 		<ListCount count={data.ratings.length} one="avis" many="avis" />
 	</section>
 
-	<section>
-		<h2>Visites créées</h2>
-		<VisitCards visits={data.visits} />
-		<ListCount count={data.visits.length} one="visite" many="visites" />
-	</section>
+	<!-- Guests can't create visits. -->
+	{#if !data.member.guest}
+		<section>
+			<h2>Visites créées</h2>
+			<VisitCards visits={data.visits} />
+			<ListCount count={data.visits.length} one="visite" many="visites" />
+		</section>
+	{/if}
+	{#if data.member.guest}
+		<!-- Stays open on an error, closes once promoted. -->
+		<dialog bind:this={promoteDialog} aria-labelledby="promote-title">
+			<form
+				method="POST"
+				action="?/promote"
+				class="stack"
+				use:enhance={() =>
+					async ({ result, update }) => {
+						await update({ reset: false });
+						if (result.type === 'success') promoteDialog?.close();
+					}}
+			>
+				<p id="promote-title"><strong>Passer {data.member.nickname} membre&nbsp;?</strong></p>
+				<p class="hint">Même surnom, mêmes avis. Il se connectera avec cet e-mail.</p>
+				<label>
+					E-mail
+					<input
+						name="email"
+						type="email"
+						required
+						autocomplete="off"
+						value={form?.email ?? ''}
+						aria-invalid={form?.error ? 'true' : undefined}
+						aria-describedby={form?.error ? 'promote-error' : undefined}
+					/>
+				</label>
+				{#if form?.error}<p id="promote-error" class="error">{form.error}</p>{/if}
+				<div class="actions">
+					<button>Passer membre</button>
+					<button class="secondary" type="button" onclick={() => promoteDialog?.close()}>
+						Annuler
+					</button>
+				</div>
+			</form>
+		</dialog>
+	{/if}
 	<ActionBar>{@render pageActions(true)}</ActionBar>
 </main>
 

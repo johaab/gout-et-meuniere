@@ -36,6 +36,7 @@ export const load: PageServerLoad = async ({ params }) => {
 			name,
 			email: found.email ?? 'Invité, sans email',
 			guest: found.kind === 'guest',
+			nickname: displayName(found.nickname),
 			since: found.createdAt.toISOString().slice(0, 10)
 		},
 		// Only someone with no ratings and no visits; they come back on their next login if still allowed.
