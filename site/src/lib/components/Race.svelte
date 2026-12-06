@@ -330,7 +330,8 @@
 		filter: grayscale(1);
 	}
 	/* 2. Elles méritaient probablement mieux: nose down, a tear. */
-	.fish.destiny-2 {
+	/* Only the drawings move: the lit band of the lane stays put. */
+	.destiny-2 :is(.ghost, .lit) {
 		transform-origin: left center;
 		rotate: 1.5deg;
 		animation: droop 1.2s var(--arrive) both;
@@ -359,8 +360,13 @@
 		}
 	}
 	/* 3. Une fin de carrière tout à fait honorable: a calm float. */
-	.fish.destiny-3 {
-		animation: bob 3s var(--arrive) ease-in-out infinite;
+	.destiny-3 :is(.ghost, .lit) {
+		animation: float 3s var(--arrive) ease-in-out infinite;
+	}
+	@keyframes float {
+		50% {
+			transform: translateY(-0.2rem);
+		}
 	}
 	@keyframes bob {
 		50% {
@@ -419,6 +425,7 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.fish,
+		.fish picture,
 		.fish img,
 		.reveal img,
 		.fx,
