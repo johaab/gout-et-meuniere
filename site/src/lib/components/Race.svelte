@@ -93,7 +93,7 @@
 						<div class={['fish', d && `destiny-${d}`]} title={d ? r.destiny?.label : undefined}>
 							{@render wide('ghost', r.fish)}
 							<div class="band">{@render wide('lit', r.fish)}</div>
-							{#if d === 1}<span class="fx ask">❓</span>
+							{#if d === 1}<span class={['fx ask', r.score > 4.2 && 'above']}>WTF?</span>
 							{:else if d === 2}<span class="fx tear">💧</span>
 							{:else if d === 4}<span class="fx lemon">🍋</span>
 							{:else if d === 5}
@@ -268,7 +268,7 @@
 		height: 2.5rem;
 		animation: none;
 		overflow: visible;
-		clip-path: inset(-100vh 0 -100vh 0); /* cut only at the 0 line, never above or below */
+		clip-path: inset(-100vh -100vw -100vh 0); /* cut only at the 0 line */
 	}
 	.reveal .band {
 		position: absolute;
@@ -313,8 +313,8 @@
 			scale: 0.4;
 		}
 	}
-	/* 1. Leur sacrifice interroge: a grey ghost wondering. */
-	.fish.destiny-1 {
+	/* 1. Leur sacrifice interroge: a grey ghost, puzzled in a comic book bubble. */
+	.destiny-1 :is(.ghost, .lit) {
 		filter: grayscale(1) opacity(0.55);
 		animation: fade-out 1s var(--arrive) both;
 	}
@@ -323,11 +323,62 @@
 			filter: none;
 		}
 	}
+	/* Right after the nose, its tail pointing back at the mouth. Above the head when the
+	   fish is too close to the finish to leave room. */
 	.ask {
-		right: 0.25rem;
-		top: -1.75rem;
-		font-size: 1.1rem;
-		filter: grayscale(1);
+		left: calc(100% + 0.6rem);
+		top: 50%;
+		translate: 0 -50%;
+		padding: 0.3rem 0.55rem;
+		background: #fff;
+		color: var(--ink);
+		border: 2px solid var(--ink);
+		border-radius: 50%;
+		font-weight: 800;
+		font-size: var(--text-sm);
+		letter-spacing: 0.02em;
+		white-space: nowrap;
+		filter: grayscale(1) opacity(0.55); /* as dimmed as the ghost fish */
+	}
+	.ask::before,
+	.ask::after {
+		content: '';
+		position: absolute;
+		border-style: solid;
+		border-color: transparent;
+	}
+	.ask::before {
+		right: 100%;
+		top: calc(50% - 0.1rem);
+		border-width: 0.1rem 0.6rem 0.45rem 0;
+		border-right-color: var(--ink);
+	}
+	.ask::after {
+		right: calc(100% - 3px);
+		top: calc(50% + 0.02rem);
+		border-width: 0.05rem 0.42rem 0.3rem 0;
+		border-right-color: #fff;
+	}
+	.ask.above {
+		left: auto;
+		right: 0;
+		top: auto;
+		bottom: calc(100% + 0.6rem);
+		translate: none;
+	}
+	.ask.above::before {
+		right: 0.9rem;
+		top: 100%;
+		border-width: 0.6rem 0.1rem 0 0.5rem;
+		border-color: transparent;
+		border-top-color: var(--ink);
+	}
+	.ask.above::after {
+		right: calc(0.9rem + 2px);
+		top: calc(100% - 3px);
+		border-width: 0.45rem 0.05rem 0 0.35rem;
+		border-color: transparent;
+		border-top-color: #fff;
 	}
 	/* 2. Elles méritaient probablement mieux: nose down, a tear. */
 	/* Only the drawings move: the lit band of the lane stays put. */
