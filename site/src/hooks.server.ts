@@ -62,6 +62,7 @@ const authenticate: Handle = async ({ event, resolve }) => {
 		await saveNickname(member.id, 'Membre test');
 		member.nickname = 'Membre test';
 	}
+	if (member.deactivatedAt) error(403, 'Compte désactivé.'); // at once, whatever the lists say
 	event.locals.member = member;
 
 	// A nickname is required before anything else.

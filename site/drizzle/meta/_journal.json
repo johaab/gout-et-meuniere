@@ -36,6 +36,13 @@
       "when": 1796374884616,
       "tag": "0004_guests",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796585554717,
+      "tag": "0005_deactivated_members",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import type { ComponentProps } from 'svelte';
 	import Icon from './Icon.svelte';
 
 	// Icon button that asks for confirmation in a dialog, then posts `fields` to `action`.
@@ -14,7 +15,7 @@
 		danger = false,
 		text
 	}: {
-		icon: 'trash' | 'lock' | 'unlock';
+		icon: ComponentProps<typeof Icon>['name'];
 		action: string;
 		fields?: Record<string, string | number>;
 		label: string;

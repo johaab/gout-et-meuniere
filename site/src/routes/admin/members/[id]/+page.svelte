@@ -6,7 +6,8 @@
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
-	import { formatDate, wouldReturnLabels } from '#lib/labels.js';
+	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
+	import { accessLabels, formatDate, wouldReturnLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -23,6 +24,28 @@
 		>
 			<Icon name="user-plus" />{#if bar}<span>Ajouter comme membre</span>{/if}
 		</button>
+	{/if}
+	{#if data.member.deactivatable && !data.member.deactivated}
+		<ConfirmIconButton
+			icon="user-x"
+			text={bar ? 'Désactiver' : undefined}
+			action="?/deactivate"
+			label="Désactiver {data.member.nickname}"
+			question="Désactiver {data.member.nickname} ?"
+			detail="Ses avis restent et comptent toujours, mais son accès au site est coupé."
+			confirmLabel="Désactiver"
+			danger
+		/>
+	{:else if data.member.deactivated}
+		<ConfirmIconButton
+			icon="user-check"
+			text={bar ? 'Réactiver' : undefined}
+			action="?/reactivate"
+			label="Réactiver {data.member.nickname}"
+			question="Réactiver {data.member.nickname} ?"
+			detail="Son accès au site revient, une fois son e-mail dans MEMBER_EMAILS."
+			confirmLabel="Réactiver"
+		/>
 	{/if}
 	<EditLink
 		href="/admin/members/{data.member.id}/edit"
@@ -42,6 +65,7 @@
 		</div>
 		<p class="hint">{data.member.email}</p>
 		<p class="hint">Inscrit le {formatDate(data.member.since)}</p>
+		{#if data.member.deactivated}<span class="badge">Désactivé</span>{/if}
 	</header>
 
 	{#if form?.promoted}
@@ -51,12 +75,18 @@
 		</p>
 	{/if}
 
-	{#if data.member.awaitingAccess}
+	{#if data.member.access}
 		<div class="card todo">
-			<strong><span class="dot" aria-hidden="true"></span>Accès à ajouter</strong>
+			<strong><span class="dot" aria-hidden="true"></span>{accessLabels[data.member.access]}</strong
+			>
 			<p>
-				Son e-mail n’est pas encore dans MEMBER_EMAILS, il ne peut donc pas se connecter. Ajoute
-				{data.member.email} à ce secret GitHub, puis relance les GitHub Actions.
+				{#if data.member.access === 'add'}
+					Son e-mail n’est pas encore dans MEMBER_EMAILS, donc pas de connexion possible. Ajoute {data
+						.member.email} à ce secret GitHub, puis relance les GitHub Actions.
+				{:else}
+					Le site refuse déjà son accès, mais Cloudflare lui envoie encore des codes de connexion.
+					Retire {data.member.email} du secret GitHub MEMBER_EMAILS, puis relance les GitHub Actions.
+				{/if}
 			</p>
 		</div>
 	{/if}

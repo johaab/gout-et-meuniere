@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { and, asc, eq, inArray, isNotNull, ne } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm';
 import { toDayText } from '../labels.js';
 import { db } from './db/index.js';
 import { member, restaurant, visit, visitAttendee } from './db/schema.js';
@@ -70,11 +70,18 @@ export async function visitErrors(
 	return null;
 }
 
-/** Members with a nickname, for the attendees checkboxes (guests are invited apart). */
-export const listMembers = () =>
+/**
+ * Members with a nickname, for the attendees checkboxes (guests are invited apart).
+ * Deactivated members only when already attending (`keep`), so an edit doesn't drop them.
+ */
+export const listMembers = (keep: number[] = []) =>
 	db.query.member.findMany({
 		columns: { id: true, nickname: true },
-		where: and(isNotNull(member.nickname), eq(member.kind, 'member')),
+		where: and(
+			isNotNull(member.nickname),
+			eq(member.kind, 'member'),
+			or(isNull(member.deactivatedAt), inArray(member.id, keep))
+		),
 		orderBy: asc(member.nickname)
 	});
 

@@ -1,6 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { promoteGuest } from '#lib/server/guests.js';
-import { awaitingAccess } from '#lib/server/todo.js';
+import { accessTodo } from '#lib/server/todo.js';
+import { isAdmin } from '#lib/server/member.js';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { member, rating, visit, visitAttendee } from '#lib/server/db/schema.js';
@@ -39,7 +40,10 @@ export const load: PageServerLoad = async ({ params }) => {
 			guest: found.kind === 'guest',
 			nickname: displayName(found.nickname),
 			since: found.createdAt.toISOString().slice(0, 10),
-			awaitingAccess: awaitingAccess(found) // not in MEMBER_EMAILS yet
+			access: accessTodo(found), // MEMBER_EMAILS to update
+			deactivated: found.deactivatedAt !== null,
+			// Admins can't be deactivated: they'd lock admins out.
+			deactivatable: found.kind === 'member' && !(found.email && isAdmin(found.email))
 		},
 		// Only someone with no ratings and no visits; they come back on their next login if still allowed.
 		deletable: found.ratings.length === 0 && visits.length === 0 && !attending,
@@ -70,6 +74,8 @@ export const actions: Actions = {
 		if ('error' in result) return fail(400, { email, error: result.error });
 		return { promoted: true, notAllowedYet: result.notAllowedYet };
 	},
+	deactivate: ({ params }) => setDeactivated(Number(params.id), new Date()),
+	reactivate: ({ params }) => setDeactivated(Number(params.id), null),
 	delete: async ({ params }) => {
 		const id = Number(params.id);
 		const [anyRating, created, attending] = await Promise.all([
@@ -84,3 +90,10 @@ export const actions: Actions = {
 		redirect(303, '/admin?tab=members');
 	}
 };
+
+async function setDeactivated(id: number, at: Date | null) {
+	const found = await db.query.member.findFirst({ where: eq(member.id, id) });
+	if (!found || found.kind !== 'member') error(404, 'Membre introuvable');
+	if (found.email && isAdmin(found.email)) error(403, 'Un admin ne peut pas être désactivé.');
+	await db.update(member).set({ deactivatedAt: at }).where(eq(member.id, id));
+}

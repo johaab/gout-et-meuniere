@@ -34,6 +34,7 @@ export const member = sqliteTable('member', {
 	email: text('email').unique(), // login, shown to admins only. Members only: guests have none
 	nickname: text('nickname').unique(), // public; null until set on /me (guests: set at creation)
 	kind: text('kind', { enum: memberKinds }).notNull().default('member'),
+	deactivatedAt: integer('deactivated_at', { mode: 'timestamp' }), // left the group: avis kept, no access
 	...timestamps
 });
 

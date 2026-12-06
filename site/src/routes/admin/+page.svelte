@@ -2,7 +2,7 @@
 	import Tabs from '#lib/components/Tabs.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import { statusLabels } from '#lib/labels.js';
+	import { accessLabels, statusLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -64,12 +64,14 @@
 				<tbody>
 					{#each data.members as m (m.id)}
 						<tr>
-							<td>{m.nickname}</td>
+							<td>
+								{m.nickname}{#if m.deactivated}<span class="hint off">(désactivé)</span>{/if}
+							</td>
 							<td class="wide">{m.email}</td>
 							<td class="num">{m.ratings}</td>
 							<td class="flag">
-								{#if m.awaitingAccess}<span class="dot" title="Accès à ajouter"
-										><span class="sr-only">Accès à ajouter</span></span
+								{#if m.access}<span class="dot" title={accessLabels[m.access]}
+										><span class="sr-only">{accessLabels[m.access]}</span></span
 									>{/if}
 							</td>
 							<td class="row-actions">{@render open(`/admin/members/${m.id}`, m.nickname)}</td>
@@ -265,6 +267,9 @@
 		width: 1%; /* shrink to the icons */
 		text-align: right;
 		padding-right: var(--space-1);
+	}
+	.off {
+		margin-left: var(--space-1);
 	}
 	/* Access to add in MEMBER_EMAILS, same dot as on the gear. */
 	.flag {

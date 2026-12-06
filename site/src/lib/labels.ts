@@ -52,6 +52,9 @@ export const wouldReturnLabels: Record<(typeof wouldReturnAnswers)[number], stri
 	maybe: 'Peut-être',
 	no: 'Non'
 };
+// What MEMBER_EMAILS still needs for a member.
+export const accessLabels = { add: 'Accès à ajouter', remove: 'Accès à retirer' };
+
 // Each score: a short title and the points it covers.
 export const scoreLabels = {
 	fish: { label: 'Filets de perche', points: ['Fraîcheur', 'Cuisson', 'Texture', 'Goût'] },

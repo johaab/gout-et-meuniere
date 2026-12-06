@@ -23,11 +23,8 @@ async function editableVisit(id: string, locals: App.Locals) {
 }
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
-	const [v, restaurants, members] = await Promise.all([
-		editableVisit(params.id, locals),
-		listRestaurants(),
-		listMembers()
-	]);
+	const [v, restaurants] = await Promise.all([editableVisit(params.id, locals), listRestaurants()]);
+	const members = await listMembers(v.attendees.map((a) => a.memberId));
 	return {
 		crumbs: [...visitCrumbs(v), { href: `/visits/${v.id}/edit`, label: 'Modifier' }],
 		id: v.id,
