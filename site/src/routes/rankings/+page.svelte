@@ -29,7 +29,7 @@
 					{PRIOR_VISITS} visites imaginaires à la moyenne du groupe. Plus il est visité, plus sa vraie
 					note compte.
 				</li>
-				<li>Seules les visites fermées comptent.</li>
+				<li>Seules les visites complétées comptent.</li>
 			</ul>
 		</details>
 	</main>
@@ -37,7 +37,7 @@
 	<main class="centered-page">
 		<h1>Le Perchomètre</h1>
 		<p class="joke">On ne classe pas les perches avant de les avoir goûtées.</p>
-		<p class="hint">La course commence dès qu’une première visite sera fermée.</p>
+		<p class="hint">La course commence dès qu’une première visite sera complétée.</p>
 	</main>
 {/if}
 
