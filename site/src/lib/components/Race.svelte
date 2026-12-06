@@ -186,16 +186,19 @@
 		width: calc(var(--x) * 100%);
 		height: 2.5rem;
 		overflow: hidden;
-		animation-name: grow;
+		animation: none;
 	}
+	/* The fish, already at its final size, slides out of the 0 line: head first, tail last. */
 	.bar .fish img {
 		height: 100%;
 		object-fit: cover;
 		object-position: 100% 53%;
+		animation: emerge 1.6s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+		animation-delay: calc(var(--i) * 120ms);
 	}
-	@keyframes grow {
+	@keyframes emerge {
 		from {
-			width: 0;
+			translate: -100% 0;
 		}
 	}
 	/* The score shows once the fish has arrived. */
@@ -210,6 +213,7 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.fish,
+		.fish img,
 		.score {
 			animation: none;
 		}
