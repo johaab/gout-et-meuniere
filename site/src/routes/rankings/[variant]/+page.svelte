@@ -40,6 +40,10 @@
 </main>
 
 <style>
+	details {
+		position: relative;
+		z-index: 3; /* above big dimmed fish */
+	}
 	summary {
 		cursor: pointer;
 		font-weight: 600;

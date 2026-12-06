@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	// swim: the fish swims to its score on a 1 to 5 track.
 	// bar: a bar from 0 to the score, a cut of the fish inside, its head at the end.
-	// reveal: the whole fish dimmed along the track, the part up to the score lit.
+	// reveal: as bar, but the whole fish shows: lit inside the lane band, dimmed above and below.
 	export const raceModes = ['swim', 'bar', 'reveal'] as const;
 </script>
 
@@ -72,8 +72,14 @@
 						/>
 					</picture>
 				{:else}
-					{#if mode === 'reveal'}{@render wide('ghost')}{/if}
-					{@render wide('fish')}
+					{#if mode === 'reveal'}
+						<div class="fish">
+							{@render wide('ghost')}
+							<div class="band">{@render wide('lit')}</div>
+						</div>
+					{:else}
+						{@render wide('fish')}
+					{/if}
 				{/if}
 			</div>
 		</li>
@@ -215,38 +221,51 @@
 			opacity: 0;
 		}
 	}
-	/* Reveal: the whole fish spans the track, dimmed. The same fish, lit up to the score. */
-	.reveal .ghost,
+	/* Reveal: the fish keeps its whole shape, as wide as the bar, eye on the lane's middle.
+	   The band of the lane shows it lit, what sticks out above and below stays dimmed. */
 	.reveal .fish {
-		position: absolute;
-		inset: 0.25rem 0 auto 0;
+		left: 0;
+		right: auto;
+		width: calc(var(--x) * 100%);
 		height: 2.5rem;
+		animation: none;
+		overflow: visible;
+		clip-path: inset(-100vh 0 -100vh 0); /* cut only at the 0 line, never above or below */
 	}
-	.reveal .fish {
-		width: auto;
-		clip-path: inset(0 calc((1 - var(--x)) * 100%) 0 0);
-		animation: light 1.6s cubic-bezier(0.3, 0.7, 0.3, 1) both;
-		animation-delay: calc(var(--i) * 120ms);
+	.reveal .band {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		z-index: 1;
+	}
+	.reveal .ghost,
+	.reveal .lit {
+		position: absolute;
+		left: 0;
+		top: 50%;
+		width: 100%;
+		translate: 0 -53%; /* the eye's height in the drawing */
 	}
 	.reveal .ghost {
-		opacity: 0.35;
+		opacity: 0.3;
 		filter: grayscale(0.4);
 	}
 	.reveal img {
 		display: block;
 		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: 100% 53%;
+		height: auto;
+		animation: emerge 1.6s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+		animation-delay: calc(var(--i) * 120ms);
 	}
-	@keyframes light {
-		from {
-			clip-path: inset(0 100% 0 0);
-		}
+	.reveal .label,
+	.reveal .hint {
+		position: relative;
+		z-index: 2; /* above the dimmed fins of the lane above */
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.fish,
 		.fish img,
+		.reveal img,
 		.score {
 			animation: none;
 		}
