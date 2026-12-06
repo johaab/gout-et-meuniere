@@ -113,7 +113,7 @@
 				</label>
 				{#if form?.error}<p id="promote-error" class="error">{form.error}</p>{/if}
 				<div class="actions">
-					<button>Ajouter comme membre</button>
+					<button>Ajouter</button>
 					<button class="secondary" type="button" onclick={() => promoteDialog?.close()}>
 						Annuler
 					</button>
