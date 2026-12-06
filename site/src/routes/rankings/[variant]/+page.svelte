@@ -14,7 +14,7 @@
 		<h1>Le Perchomètre</h1>
 		<p>Nos restaurants à la course : plus la perche nage loin, meilleure est l’assiette.</p>
 		<details class="how">
-			<summary><span>Comment on calcule</span><Icon name="open" size={14} /></summary>
+			<summary>Comment on calcule<Icon name="open" size={14} /></summary>
 			<ul>
 				<li>Chaque avis donne une note sur 5, les filets de perche comptent double.</li>
 				<li>
@@ -58,10 +58,6 @@
 	}
 	summary::-webkit-details-marker {
 		display: none;
-	}
-	summary span {
-		text-decoration: underline dotted;
-		text-underline-offset: 0.2em;
 	}
 	summary :global(svg) {
 		transition: rotate 0.2s;
