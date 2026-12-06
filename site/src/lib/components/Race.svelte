@@ -323,49 +323,42 @@
 			filter: none;
 		}
 	}
-	/* Right after the nose, its tail pointing back at the mouth. Above the head when the
-	   fish is too close to the finish to leave room. */
+	/* Right after the nose, the bubble's tail pointing back at the mouth. Above the head
+	   when the fish is too close to the finish to leave room. */
 	.ask {
-		left: calc(100% + 0.6rem);
-		top: 50%;
-		translate: 0 -40%;
-		padding: 0.3rem 0.55rem;
-		background: #fff;
+		/* the tail tip (bottom left of the picture) on the mouth, just under the eye */
+		left: calc(100% - 0.1rem);
+		top: calc(var(--eye) + 6%);
+		translate: 0 -96%;
+		width: 3.75rem;
+		aspect-ratio: 493 / 359;
+		box-sizing: border-box;
+		display: grid;
+		place-items: center;
+		padding: 0 0 0.55rem 0.45rem; /* the white box, without tail and shadow */
+		background: center / contain no-repeat
+			image-set(
+				url('/race/bubble-160.avif') type('image/avif'),
+				url('/race/bubble-160.webp') type('image/webp')
+			);
 		color: var(--ink);
-		border: 2px solid var(--ink);
-		border-radius: 50%;
 		font-weight: 800;
-		font-size: var(--text-sm);
-		letter-spacing: 0.02em;
-		white-space: nowrap;
+		font-size: 0.7rem;
 		filter: grayscale(1) opacity(0.55); /* as dimmed as the ghost fish */
-	}
-	/* The tail: a white wedge outlined on two sides, leaving the lower left toward the mouth. */
-	.ask::before {
-		content: '';
-		position: absolute;
-		left: -0.3rem;
-		bottom: 0.05rem;
-		width: 0.7rem;
-		height: 0.45rem;
-		background: #fff;
-		border-bottom: 2px solid var(--ink);
-		border-left: 2px solid var(--ink);
-		transform: skewX(55deg) rotate(-8deg);
-		transform-origin: bottom left;
 	}
 	.ask.above {
 		left: auto;
-		right: 0;
+		right: -2.5rem;
 		top: auto;
-		bottom: calc(100% + 0.6rem);
+		bottom: calc(100% - var(--eye) + 10%);
 		translate: none;
 	}
-	.ask.above::before {
-		left: auto;
-		right: 0.8rem;
-		bottom: -0.45rem;
-		transform: skewX(-35deg);
+	@media (min-width: 40rem) {
+		.ask {
+			width: 5rem;
+			padding: 0 0 0.75rem 0.6rem;
+			font-size: var(--text-sm);
+		}
 	}
 	/* 2. Elles méritaient probablement mieux: nose down, a tear. */
 	/* Only the drawings move: the lit band of the lane stays put. */
