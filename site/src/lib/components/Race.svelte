@@ -328,7 +328,7 @@
 	.ask {
 		left: calc(100% + 0.6rem);
 		top: 50%;
-		translate: 0 -50%;
+		translate: 0 -40%;
 		padding: 0.3rem 0.55rem;
 		background: #fff;
 		color: var(--ink);
@@ -340,24 +340,19 @@
 		white-space: nowrap;
 		filter: grayscale(1) opacity(0.55); /* as dimmed as the ghost fish */
 	}
-	.ask::before,
-	.ask::after {
+	/* The tail: a white wedge outlined on two sides, leaving the lower left toward the mouth. */
+	.ask::before {
 		content: '';
 		position: absolute;
-		border-style: solid;
-		border-color: transparent;
-	}
-	.ask::before {
-		right: 100%;
-		top: calc(50% - 0.1rem);
-		border-width: 0.1rem 0.6rem 0.45rem 0;
-		border-right-color: var(--ink);
-	}
-	.ask::after {
-		right: calc(100% - 3px);
-		top: calc(50% + 0.02rem);
-		border-width: 0.05rem 0.42rem 0.3rem 0;
-		border-right-color: #fff;
+		left: -0.3rem;
+		bottom: 0.05rem;
+		width: 0.7rem;
+		height: 0.45rem;
+		background: #fff;
+		border-bottom: 2px solid var(--ink);
+		border-left: 2px solid var(--ink);
+		transform: skewX(55deg) rotate(-8deg);
+		transform-origin: bottom left;
 	}
 	.ask.above {
 		left: auto;
@@ -367,18 +362,10 @@
 		translate: none;
 	}
 	.ask.above::before {
-		right: 0.9rem;
-		top: 100%;
-		border-width: 0.6rem 0.1rem 0 0.5rem;
-		border-color: transparent;
-		border-top-color: var(--ink);
-	}
-	.ask.above::after {
-		right: calc(0.9rem + 2px);
-		top: calc(100% - 3px);
-		border-width: 0.45rem 0.05rem 0 0.35rem;
-		border-color: transparent;
-		border-top-color: #fff;
+		left: auto;
+		right: 0.8rem;
+		bottom: -0.45rem;
+		transform: skewX(-35deg);
 	}
 	/* 2. Elles méritaient probablement mieux: nose down, a tear. */
 	/* Only the drawings move: the lit band of the lane stays put. */
