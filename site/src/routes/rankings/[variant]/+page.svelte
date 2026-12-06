@@ -16,7 +16,7 @@
 		<details class="how">
 			<summary>Comment on calcule<Icon name="open" size={14} /></summary>
 			<ul>
-				<li>Chaque avis donne une note sur 5, les filets de perche comptent double.</li>
+				<li>Nos critiques répondent à une série de questions et attribuent des notes sur 5.</li>
 				<li>
 					Chaque visite fait la moyenne de ses avis, puis chaque restaurant celle de ses visites.
 				</li>
