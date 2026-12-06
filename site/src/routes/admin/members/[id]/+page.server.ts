@@ -94,6 +94,6 @@ export const actions: Actions = {
 async function setDeactivated(id: number, at: Date | null) {
 	const found = await db.query.member.findFirst({ where: eq(member.id, id) });
 	if (!found || found.kind !== 'member') error(404, 'Membre introuvable');
-	if (found.email && isAdmin(found.email)) error(403, 'Un admin ne peut pas être désactivé.');
+	if (at && found.email && isAdmin(found.email)) error(403, 'Un admin ne peut pas être désactivé.');
 	await db.update(member).set({ deactivatedAt: at }).where(eq(member.id, id));
 }
