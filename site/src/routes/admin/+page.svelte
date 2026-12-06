@@ -7,13 +7,19 @@
 
 	let { data }: PageProps = $props();
 
-	const tabs = [
-		{ id: 'members', label: 'Membres et invités', short: 'Membres' },
+	// Counts show what waits for an admin, the same total as on the gear.
+	let tabs = $derived([
+		{
+			id: 'members',
+			label: 'Membres et invités',
+			short: 'Membres',
+			count: data.adminTodo?.access
+		},
 		{ id: 'restaurants', label: 'Restaurants' },
 		{ id: 'visits', label: 'Visites' },
 		{ id: 'ratings', label: 'Avis' },
-		{ id: 'suggestions', label: 'Suggestions' }
-	];
+		{ id: 'suggestions', label: 'Suggestions', count: data.adminTodo?.suggestions }
+	]);
 	const words = {
 		members: ['membre', 'membres'],
 		restaurants: ['restaurant', 'restaurants'],
@@ -58,7 +64,10 @@
 				<tbody>
 					{#each data.members as m (m.id)}
 						<tr>
-							<td>{m.nickname}</td>
+							<td class="who">
+								{m.nickname}
+								{#if m.awaitingAccess}<span class="badge accent">Accès à ajouter</span>{/if}
+							</td>
 							<td class="wide">{m.email}</td>
 							<td class="num">{m.ratings}</td>
 							<td class="row-actions">{@render open(`/admin/members/${m.id}`, m.nickname)}</td>
@@ -221,6 +230,14 @@
 			overflow: hidden;
 			text-overflow: ellipsis;
 		}
+		/* Except the access badge, on its own line under the nickname. */
+		td.who:has(.badge) {
+			white-space: normal;
+		}
+		.who .badge {
+			display: block;
+			width: fit-content;
+		}
 	}
 	table {
 		width: 100%;
@@ -251,5 +268,8 @@
 		width: 1%; /* shrink to the icons */
 		text-align: right;
 		padding-right: var(--space-1);
+	}
+	.who .badge {
+		white-space: nowrap;
 	}
 </style>

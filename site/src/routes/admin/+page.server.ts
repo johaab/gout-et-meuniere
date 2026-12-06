@@ -3,6 +3,7 @@ import { db } from '#lib/server/db/index.js';
 import { ratingAverage } from '#lib/scores.js';
 import { member, restaurant, restaurantSuggestion, visit } from '#lib/server/db/schema.js';
 import { deleteExpiredSuggestions } from '#lib/server/suggestions.js';
+import { awaitingAccess } from '#lib/server/todo.js';
 import { displayName, expectedRatings } from '#lib/labels.js';
 import { adminCrumb } from '#lib/crumbs.js';
 import type { PageServerLoad } from './$types';
@@ -53,7 +54,8 @@ export const load: PageServerLoad = async ({ url }) => {
 				id: c.id,
 				nickname: displayName(c.nickname),
 				email: c.email,
-				ratings: c.ratings.length
+				ratings: c.ratings.length,
+				awaitingAccess: awaitingAccess(c) // not in MEMBER_EMAILS yet
 			})),
 		guests: members
 			.filter((c) => c.kind === 'guest')

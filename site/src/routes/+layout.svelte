@@ -34,5 +34,9 @@
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
-<SiteHeader isAdmin={data.isAdmin} loggedIn={data.loggedIn} />
+<SiteHeader
+	isAdmin={data.isAdmin}
+	loggedIn={data.loggedIn}
+	todo={data.adminTodo ? data.adminTodo.access + data.adminTodo.suggestions : 0}
+/>
 {@render children()}
