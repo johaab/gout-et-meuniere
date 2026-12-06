@@ -45,7 +45,9 @@ site/            The website (SvelteKit on a Cloudflare Worker)
 
 Code under the [MIT licence](LICENSE). Content (ratings, texts, the Goût&Meunière name and logo) all rights reserved.
 
-Fish illustrations: public domain plates from the [New York Public Library](https://unsplash.com/@nypl), cut out for the Perchomètre.
+## Thanks
+
+The fish racing in the Perchomètre are 19th century plates from the [New York Public Library](https://www.nypl.org), shared in the public domain through its [Digital Collections](https://digitalcollections.nypl.org) and on [Unsplash](https://unsplash.com/@nypl). We cut them out of their paper and gave each one a lane. Thank you to the NYPL for opening these beautiful collections to everyone.
 
 ## Contact
 
