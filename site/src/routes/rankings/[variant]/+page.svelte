@@ -42,7 +42,7 @@
 <style>
 	details {
 		position: relative;
-		z-index: 3; /* above big dimmed fish */
+		z-index: 300; /* above the race fish (Race.svelte) */
 	}
 	summary {
 		cursor: pointer;

@@ -159,6 +159,15 @@
 		border-right: 2px dashed color-mix(in srgb, var(--accent) 50%, transparent);
 		border-bottom: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
 	}
+	/* Big fish overlap: the better ranked on top, the names and scores above all fish. */
+	.fish {
+		z-index: calc(100 - var(--i));
+	}
+	.label,
+	.hint {
+		position: relative;
+		z-index: 200;
+	}
 	.fish {
 		position: absolute;
 		bottom: 0.25rem;
@@ -266,11 +275,6 @@
 		height: auto;
 		animation: emerge 1.6s cubic-bezier(0.3, 0.7, 0.3, 1) both;
 		animation-delay: calc(var(--i) * 120ms);
-	}
-	.reveal .label,
-	.reveal .hint {
-		position: relative;
-		z-index: 2; /* above the dimmed fins of the lane above */
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.fish,
