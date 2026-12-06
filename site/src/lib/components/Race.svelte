@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	// swim: the fish swims to its score on a 1 to 5 track.
-	// stretch: the tail stays at 0 and the fish stretches to its score.
-	export const raceModes = ['swim', 'stretch'] as const;
+	// bar: a bar from 0 to the score, a cut of the fish inside, its head at the end.
+	export const raceModes = ['swim', 'bar'] as const;
 </script>
 
 <script lang="ts">
@@ -25,6 +25,10 @@
 	// Where the nose ends, from 0 to 1 along the track.
 	const reach = (score: number) => (mode === 'swim' ? (score - 1) / 4 : score / 5);
 
+	// Bars can be wide: bigger cut-outs, picked by the browser.
+	const sizes = (ext: string) =>
+		[320, 640, 1280].map((w) => `/race/perch-${w}.${ext} ${w}w`).join(', ');
+
 	const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 </script>
 
@@ -42,14 +46,30 @@
 			<p class="hint">{plural(r.visits, 'visite')} · {r.ratings} avis</p>
 			<div class="lane" aria-hidden="true">
 				<picture class="fish">
-					<source type="image/avif" srcset="/race/perch-160.avif 1x, /race/perch-320.avif 2x" />
-					<img
-						src="/race/perch-160.webp"
-						srcset="/race/perch-160.webp 1x, /race/perch-320.webp 2x"
-						width="160"
-						height="60"
-						alt=""
-					/>
+					{#if mode === 'swim'}
+						<source type="image/avif" srcset="/race/perch-160.avif 1x, /race/perch-320.avif 2x" />
+						<img
+							src="/race/perch-160.webp"
+							srcset="/race/perch-160.webp 1x, /race/perch-320.webp 2x"
+							width="160"
+							height="60"
+							alt=""
+						/>
+					{:else}
+						<source
+							type="image/avif"
+							srcset={sizes('avif')}
+							sizes="(min-width: 64rem) 64rem, 100vw"
+						/>
+						<img
+							src="/race/perch-640.webp"
+							srcset={sizes('webp')}
+							sizes="(min-width: 64rem) 64rem, 100vw"
+							width="640"
+							height="240"
+							alt=""
+						/>
+					{/if}
 				</picture>
 			</div>
 		</li>
@@ -148,42 +168,55 @@
 			rotate: 0deg;
 		}
 	}
-	/* Stretch: no start margin, the track runs from 0, graduations every 1 point. */
-	.stretch {
+	/* Bar: no start margin, the track runs from 0, graduations every point. The fish keeps
+	   its shape, zoomed to fill the bar: head at the end, eye on the middle line. */
+	.bar {
 		--fish: 0rem;
 	}
-	.stretch .lane {
+	.bar .lane {
 		background: repeating-linear-gradient(
 			to right,
 			color-mix(in srgb, var(--accent) 25%, transparent) 0 1px,
 			transparent 1px 20%
 		);
 	}
-	.stretch .fish {
+	.bar .fish {
 		left: 0;
 		right: auto;
 		width: calc(var(--x) * 100%);
 		height: 2.5rem;
-		animation-name: stretch;
-		transform-origin: left center;
+		overflow: hidden;
+		animation-name: grow;
 	}
-	.stretch .fish img {
+	.bar .fish img {
 		height: 100%;
-		object-fit: fill; /* the fun part: the perch gets longer */
+		object-fit: cover;
+		object-position: 100% 53%;
 	}
-	@keyframes stretch {
+	@keyframes grow {
 		from {
-			scale: 0 1;
+			width: 0;
+		}
+	}
+	/* The score shows once the fish has arrived. */
+	.bar .score {
+		animation: arrive 0.3s both;
+		animation-delay: calc(var(--i) * 120ms + 1.6s);
+	}
+	@keyframes arrive {
+		from {
+			opacity: 0;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.fish {
+		.fish,
+		.score {
 			animation: none;
 		}
 	}
 	@media (min-width: 48rem) {
-		.race:not(.stretch),
-		.scale:not(.stretch) {
+		.race:not(.bar),
+		.scale:not(.bar) {
 			--fish: 8rem;
 		}
 		.lane {
