@@ -58,7 +58,7 @@
 				<strong><span class="dot" aria-hidden="true"></span>Accès à ajouter</strong>
 				<p>
 					Son e-mail n’est pas encore dans MEMBER_EMAILS, il ne peut donc pas se connecter. Ajoute
-					{data.member.email} à ce secret GitHub, puis relance les workflows infra et site.
+					{data.member.email} à ce secret GitHub, puis relance les GitHub Actions.
 				</p>
 			</div>
 		</section>
