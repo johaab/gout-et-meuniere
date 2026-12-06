@@ -41,6 +41,12 @@ const website = optional(
 	)
 );
 
+export const emailSchema = z
+	.string()
+	.trim()
+	.toLowerCase()
+	.pipe(z.email('Adresse e-mail invalide.'));
+
 export const nicknameSchema = z
 	.string()
 	.trim()

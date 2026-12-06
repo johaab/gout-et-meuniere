@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	emailSchema,
 	nicknameSchema,
 	ratingSchema,
 	restaurantSchema,
@@ -113,4 +114,9 @@ describe('Swiss address format', () => {
 	])('refuses %j', (address) => {
 		expect(suggestionSchema.safeParse({ name: 'Ok', address }).success).toBe(false);
 	});
+});
+
+it('normalizes emails and refuses invalid ones', () => {
+	expect(emailSchema.parse('  Paul@Example.CH ')).toBe('paul@example.ch');
+	expect(emailSchema.safeParse('paul@').success).toBe(false);
 });

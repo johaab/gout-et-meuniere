@@ -1,4 +1,5 @@
-import { error, redirect } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
+import { promoteGuest } from '#lib/server/guests.js';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { member, rating, visit, visitAttendee } from '#lib/server/db/schema.js';
@@ -34,6 +35,7 @@ export const load: PageServerLoad = async ({ params }) => {
 			id: found.id,
 			name,
 			email: found.email ?? 'Invité, sans email',
+			guest: found.kind === 'guest',
 			since: found.createdAt.toISOString().slice(0, 10)
 		},
 		// Only someone with no ratings and no visits; they come back on their next login if still allowed.
@@ -59,6 +61,12 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 
 export const actions: Actions = {
+	promote: async ({ params, request }) => {
+		const email = String((await request.formData()).get('email') ?? '');
+		const result = await promoteGuest(Number(params.id), email);
+		if ('error' in result) return fail(400, { email, error: result.error });
+		return { promoted: true, notAllowedYet: result.notAllowedYet };
+	},
 	delete: async ({ params }) => {
 		const id = Number(params.id);
 		const [anyRating, created, attending] = await Promise.all([

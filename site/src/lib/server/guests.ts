@@ -1,8 +1,8 @@
 import { and, eq } from 'drizzle-orm';
-import { nicknameHolder } from './member.js';
+import { isAllowed, nicknameHolder } from './member.js';
 import { db } from './db/index.js';
-import { guestInvite, member } from './db/schema.js';
-import { nicknameSchema } from './validation.js';
+import { guestInvite, member, rating, visit, visitAttendee } from './db/schema.js';
+import { emailSchema, nicknameSchema } from './validation.js';
 
 const toHex = (bytes: ArrayBuffer) =>
 	[...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -71,3 +71,33 @@ export const listGuests = () =>
 		where: eq(member.kind, 'guest'),
 		orderBy: member.nickname
 	});
+
+/**
+ * A guest becomes a member: their row gets the email, so their first login finds it, with
+ * nickname and avis. If they logged in before, the empty row that created is merged away.
+ * Returns an error message, or whether the email still has to be added to MEMBER_EMAILS.
+ */
+export async function promoteGuest(guestId: number, rawEmail: string) {
+	const parsed = emailSchema.safeParse(rawEmail);
+	if (!parsed.success) return { error: parsed.error.issues[0].message };
+	const email = parsed.data;
+	const guest = await db.query.member.findFirst({ where: eq(member.id, guestId) });
+	if (guest?.kind !== 'guest') return { error: 'Seul un invité peut passer membre.' };
+
+	const existing = await db.query.member.findFirst({ where: eq(member.email, email) });
+	if (existing) {
+		const [rated, created, attending] = await Promise.all([
+			db.query.rating.findFirst({ where: eq(rating.memberId, existing.id) }),
+			db.query.visit.findFirst({ where: eq(visit.createdBy, existing.id) }),
+			db.query.visitAttendee.findFirst({ where: eq(visitAttendee.memberId, existing.id) })
+		]);
+		if (rated || created || attending) {
+			return { error: 'Cet e-mail appartient déjà à un membre avec des avis ou des visites.' };
+		}
+	}
+	const promote = db.update(member).set({ email, kind: 'member' }).where(eq(member.id, guestId));
+	await (existing
+		? db.batch([db.delete(member).where(eq(member.id, existing.id)), promote])
+		: promote);
+	return { notAllowedYet: !isAllowed(email) };
+}

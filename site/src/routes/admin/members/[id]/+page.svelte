@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import VisitCards from '#lib/components/VisitCards.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
@@ -7,7 +8,7 @@
 	import { formatDate, wouldReturnLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 </script>
 
 {#snippet pageActions(bar: boolean)}
@@ -30,6 +31,40 @@
 		<p class="hint">{data.member.email}</p>
 		<p class="hint">Inscrit le {formatDate(data.member.since)}</p>
 	</header>
+
+	{#if form?.promoted}
+		<p class={form.notAllowedYet ? 'alert' : 'card'} role="status">
+			{form.notAllowedYet
+				? 'Passé membre. Ajoute encore son e-mail à MEMBER_EMAILS pour qu’il puisse se connecter.'
+				: 'Passé membre. Sa première connexion retrouvera son surnom et ses avis.'}
+		</p>
+	{/if}
+
+	{#if data.member.guest}
+		<section>
+			<h2>Passer membre</h2>
+			<p class="hint">
+				Son compte devient celui d’un membre&nbsp;: même surnom, mêmes avis. Il se connecte ensuite
+				avec cet e-mail.
+			</p>
+			<form method="POST" action="?/promote" class="stack" use:enhance>
+				<label>
+					E-mail
+					<input
+						name="email"
+						type="email"
+						required
+						autocomplete="off"
+						value={form?.email ?? ''}
+						aria-invalid={form?.error ? 'true' : undefined}
+						aria-describedby={form?.error ? 'promote-error' : undefined}
+					/>
+				</label>
+				{#if form?.error}<p id="promote-error" class="error">{form.error}</p>{/if}
+				<button class="secondary">Passer membre</button>
+			</form>
+		</section>
+	{/if}
 
 	<section>
 		<h2>Avis</h2>
