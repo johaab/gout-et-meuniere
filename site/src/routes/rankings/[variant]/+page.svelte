@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
 	import Race from '#lib/components/Race.svelte';
-	import { PRIOR_VISITS } from '#lib/ranking.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -21,12 +20,6 @@
 					La moyenne des avis des critiques forme la note d’une visite. Si un restaurant est visité
 					plusieurs fois, c’est la moyenne de toutes ses visites qui compte.
 				</li>
-				<li>
-					Pour éviter qu’un seul bon vendredi ne gagne la course, chaque restaurant part avec
-					{PRIOR_VISITS} visites imaginaires à la moyenne du groupe. Plus il est visité, plus sa vraie
-					note compte.
-				</li>
-				<li>Seules les visites complétées comptent.</li>
 			</ul>
 		</details>
 	</header>
