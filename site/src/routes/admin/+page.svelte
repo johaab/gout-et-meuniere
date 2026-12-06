@@ -56,20 +56,22 @@
 			<table>
 				<thead>
 					<tr
-						><th>Surnom</th><th class="wide">E-mail</th><th class="num">Avis</th><th
-							><span class="sr-only">Ouvrir</span></th
-						></tr
+						><th>Surnom</th><th class="wide">E-mail</th><th class="num">Avis</th><th class="flag"
+							><span class="sr-only">À traiter</span></th
+						><th><span class="sr-only">Ouvrir</span></th></tr
 					>
 				</thead>
 				<tbody>
 					{#each data.members as m (m.id)}
 						<tr>
-							<td class="who">
-								{m.nickname}
-								{#if m.awaitingAccess}<span class="badge accent">Accès à ajouter</span>{/if}
-							</td>
+							<td>{m.nickname}</td>
 							<td class="wide">{m.email}</td>
 							<td class="num">{m.ratings}</td>
+							<td class="flag">
+								{#if m.awaitingAccess}<span class="dot" title="Accès à ajouter"
+										><span class="sr-only">Accès à ajouter</span></span
+									>{/if}
+							</td>
 							<td class="row-actions">{@render open(`/admin/members/${m.id}`, m.nickname)}</td>
 						</tr>
 					{/each}
@@ -220,6 +222,9 @@
 		th.status {
 			width: 5.5rem;
 		}
+		th.flag {
+			width: 1.75rem;
+		}
 		th:last-child {
 			width: var(--tap);
 		}
@@ -229,14 +234,6 @@
 			white-space: nowrap;
 			overflow: hidden;
 			text-overflow: ellipsis;
-		}
-		/* Except the access badge, on its own line under the nickname. */
-		td.who:has(.badge) {
-			white-space: normal;
-		}
-		.who .badge {
-			display: block;
-			width: fit-content;
 		}
 	}
 	table {
@@ -269,7 +266,17 @@
 		text-align: right;
 		padding-right: var(--space-1);
 	}
-	.who .badge {
-		white-space: nowrap;
+	/* Access to add in MEMBER_EMAILS, same dot as on the gear. */
+	.flag {
+		width: 1.75rem;
+		padding-inline: 0;
+		text-align: center;
+	}
+	.dot {
+		display: inline-block;
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: var(--accent);
 	}
 </style>
