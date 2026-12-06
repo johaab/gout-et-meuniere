@@ -1,7 +1,8 @@
 <script lang="ts" module>
 	// swim: the fish swims to its score on a 1 to 5 track.
 	// bar: a bar from 0 to the score, a cut of the fish inside, its head at the end.
-	export const raceModes = ['swim', 'bar'] as const;
+	// reveal: the whole fish dimmed along the track, the part up to the score lit.
+	export const raceModes = ['swim', 'bar', 'reveal'] as const;
 </script>
 
 <script lang="ts">
@@ -32,10 +33,24 @@
 	const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 </script>
 
-<div class={['scale', mode]} aria-hidden="true">
+{#snippet wide(cls: string)}
+	<picture class={cls}>
+		<source type="image/avif" srcset={sizes('avif')} sizes="(min-width: 64rem) 64rem, 100vw" />
+		<img
+			src="/race/perch-640.webp"
+			srcset={sizes('webp')}
+			sizes="(min-width: 64rem) 64rem, 100vw"
+			width="640"
+			height="240"
+			alt=""
+		/>
+	</picture>
+{/snippet}
+
+<div class={['scale', mode, mode !== 'swim' && 'from-zero']} aria-hidden="true">
 	{#each ticks as n (n)}<span>{n}</span>{/each}
 </div>
-<ol class={['race', mode]}>
+<ol class={['race', mode, mode !== 'swim' && 'from-zero']}>
 	{#each racers as r, i (r.id)}
 		<li style:--x={reach(r.score)} style:--i={i}>
 			<div class="label">
@@ -45,8 +60,8 @@
 			</div>
 			<p class="hint">{plural(r.visits, 'visite')} · {r.ratings} avis</p>
 			<div class="lane" aria-hidden="true">
-				<picture class="fish">
-					{#if mode === 'swim'}
+				{#if mode === 'swim'}
+					<picture class="fish">
 						<source type="image/avif" srcset="/race/perch-160.avif 1x, /race/perch-320.avif 2x" />
 						<img
 							src="/race/perch-160.webp"
@@ -55,22 +70,11 @@
 							height="60"
 							alt=""
 						/>
-					{:else}
-						<source
-							type="image/avif"
-							srcset={sizes('avif')}
-							sizes="(min-width: 64rem) 64rem, 100vw"
-						/>
-						<img
-							src="/race/perch-640.webp"
-							srcset={sizes('webp')}
-							sizes="(min-width: 64rem) 64rem, 100vw"
-							width="640"
-							height="240"
-							alt=""
-						/>
-					{/if}
-				</picture>
+					</picture>
+				{:else}
+					{#if mode === 'reveal'}{@render wide('ghost')}{/if}
+					{@render wide('fish')}
+				{/if}
 			</div>
 		</li>
 	{/each}
@@ -170,10 +174,10 @@
 	}
 	/* Bar: no start margin, the track runs from 0, graduations every point. The fish keeps
 	   its shape, zoomed to fill the bar: head at the end, eye on the middle line. */
-	.bar {
+	.from-zero {
 		--fish: 0rem;
 	}
-	.bar .lane {
+	.from-zero .lane {
 		background: repeating-linear-gradient(
 			to right,
 			color-mix(in srgb, var(--accent) 25%, transparent) 0 1px,
@@ -202,13 +206,42 @@
 		}
 	}
 	/* The score shows once the fish has arrived. */
-	.bar .score {
+	.from-zero .score {
 		animation: arrive 0.3s both;
 		animation-delay: calc(var(--i) * 120ms + 1.6s);
 	}
 	@keyframes arrive {
 		from {
 			opacity: 0;
+		}
+	}
+	/* Reveal: the whole fish spans the track, dimmed. The same fish, lit up to the score. */
+	.reveal .ghost,
+	.reveal .fish {
+		position: absolute;
+		inset: 0.25rem 0 auto 0;
+		height: 2.5rem;
+	}
+	.reveal .fish {
+		width: auto;
+		clip-path: inset(0 calc((1 - var(--x)) * 100%) 0 0);
+		animation: light 1.6s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+		animation-delay: calc(var(--i) * 120ms);
+	}
+	.reveal .ghost {
+		opacity: 0.35;
+		filter: grayscale(0.4);
+	}
+	.reveal img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 100% 53%;
+	}
+	@keyframes light {
+		from {
+			clip-path: inset(0 100% 0 0);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
@@ -219,8 +252,8 @@
 		}
 	}
 	@media (min-width: 48rem) {
-		.race:not(.bar),
-		.scale:not(.bar) {
+		.race:not(.from-zero),
+		.scale:not(.from-zero) {
 			--fish: 8rem;
 		}
 		.lane {
