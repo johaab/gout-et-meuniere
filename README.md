@@ -45,7 +45,7 @@ site/            The website (SvelteKit on a Cloudflare Worker)
 
 Code under the [MIT licence](LICENSE). Content (ratings, texts, the Goût&Meunière name and logo) all rights reserved.
 
-Perch illustration: a public domain lithograph from the [New York Public Library](https://unsplash.com/photos/GEyw3Hg64GQ), cut out for the Perchomètre.
+Fish illustrations: public domain plates from the [New York Public Library](https://unsplash.com/@nypl), cut out for the Perchomètre.
 
 ## Contact
 

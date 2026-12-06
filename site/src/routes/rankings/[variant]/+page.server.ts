@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { race } from '#lib/server/rankings.js';
+import { dressRacers } from '#lib/fish.js';
 import { raceModes } from '#lib/components/Race.svelte';
 import type { PageServerLoad } from './$types';
 
@@ -13,6 +14,6 @@ export const load: PageServerLoad = async ({ params }) => {
 			{ href: `/rankings/${params.variant}`, label: `Version ${params.variant}` }
 		],
 		mode,
-		race: await race()
+		race: dressRacers(await race()) // new fish for the others on every visit
 	};
 };

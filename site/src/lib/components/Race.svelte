@@ -6,6 +6,8 @@
 </script>
 
 <script lang="ts">
+	import type { Fish } from '#lib/fish.js';
+
 	// The Perchomètre as a fish race: one lane per restaurant, the fish's nose at its score.
 	// A styled ordered list, so it reads well without the drawing.
 	type Racer = {
@@ -15,6 +17,7 @@
 		score: number;
 		visits: number;
 		ratings: number;
+		fish: Fish;
 	};
 	let {
 		racers,
@@ -27,21 +30,25 @@
 	const reach = (score: number) => (mode === 'swim' ? (score - 1) / 4 : score / 5);
 
 	// Bars can be wide: bigger cut-outs, picked by the browser.
-	const sizes = (ext: string) =>
-		[320, 640, 1280].map((w) => `/race/perch-${w}.${ext} ${w}w`).join(', ');
+	const sizes = (fish: Fish, ext: string) =>
+		[320, 640, 1280].map((w) => `/race/${fish.name}-${w}.${ext} ${w}w`).join(', ');
 
 	const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 </script>
 
-{#snippet wide(cls: string)}
+{#snippet wide(cls: string, fish: Fish)}
 	<picture class={cls}>
-		<source type="image/avif" srcset={sizes('avif')} sizes="(min-width: 64rem) 64rem, 100vw" />
+		<source
+			type="image/avif"
+			srcset={sizes(fish, 'avif')}
+			sizes="(min-width: 64rem) 64rem, 100vw"
+		/>
 		<img
-			src="/race/perch-640.webp"
-			srcset={sizes('webp')}
+			src="/race/{fish.name}-640.webp"
+			srcset={sizes(fish, 'webp')}
 			sizes="(min-width: 64rem) 64rem, 100vw"
 			width="640"
-			height="240"
+			height={Math.round(640 / fish.ratio)}
 			alt=""
 		/>
 	</picture>
@@ -52,7 +59,7 @@
 </div>
 <ol class={['race', mode, mode !== 'swim' && 'from-zero']}>
 	{#each racers as r, i (r.id)}
-		<li style:--x={reach(r.score)} style:--i={i}>
+		<li style:--x={reach(r.score)} style:--i={i} style:--eye="{r.fish.eyeY * 100}%">
 			<div class="label">
 				<span class="rank">{r.rank}</span>
 				{#if links}<a href="/restaurants/{r.id}">{r.name}</a>{:else}<span>{r.name}</span>{/if}
@@ -62,23 +69,26 @@
 			<div class="lane" aria-hidden="true">
 				{#if mode === 'swim'}
 					<picture class="fish">
-						<source type="image/avif" srcset="/race/perch-160.avif 1x, /race/perch-320.avif 2x" />
+						<source
+							type="image/avif"
+							srcset="/race/{r.fish.name}-160.avif 1x, /race/{r.fish.name}-320.avif 2x"
+						/>
 						<img
-							src="/race/perch-160.webp"
-							srcset="/race/perch-160.webp 1x, /race/perch-320.webp 2x"
+							src="/race/{r.fish.name}-160.webp"
+							srcset="/race/{r.fish.name}-160.webp 1x, /race/{r.fish.name}-320.webp 2x"
 							width="160"
-							height="60"
+							height={Math.round(160 / r.fish.ratio)}
 							alt=""
 						/>
 					</picture>
 				{:else}
 					{#if mode === 'reveal'}
 						<div class="fish">
-							{@render wide('ghost')}
-							<div class="band">{@render wide('lit')}</div>
+							{@render wide('ghost', r.fish)}
+							<div class="band">{@render wide('lit', r.fish)}</div>
 						</div>
 					{:else}
-						{@render wide('fish')}
+						{@render wide('fish', r.fish)}
 					{/if}
 				{/if}
 			</div>
@@ -202,7 +212,7 @@
 	.bar .fish img {
 		height: 100%;
 		object-fit: cover;
-		object-position: 100% 53%;
+		object-position: 100% var(--eye);
 		animation: emerge 1.6s cubic-bezier(0.3, 0.7, 0.3, 1) both;
 		animation-delay: calc(var(--i) * 120ms);
 	}
@@ -244,7 +254,7 @@
 		left: 0;
 		top: 50%;
 		width: 100%;
-		translate: 0 -53%; /* the eye's height in the drawing */
+		translate: 0 calc(var(--eye) * -1); /* the eye on the lane's middle line */
 	}
 	.reveal .ghost {
 		opacity: 0.3;
