@@ -21,6 +21,9 @@
 					Si un restaurant est visité plusieurs fois, c’est la moyenne de toutes ses visites qui
 					compte.
 				</li>
+				{#if data.mode === 'destiny'}
+					<li>Chaque poisson porte la destinée choisie par le plus de critiques.</li>
+				{/if}
 			</ul>
 		</details>
 	</header>

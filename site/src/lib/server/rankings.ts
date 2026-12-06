@@ -18,7 +18,8 @@ export async function race() {
 					quantity: true,
 					value: true,
 					service: true
-				}
+				},
+				with: { destiny: { columns: { position: true, label: true } } }
 			}
 		}
 	});

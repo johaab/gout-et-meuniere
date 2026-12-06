@@ -2,7 +2,8 @@
 	// swim: the fish swims to its score on a 1 to 5 track.
 	// bar: a bar from 0 to the score, a cut of the fish inside, its head at the end.
 	// reveal: as bar, but the whole fish shows: lit inside the lane band, dimmed above and below.
-	export const raceModes = ['swim', 'bar', 'reveal'] as const;
+	// destiny: reveal, plus an effect for the critics' verdict on the perches' destiny.
+	export const raceModes = ['swim', 'bar', 'reveal', 'destiny'] as const;
 </script>
 
 <script lang="ts">
@@ -18,6 +19,7 @@
 		visits: number;
 		ratings: number;
 		fish: Fish;
+		destiny?: { position: number; label: string } | null;
 	};
 	let {
 		racers,
@@ -25,6 +27,7 @@
 		links = false
 	}: { racers: Racer[]; mode?: (typeof raceModes)[number]; links?: boolean } = $props();
 
+	let look = $derived(mode === 'destiny' ? 'reveal' : mode);
 	let ticks = $derived(mode === 'swim' ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5]);
 	// Where the nose ends, from 0 to 1 along the track.
 	const reach = (score: number) => (mode === 'swim' ? (score - 1) / 4 : score / 5);
@@ -54,16 +57,19 @@
 	</picture>
 {/snippet}
 
-<div class={['scale', mode, mode !== 'swim' && 'from-zero']} aria-hidden="true">
+<div class={['scale', look, mode !== 'swim' && 'from-zero']} aria-hidden="true">
 	{#each ticks as n (n)}<span>{n}</span>{/each}
 </div>
-<ol class={['race', mode, mode !== 'swim' && 'from-zero']}>
+<ol class={['race', look, mode !== 'swim' && 'from-zero']}>
 	{#each racers as r, i (r.id)}
 		<li style:--x={reach(r.score)} style:--i={i} style:--eye="{r.fish.eyeY * 100}%">
 			<div class="label">
 				<span class="rank">{r.rank}</span>
 				{#if links}<a href="/restaurants/{r.id}">{r.name}</a>{:else}<span>{r.name}</span>{/if}
 				<strong class="score">{r.score}<span class="sr-only"> sur 5</span></strong>
+				{#if mode === 'destiny' && r.destiny}
+					<span class="sr-only">Destinée : {r.destiny.label}</span>
+				{/if}
 			</div>
 			<p class="hint">{plural(r.visits, 'visite')} · {r.ratings} avis</p>
 			<div class="lane" aria-hidden="true">
@@ -82,10 +88,23 @@
 						/>
 					</picture>
 				{:else}
-					{#if mode === 'reveal'}
-						<div class="fish">
+					{#if look === 'reveal'}
+						{@const d = mode === 'destiny' ? r.destiny?.position : undefined}
+						<div class={['fish', d && `destiny-${d}`]} title={d ? r.destiny?.label : undefined}>
 							{@render wide('ghost', r.fish)}
 							<div class="band">{@render wide('lit', r.fish)}</div>
+							{#if d === 1}<span class="fx ask">❓</span>
+							{:else if d === 2}<span class="fx tear">💧</span>
+							{:else if d === 4}<span class="fx lemon">🍋</span>
+							{:else if d === 5}
+								{#each [0, 1, 2] as k (k)}
+									<img class="fx baby" style:--k={k} src="/race/{r.fish.name}-160.webp" alt="" />
+								{/each}
+							{:else if d === 6}
+								<span class="fx smoke"
+									>{#each [0, 1, 2, 3] as k (k)}<i style:--k={k}></i>{/each}</span
+								>
+							{/if}
 						</div>
 					{:else}
 						{@render wide('fish', r.fish)}
@@ -276,12 +295,140 @@
 		animation: emerge 1.6s cubic-bezier(0.3, 0.7, 0.3, 1) both;
 		animation-delay: calc(var(--i) * 120ms);
 	}
+	/* Destiny effects, once the fish has arrived. Each rule states the final look, the
+	   animations only lead to it, so reduced motion keeps a still version. */
+	.race > li {
+		--arrive: calc(var(--i) * 120ms + 1.6s); /* per lane: --i is set on each li */
+	}
+	.fx {
+		position: absolute;
+		z-index: 2;
+		line-height: 1;
+		pointer-events: none;
+		animation: fx-in 0.4s var(--arrive) both;
+	}
+	@keyframes fx-in {
+		from {
+			opacity: 0;
+			scale: 0.4;
+		}
+	}
+	/* 1. Leur sacrifice interroge: a grey ghost wondering. */
+	.fish.destiny-1 {
+		filter: grayscale(1) opacity(0.55);
+		animation: fade-out 1s var(--arrive) both;
+	}
+	@keyframes fade-out {
+		from {
+			filter: none;
+		}
+	}
+	.ask {
+		right: 0.25rem;
+		top: -1.75rem;
+		font-size: 1.1rem;
+		filter: grayscale(1);
+	}
+	/* 2. Elles méritaient probablement mieux: nose down, a tear. */
+	.fish.destiny-2 {
+		transform-origin: left center;
+		rotate: 1.5deg;
+		animation: droop 1.2s var(--arrive) both;
+	}
+	@keyframes droop {
+		from {
+			rotate: 0deg;
+		}
+	}
+	.tear {
+		right: 9%;
+		top: 55%;
+		font-size: 0.75rem;
+		animation:
+			fx-in 0.4s var(--arrive) both,
+			fall 2.4s calc(var(--arrive) + 0.4s) infinite;
+	}
+	@keyframes fall {
+		70% {
+			translate: 0 1.25rem;
+			opacity: 1;
+		}
+		100% {
+			translate: 0 1.5rem;
+			opacity: 0;
+		}
+	}
+	/* 3. Une fin de carrière tout à fait honorable: a calm float. */
+	.fish.destiny-3 {
+		animation: bob 3s var(--arrive) ease-in-out infinite;
+	}
+	@keyframes bob {
+		50% {
+			translate: 0 -0.2rem;
+		}
+	}
+	/* 4. Leur contribution à la gastronomie est indéniable: a lemon slice at the gill. */
+	.lemon {
+		right: 16%;
+		top: 50%;
+		translate: 0 -50%;
+		font-size: 1.4rem;
+	}
+	/* 5. Leurs descendantes peuvent être fières: little ones following. */
+	.reveal .fish .baby {
+		left: calc(4% + var(--k) * 2.25rem);
+		bottom: -0.9rem;
+		width: 2rem;
+		height: auto;
+		animation:
+			fx-in 0.4s calc(var(--arrive) + var(--k) * 150ms) both,
+			bob 1.6s calc(var(--k) * 300ms) ease-in-out infinite;
+	}
+	/* 6. Habemus Percham: white smoke and a golden glow. */
+	.destiny-6 .lit {
+		filter: drop-shadow(0 0 0.5rem #e8b923);
+	}
+	.smoke {
+		left: 60%;
+		top: -0.5rem;
+		width: 2rem;
+		height: 2rem;
+	}
+	.smoke i {
+		position: absolute;
+		left: calc(var(--k) * 0.35rem);
+		bottom: 0;
+		width: 1.4rem;
+		height: 1.4rem;
+		border-radius: 50%;
+		background: #fff;
+		box-shadow: 0 0 0.35rem #0003; /* visible on the cream page */
+		filter: blur(1px);
+		opacity: 0;
+		animation: rise 3.2s calc(var(--arrive) + var(--k) * 0.8s) ease-out infinite;
+	}
+	@keyframes rise {
+		10% {
+			opacity: 0.9;
+		}
+		100% {
+			translate: 0.5rem -3rem;
+			scale: 2.2;
+			opacity: 0;
+		}
+	}
 	@media (prefers-reduced-motion: reduce) {
 		.fish,
 		.fish img,
 		.reveal img,
+		.fx,
+		.fx i,
 		.score {
 			animation: none;
+		}
+		.smoke i {
+			opacity: 0.7;
+			translate: 0.3rem calc(var(--k) * -0.6rem);
 		}
 	}
 	@media (min-width: 48rem) {

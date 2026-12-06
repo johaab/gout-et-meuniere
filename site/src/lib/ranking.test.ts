@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { rankRestaurants } from './ranking.js';
+import { rankRestaurants, verdict } from './ranking.js';
 
 const avis = (all: number) => ({
 	fish: all,
@@ -29,4 +29,11 @@ it('shares ranks on equal scores and ignores visits without avis', () => {
 it('ranks on any score, ready for a criterion filter', () => {
 	const ranked = rankRestaurants([visit(1, 2), visit(2, 4)], () => 3);
 	expect(ranked.every((r) => r.score === 3)).toBe(true);
+});
+
+it('takes the most given destiny answer, ties going to the better one', () => {
+	const a = (position: number) => ({ position, label: `A${position}` });
+	expect(verdict([a(2), a(6), a(2), null])?.position).toBe(2);
+	expect(verdict([a(1), a(5)])?.position).toBe(5);
+	expect(verdict([null, undefined])).toBeNull();
 });
