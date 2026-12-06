@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '#lib/components/Icon.svelte';
 	import Race from '#lib/components/Race.svelte';
 	import { PRIOR_VISITS } from '#lib/ranking.js';
 	import type { PageProps } from './$types';
@@ -13,7 +14,7 @@
 		<h1>Le Perchomètre</h1>
 		<p>Nos restaurants à la course : plus la perche nage loin, meilleure est l’assiette.</p>
 		<details class="how">
-			<summary>Comment on calcule</summary>
+			<summary><span>Comment on calcule</span><Icon name="open" size={14} /></summary>
 			<ul>
 				<li>Chaque avis donne une note sur 5, les filets de perche comptent double.</li>
 				<li>
@@ -46,11 +47,32 @@
 		color: var(--muted);
 		font-size: var(--text-sm);
 	}
+	/* The row chevron used everywhere, pointing down once open. */
 	summary {
 		cursor: pointer;
 		width: fit-content;
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary span {
 		text-decoration: underline dotted;
 		text-underline-offset: 0.2em;
+	}
+	summary :global(svg) {
+		transition: rotate 0.2s;
+	}
+	.how[open] summary :global(svg) {
+		rotate: 90deg;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		summary :global(svg) {
+			transition: none;
+		}
 	}
 	.how ul {
 		margin: var(--space-2) 0 0;
