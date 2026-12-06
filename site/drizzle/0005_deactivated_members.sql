@@ -1,0 +1,1 @@
+ALTER TABLE `member` ADD `deactivated_at` integer;

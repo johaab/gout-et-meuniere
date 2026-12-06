@@ -6,6 +6,7 @@
 	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
+	import GuestInvites from '#lib/components/GuestInvites.svelte';
 	import {
 		describe,
 		dipSauceLabels,
@@ -87,30 +88,41 @@
 			</form>
 		{/if}
 	</div>
-	{#if form?.error}<p class="alert" role="alert">{form.error}</p>{/if}
+	{#if form && 'error' in form}<p class="alert" role="alert">{form.error}</p>{/if}
 
 	<div class="columns">
-		<section>
-			<h2>Le menu</h2>
-			<dl class="card">
-				<dt>Prix</dt>
-				<dd>{v.priceChf === null ? 'Non renseigné' : `CHF ${v.priceChf}`}</dd>
-				<dt>Origine des perches</dt>
-				<dd>{v.perchOrigin ? countryName(v.perchOrigin) : 'On ne sait pas'}</dd>
-				<dt>Préparation</dt>
-				<dd>{describe(v.preparation, preparationLabels, v.preparationOther)}</dd>
-				<dt>Sauce sur les filets</dt>
-				<dd>{describe(v.fishSauce, fishSauceLabels, v.fishSauceOther)}</dd>
-				<dt>Sauces à part</dt>
-				<dd>{describe(v.dipSauces, dipSauceLabels, v.dipSaucesOther)}</dd>
-				<dt>Accompagnements</dt>
-				<dd>{describe(v.sides, sideLabels, v.sidesOther)}</dd>
-				<dt>Entrée</dt>
-				<dd>{describe(v.starter, starterLabels, v.starterOther)}</dd>
-			</dl>
-		</section>
+		<div class="column">
+			<section>
+				<h2>Le menu</h2>
+				<dl class="card">
+					<dt>Prix</dt>
+					<dd>{v.priceChf === null ? 'Non renseigné' : `CHF ${v.priceChf}`}</dd>
+					<dt>Origine des perches</dt>
+					<dd>{v.perchOrigin ? countryName(v.perchOrigin) : 'On ne sait pas'}</dd>
+					<dt>Préparation</dt>
+					<dd>{describe(v.preparation, preparationLabels, v.preparationOther)}</dd>
+					<dt>Sauce sur les filets</dt>
+					<dd>{describe(v.fishSauce, fishSauceLabels, v.fishSauceOther)}</dd>
+					<dt>Sauces à part</dt>
+					<dd>{describe(v.dipSauces, dipSauceLabels, v.dipSaucesOther)}</dd>
+					<dt>Accompagnements</dt>
+					<dd>{describe(v.sides, sideLabels, v.sidesOther)}</dd>
+					<dt>Entrée</dt>
+					<dd>{describe(v.starter, starterLabels, v.starterOther)}</dd>
+				</dl>
+			</section>
 
-		<div class="side">
+			{#if data.guests}
+				<GuestInvites
+					invited={data.guests.invited}
+					known={data.guests.known}
+					link={form && 'link' in form ? form.link : undefined}
+					error={form && 'guestError' in form ? form.guestError : undefined}
+				/>
+			{/if}
+		</div>
+
+		<div class="column">
 			<section>
 				<h2>Le restaurant</h2>
 				<a class="card" href="/restaurants/{v.restaurant.id}">
@@ -168,7 +180,7 @@
 		gap: var(--space-2) var(--space-3);
 		margin: 0;
 	}
-	.side {
+	.column {
 		display: grid;
 		gap: var(--space-5);
 	}

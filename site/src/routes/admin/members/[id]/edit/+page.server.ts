@@ -15,7 +15,7 @@ async function getMember(id: string) {
 
 export const load: PageServerLoad = async ({ params }) => {
 	const c = await getMember(params.id);
-	const name = displayName(c.nickname);
+	const name = displayName(c.nickname, c.kind);
 	return {
 		crumbs: [
 			adminCrumb(),

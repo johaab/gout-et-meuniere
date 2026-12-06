@@ -5,6 +5,7 @@ import { canRate } from '#lib/server/rules.js';
 import { currentMember } from '#lib/server/member.js';
 import type { PageServerLoad } from './$types';
 import { visitsCrumb } from '#lib/crumbs.js';
+import { expectedRatings } from '#lib/labels.js';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const visits = await db.query.visit.findMany({
@@ -13,7 +14,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 		with: {
 			restaurant: { columns: { name: true } },
 			ratings: { columns: { memberId: true } },
-			attendees: { columns: { memberId: true } }
+			attendees: { columns: { memberId: true } },
+			guests: { columns: { memberId: true } }
 		}
 	});
 	const me = currentMember(locals).id;
@@ -25,7 +27,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			status: v.status,
 			restaurant: v.restaurant.name,
 			ratings: v.ratings.length,
-			expected: v.attendees.length,
+			expected: expectedRatings(v),
 			ratedByMe: v.ratings.some((r) => r.memberId === me),
 			canRate: canRate(v, me)
 		}))

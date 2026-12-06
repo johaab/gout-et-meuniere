@@ -6,7 +6,7 @@ The website: **SvelteKit** (Svelte 5) on a Cloudflare Worker, data in **D1** via
 
 ```sh
 pnpm install
-pnpm db:migrate:local   # local SQLite copy of D1 (in .wrangler/)
+pnpm db:migrate:local   # local SQLite copy of D1
 pnpm dev                # http://localhost:5173
 ```
 

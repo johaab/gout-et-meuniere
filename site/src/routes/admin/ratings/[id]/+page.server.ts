@@ -13,12 +13,12 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	const r = await db.query.rating.findFirst({
 		where: eq(rating.id, Number(params.id)),
 		with: {
-			member: { columns: { nickname: true } },
+			member: { columns: { nickname: true, kind: true } },
 			visit: { with: { restaurant: { columns: { name: true } } } }
 		}
 	});
 	if (!r) error(404, 'Avis introuvable');
-	const author = displayName(r.member.nickname);
+	const author = displayName(r.member.nickname, r.member.kind);
 	return {
 		crumbs: [adminCrumb('ratings'), { href: `/admin/ratings/${r.id}`, label: `Avis de ${author}` }],
 		destinyAnswers: await listDestinyAnswers(),

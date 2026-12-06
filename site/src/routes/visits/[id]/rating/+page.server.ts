@@ -1,10 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { eq } from 'drizzle-orm';
 import { friesApply } from '#lib/enums.js';
-import { db } from '#lib/server/db/index.js';
-import { destinyAnswer, rating } from '#lib/server/db/schema.js';
-import { fieldErrors, formValues, ratingSchema } from '#lib/server/validation.js';
-import { listDestinyAnswers, toRatingValues } from '#lib/server/ratings.js';
+import { listDestinyAnswers, saveRating, toRatingValues } from '#lib/server/ratings.js';
 import { getVisit } from '#lib/server/visits.js';
 import { assertVisible, canRate } from '#lib/server/rules.js';
 import { currentMember } from '#lib/server/member.js';
@@ -37,25 +33,8 @@ export const actions: Actions = {
 			return fail(403, { error: 'Cette visite n’est pas ouverte à ton avis.' });
 		}
 
-		const values = formValues(await request.formData()) as Record<string, string>; // no multi-value fields
-		const parsed = ratingSchema.safeParse(values);
-		const friesMissing = Boolean(v.sides?.includes('fries')) && !values.fries; // fries known served
-		if (!parsed.success || friesMissing) {
-			const errors = parsed.success ? {} : fieldErrors(parsed.error);
-			if (friesMissing) errors.fries = 'Choisis une note de 1 à 5.';
-			return fail(400, { values, errors });
-		}
-
-		const answer = await db.query.destinyAnswer.findFirst({
-			where: eq(destinyAnswer.id, parsed.data.destinyId)
-		});
-		if (!answer) return fail(400, { values, errors: { destinyId: 'Choisis une réponse.' } });
-
-		const data = { ...parsed.data, fries: friesApply(v.sides) ? parsed.data.fries : null };
-		await db
-			.insert(rating)
-			.values({ ...data, visitId: v.id, memberId: currentMember(locals).id })
-			.onConflictDoUpdate({ target: [rating.visitId, rating.memberId], set: data });
+		const failed = await saveRating(v, currentMember(locals).id, request);
+		if (failed) return failed;
 		redirect(303, `/visits/${v.id}`);
 	}
 };

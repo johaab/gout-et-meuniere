@@ -29,6 +29,20 @@
       "when": 1796330406822,
       "tag": "0003_restaurant_suggestions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796374884616,
+      "tag": "0004_guests",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796585554717,
+      "tag": "0005_deactivated_members",
+      "breakpoints": true
     }
   ]
 }

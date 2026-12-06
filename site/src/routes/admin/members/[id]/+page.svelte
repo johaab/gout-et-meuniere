@@ -1,16 +1,52 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
+	import Icon from '#lib/components/Icon.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import VisitCards from '#lib/components/VisitCards.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
-	import { formatDate, wouldReturnLabels } from '#lib/labels.js';
+	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
+	import { accessLabels, formatDate, wouldReturnLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
+	let promoteDialog = $state<HTMLDialogElement>();
 </script>
 
 {#snippet pageActions(bar: boolean)}
+	{#if data.member.guest}
+		<button
+			class="icon-button"
+			aria-label="Ajouter comme membre"
+			title="Ajouter comme membre"
+			onclick={() => promoteDialog?.showModal()}
+		>
+			<Icon name="user-plus" />{#if bar}<span>Ajouter comme membre</span>{/if}
+		</button>
+	{/if}
+	{#if data.member.deactivatable && !data.member.deactivated}
+		<ConfirmIconButton
+			icon="user-x"
+			text={bar ? 'Désactiver' : undefined}
+			action="?/deactivate"
+			label="Désactiver {data.member.nickname}"
+			question="Désactiver {data.member.nickname} ?"
+			detail="Ses avis restent et comptent toujours, mais son accès au site est coupé."
+			confirmLabel="Désactiver"
+			danger
+		/>
+	{:else if data.member.deactivated}
+		<ConfirmIconButton
+			icon="user-check"
+			text={bar ? 'Réactiver' : undefined}
+			action="?/reactivate"
+			label="Réactiver {data.member.nickname}"
+			question="Réactiver {data.member.nickname} ?"
+			detail="Son accès au site revient, une fois son e-mail dans MEMBER_EMAILS."
+			confirmLabel="Réactiver"
+		/>
+	{/if}
 	<EditLink
 		href="/admin/members/{data.member.id}/edit"
 		label={data.member.name}
@@ -29,7 +65,31 @@
 		</div>
 		<p class="hint">{data.member.email}</p>
 		<p class="hint">Inscrit le {formatDate(data.member.since)}</p>
+		{#if data.member.deactivated}<span class="badge">Désactivé</span>{/if}
 	</header>
+
+	{#if form?.promoted}
+		<p class="card" role="status">
+			Ajouté comme membre.
+			{form.notAllowedYet ? '' : 'Sa première connexion retrouvera son surnom et ses avis.'}
+		</p>
+	{/if}
+
+	{#if data.member.access}
+		<div class="card todo">
+			<strong><span class="dot" aria-hidden="true"></span>{accessLabels[data.member.access]}</strong
+			>
+			<p>
+				{#if data.member.access === 'add'}
+					Son e-mail n’est pas encore dans MEMBER_EMAILS, donc pas de connexion possible. Ajoute {data
+						.member.email} à ce secret GitHub, puis relance les GitHub Actions.
+				{:else}
+					Le site refuse déjà son accès, mais Cloudflare lui envoie encore des codes de connexion.
+					Retire {data.member.email} du secret GitHub MEMBER_EMAILS, puis relance les GitHub Actions.
+				{/if}
+			</p>
+		</div>
+	{/if}
 
 	<section>
 		<h2>Avis</h2>
@@ -53,16 +113,73 @@
 		<ListCount count={data.ratings.length} one="avis" many="avis" />
 	</section>
 
-	<section>
-		<h2>Visites créées</h2>
-		<VisitCards visits={data.visits} />
-		<ListCount count={data.visits.length} one="visite" many="visites" />
-	</section>
+	<!-- Guests can't create visits. -->
+	{#if !data.member.guest}
+		<section>
+			<h2>Visites créées</h2>
+			<VisitCards visits={data.visits} />
+			<ListCount count={data.visits.length} one="visite" many="visites" />
+		</section>
+	{/if}
+	{#if data.member.guest}
+		<!-- Stays open on an error, closes once promoted. -->
+		<dialog bind:this={promoteDialog} aria-labelledby="promote-title">
+			<form
+				method="POST"
+				action="?/promote"
+				class="stack"
+				use:enhance={() =>
+					async ({ result, update }) => {
+						await update({ reset: false });
+						if (result.type === 'success') promoteDialog?.close();
+					}}
+			>
+				<p id="promote-title">
+					<strong>Ajouter {data.member.nickname} comme membre&nbsp;?</strong>
+				</p>
+				<p class="hint">Même surnom, mêmes avis. Il se connectera avec cet e-mail.</p>
+				<label>
+					E-mail
+					<input
+						name="email"
+						type="email"
+						required
+						autocomplete="off"
+						value={form?.email ?? ''}
+						aria-invalid={form?.error ? 'true' : undefined}
+						aria-describedby={form?.error ? 'promote-error' : undefined}
+					/>
+				</label>
+				{#if form?.error}<p id="promote-error" class="error">{form.error}</p>{/if}
+				<div class="actions">
+					<button>Ajouter</button>
+					<button class="secondary" type="button" onclick={() => promoteDialog?.close()}>
+						Annuler
+					</button>
+				</div>
+			</form>
+		</dialog>
+	{/if}
 	<ActionBar>{@render pageActions(true)}</ActionBar>
 </main>
 
 <style>
 	.comment {
 		font-style: italic;
+	}
+	.todo {
+		border-color: var(--accent);
+	}
+	.todo p {
+		margin: 0;
+	}
+	.dot {
+		display: inline-block;
+		width: 0.5rem;
+		height: 0.5rem;
+		margin-right: var(--space-2);
+		border-radius: 50%;
+		background: var(--accent);
+		vertical-align: middle;
 	}
 </style>

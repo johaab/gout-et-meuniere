@@ -3,6 +3,7 @@ Disallow: /visits
 Disallow: /me
 Disallow: /admin
 Disallow: /dev
+Disallow: /invite
 Disallow: /restaurants/
 Allow: /restaurants/suggest
 

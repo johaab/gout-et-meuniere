@@ -2,18 +2,24 @@
 	import Tabs from '#lib/components/Tabs.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import { statusLabels } from '#lib/labels.js';
+	import { accessLabels, statusLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	const tabs = [
-		{ id: 'members', label: 'Membres' },
+	// Counts show what waits for an admin, the same total as on the gear.
+	let tabs = $derived([
+		{
+			id: 'members',
+			label: 'Membres et invités',
+			short: 'Membres',
+			count: data.adminTodo?.access
+		},
 		{ id: 'restaurants', label: 'Restaurants' },
 		{ id: 'visits', label: 'Visites' },
 		{ id: 'ratings', label: 'Avis' },
-		{ id: 'suggestions', label: 'Suggestions' }
-	];
+		{ id: 'suggestions', label: 'Suggestions', count: data.adminTodo?.suggestions }
+	]);
 	const words = {
 		members: ['membre', 'membres'],
 		restaurants: ['restaurant', 'restaurants'],
@@ -46,25 +52,58 @@
 
 	<section class="table-wrap">
 		{#if data.tab === 'members'}
+			<h2>Membres</h2>
 			<table>
 				<thead>
 					<tr
-						><th>Surnom</th><th class="wide">E-mail</th><th class="num">Avis</th><th
-							><span class="sr-only">Ouvrir</span></th
-						></tr
+						><th>Surnom</th><th class="wide">E-mail</th><th class="num">Avis</th><th class="flag"
+							><span class="sr-only">À traiter</span></th
+						><th><span class="sr-only">Ouvrir</span></th></tr
 					>
 				</thead>
 				<tbody>
 					{#each data.members as m (m.id)}
 						<tr>
-							<td>{m.nickname}</td>
+							<td>
+								{m.nickname}{#if m.deactivated}<span class="hint off">(désactivé)</span>{/if}
+							</td>
 							<td class="wide">{m.email}</td>
 							<td class="num">{m.ratings}</td>
+							<td class="flag">
+								{#if m.access}<span class="dot" title={accessLabels[m.access]}
+										><span class="sr-only">{accessLabels[m.access]}</span></span
+									>{/if}
+							</td>
 							<td class="row-actions">{@render open(`/admin/members/${m.id}`, m.nickname)}</td>
 						</tr>
 					{/each}
 				</tbody>
 			</table>
+			<ListCount count={rows} one={words.members[0]} many={words.members[1]} />
+
+			<h2>Invités</h2>
+			{#if data.guests.length}
+				<table>
+					<thead>
+						<tr
+							><th>Surnom</th><th class="num">Avis</th><th><span class="sr-only">Ouvrir</span></th
+							></tr
+						>
+					</thead>
+					<tbody>
+						{#each data.guests as g (g.id)}
+							<tr>
+								<td>{g.nickname}</td>
+								<td class="num">{g.ratings}</td>
+								<td class="row-actions">{@render open(`/admin/members/${g.id}`, g.nickname)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+				<ListCount count={data.guests.length} one="invité" many="invités" />
+			{:else}
+				<p class="hint">Aucun invité pour l’instant. On les invite depuis la page d’une visite.</p>
+			{/if}
 		{:else if data.tab === 'restaurants'}
 			<table>
 				<thead>
@@ -156,11 +195,17 @@
 				</tbody>
 			</table>
 		{/if}
-		<ListCount count={rows} one={words[data.tab][0]} many={words[data.tab][1]} />
+		{#if data.tab !== 'members'}
+			<ListCount count={rows} one={words[data.tab][0]} many={words[data.tab][1]} />
+		{/if}
 	</section>
 </main>
 
 <style>
+	/* Members and guests: two lists in one tab, spaced like page blocks. */
+	h2:not(:first-child) {
+		margin-top: calc(var(--space-5) - var(--space-3));
+	}
 	/* Phones: secondary columns and tab counts hidden, long names cut with « … ». */
 	@media (max-width: 47.99rem) {
 		.wide {
@@ -178,6 +223,9 @@
 		}
 		th.status {
 			width: 5.5rem;
+		}
+		th.flag {
+			width: 1.75rem;
 		}
 		th:last-child {
 			width: var(--tap);
@@ -219,5 +267,21 @@
 		width: 1%; /* shrink to the icons */
 		text-align: right;
 		padding-right: var(--space-1);
+	}
+	.off {
+		margin-left: var(--space-1);
+	}
+	/* Access to add in MEMBER_EMAILS, same dot as on the gear. */
+	.flag {
+		width: 1.75rem;
+		padding-inline: 0;
+		text-align: center;
+	}
+	.dot {
+		display: inline-block;
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: var(--accent);
 	}
 </style>

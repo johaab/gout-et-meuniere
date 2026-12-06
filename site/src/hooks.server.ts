@@ -62,6 +62,8 @@ const authenticate: Handle = async ({ event, resolve }) => {
 		await saveNickname(member.id, 'Membre test');
 		member.nickname = 'Membre test';
 	}
+	// At once, whatever the lists say. Never admins: they'd have no way back in.
+	if (member.deactivatedAt && !event.locals.isAdmin) error(403, 'Compte désactivé.');
 	event.locals.member = member;
 
 	// A nickname is required before anything else.

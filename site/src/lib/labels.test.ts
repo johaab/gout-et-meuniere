@@ -1,5 +1,14 @@
 import { describe as group, expect, it } from 'vitest';
-import { describe, formatDayInput, mapsUrl, parseDay, ratingCount, toDayText } from './labels.js';
+import {
+	describe,
+	displayName,
+	expectedRatings,
+	formatDayInput,
+	mapsUrl,
+	parseDay,
+	ratingCount,
+	toDayText
+} from './labels.js';
 
 group('dates typed as DD MM YYYY', () => {
 	it.each([
@@ -41,4 +50,14 @@ group('labels', () => {
 			'query=Le%20Cygne%2C%20Rue%20du%20Maupas%202'
 		);
 	});
+});
+
+it('counts invited guests only when attendees are listed', () => {
+	expect(expectedRatings({ attendees: [1, 2], guests: [3] })).toBe(3);
+	expect(expectedRatings({ attendees: [], guests: [3] })).toBe(0);
+});
+
+it('marks guests in names', () => {
+	expect(displayName('Le Brochet', 'guest')).toBe('Le Brochet (invité)');
+	expect(displayName('Sir Perchival')).toBe('Sir Perchival');
 });
