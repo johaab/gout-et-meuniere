@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import ConfirmIconButton from './ConfirmIconButton.svelte';
+	import Icon from './Icon.svelte';
 
 	// The visit manager's panel: invite a guest by nickname, then send them their link.
 	let {
@@ -17,21 +18,15 @@
 
 	let linkFor = $derived(link && invited.find((g) => g.id === link.guestId));
 	let copied = $state(false);
-	let linkInput = $state<HTMLInputElement>();
+	let urlText = $state<HTMLElement>();
 
-	// Phones: the share sheet (WhatsApp, Signal…). Elsewhere: copy to the clipboard.
-	async function send(url: string, nickname: string) {
-		if (navigator.share) {
-			await navigator
-				.share({ title: `Ton avis sur Goût&Meunière, ${nickname}`, url })
-				.catch(() => {});
-		} else {
-			try {
-				await navigator.clipboard.writeText(url);
-				copied = true;
-			} catch {
-				linkInput?.select(); // clipboard refused: select it for a manual copy
-			}
+	// One tap copies the link. If the clipboard is refused, the text gets selected for a manual copy.
+	async function copy(url: string) {
+		try {
+			await navigator.clipboard.writeText(url);
+			copied = true;
+		} catch {
+			if (urlText) getSelection()?.selectAllChildren(urlText);
 		}
 	}
 </script>
@@ -42,16 +37,12 @@
 	{#if link && linkFor}
 		<div class="card link" role="status">
 			<strong>Lien pour {linkFor.nickname}</strong>
-			<input
-				bind:this={linkInput}
-				readonly
-				value={link.url}
-				aria-label="Lien d’invitation"
-				onfocus={(e) => e.currentTarget.select()}
-			/>
-			<button type="button" onclick={() => send(link.url, linkFor.nickname)}>
-				{copied ? 'Lien copié' : 'Envoyer le lien'}
+			<button type="button" class="secondary copy" onclick={() => copy(link.url)}>
+				<span class="url" bind:this={urlText}>{link.url}</span>
+				<Icon name={copied ? 'check' : 'copy'} />
+				<span class="sr-only">{copied ? 'Lien copié' : 'Copier le lien'}</span>
 			</button>
+			{#if copied}<p class="hint">Lien copié.</p>{/if}
 			<p class="hint">Affiché une seule fois. Besoin plus tard&nbsp;? Crée un nouveau lien.</p>
 		</div>
 	{/if}
@@ -137,6 +128,21 @@
 	.guest > span {
 		flex: 1;
 		display: grid;
+	}
+	.copy {
+		justify-self: stretch;
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-width: 0;
+		font-weight: 400;
+		text-align: left;
+	}
+	.url {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	button {
 		justify-self: start;
