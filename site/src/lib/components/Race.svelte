@@ -1,6 +1,12 @@
+<script lang="ts" module>
+	// swim: the fish swims to its score on a 1 to 5 track.
+	// stretch: the tail stays at 0 and the fish stretches to its score.
+	export const raceModes = ['swim', 'stretch'] as const;
+</script>
+
 <script lang="ts">
-	// The Perchomètre as a fish race: one lane per restaurant, the fish's nose at its
-	// score on a 1 to 5 track. A styled ordered list, so it reads well without the drawing.
+	// The Perchomètre as a fish race: one lane per restaurant, the fish's nose at its score.
+	// A styled ordered list, so it reads well without the drawing.
 	type Racer = {
 		id: number;
 		name: string;
@@ -9,17 +15,25 @@
 		visits: number;
 		ratings: number;
 	};
-	let { racers, links = false }: { racers: Racer[]; links?: boolean } = $props();
+	let {
+		racers,
+		mode = 'swim',
+		links = false
+	}: { racers: Racer[]; mode?: (typeof raceModes)[number]; links?: boolean } = $props();
+
+	let ticks = $derived(mode === 'swim' ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5]);
+	// Where the nose ends, from 0 to 1 along the track.
+	const reach = (score: number) => (mode === 'swim' ? (score - 1) / 4 : score / 5);
 
 	const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 </script>
 
-<div class="scale" aria-hidden="true">
-	{#each [1, 2, 3, 4, 5] as n (n)}<span>{n}</span>{/each}
+<div class={['scale', mode]} aria-hidden="true">
+	{#each ticks as n (n)}<span>{n}</span>{/each}
 </div>
-<ol class="race">
+<ol class={['race', mode]}>
 	{#each racers as r, i (r.id)}
-		<li style:--x={(r.score - 1) / 4} style:--i={i}>
+		<li style:--x={reach(r.score)} style:--i={i}>
 			<div class="label">
 				<span class="rank">{r.rank}</span>
 				{#if links}<a href="/restaurants/{r.id}">{r.name}</a>{:else}<span>{r.name}</span>{/if}
@@ -134,14 +148,42 @@
 			rotate: 0deg;
 		}
 	}
+	/* Stretch: no start margin, the track runs from 0, graduations every 1 point. */
+	.stretch {
+		--fish: 0rem;
+	}
+	.stretch .lane {
+		background: repeating-linear-gradient(
+			to right,
+			color-mix(in srgb, var(--accent) 25%, transparent) 0 1px,
+			transparent 1px 20%
+		);
+	}
+	.stretch .fish {
+		left: 0;
+		right: auto;
+		width: calc(var(--x) * 100%);
+		height: 2.5rem;
+		animation-name: stretch;
+		transform-origin: left center;
+	}
+	.stretch .fish img {
+		height: 100%;
+		object-fit: fill; /* the fun part: the perch gets longer */
+	}
+	@keyframes stretch {
+		from {
+			scale: 0 1;
+		}
+	}
 	@media (prefers-reduced-motion: reduce) {
 		.fish {
 			animation: none;
 		}
 	}
 	@media (min-width: 48rem) {
-		.race,
-		.scale {
+		.race:not(.stretch),
+		.scale:not(.stretch) {
 			--fish: 8rem;
 		}
 		.lane {
