@@ -37,9 +37,9 @@
 	{#each tabs as t (t.id)}
 		<a href="?tab={t.id}" aria-current={t.id === current ? 'page' : undefined} title={t.label}>
 			<span>{useShort ? (t.short ?? t.label) : t.label}</span>
-			{#if t.count}<span class="count" class:dot={useShort} aria-label="{t.count} à traiter"
+			{#if t.count}<span class="count" class:dot={useShort} aria-hidden="true"
 					>{useShort ? '' : t.count}</span
-				>{/if}
+				><span class="sr-only">, {t.count} à traiter</span>{/if}
 		</a>
 	{/each}
 </nav>
