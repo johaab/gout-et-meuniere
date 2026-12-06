@@ -34,7 +34,7 @@
 
 	// Bars can be wide: bigger cut-outs, picked by the browser.
 	const sizes = (fish: Fish, ext: string) =>
-		[320, 640, 1280].map((w) => `/race/${fish.name}-${w}.${ext} ${w}w`).join(', ');
+		[320, 640, 1280].map((w) => `/race/fish/${fish.name}-${w}.${ext} ${w}w`).join(', ');
 
 	const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 </script>
@@ -47,7 +47,7 @@
 			sizes="(min-width: 64rem) 64rem, 100vw"
 		/>
 		<img
-			src="/race/{fish.name}-640.webp"
+			src="/race/fish/{fish.name}-640.webp"
 			srcset={sizes(fish, 'webp')}
 			sizes="(min-width: 64rem) 64rem, 100vw"
 			width="640"
@@ -77,11 +77,11 @@
 					<picture class="fish">
 						<source
 							type="image/avif"
-							srcset="/race/{r.fish.name}-160.avif 1x, /race/{r.fish.name}-320.avif 2x"
+							srcset="/race/fish/{r.fish.name}-160.avif 1x, /race/fish/{r.fish.name}-320.avif 2x"
 						/>
 						<img
-							src="/race/{r.fish.name}-160.webp"
-							srcset="/race/{r.fish.name}-160.webp 1x, /race/{r.fish.name}-320.webp 2x"
+							src="/race/fish/{r.fish.name}-160.webp"
+							srcset="/race/fish/{r.fish.name}-160.webp 1x, /race/fish/{r.fish.name}-320.webp 2x"
 							width="160"
 							height={Math.round(160 / r.fish.ratio)}
 							alt=""
@@ -98,7 +98,12 @@
 							{:else if d === 4}<span class="fx lemon">🍋</span>
 							{:else if d === 5}
 								{#each [0, 1, 2] as k (k)}
-									<img class="fx baby" style:--k={k} src="/race/{r.fish.name}-160.webp" alt="" />
+									<img
+										class="fx baby"
+										style:--k={k}
+										src="/race/fish/{r.fish.name}-160.webp"
+										alt=""
+									/>
 								{/each}
 							{:else if d === 6}
 								<span class="fx smoke"
@@ -338,8 +343,8 @@
 		padding: 0 0 0.55rem 0.45rem; /* the white box, without tail and shadow */
 		background: center / contain no-repeat
 			image-set(
-				url('/race/bubble-160.avif') type('image/avif'),
-				url('/race/bubble-160.webp') type('image/webp')
+				url('/race/other/bubble-160.avif') type('image/avif'),
+				url('/race/other/bubble-160.webp') type('image/webp')
 			);
 		color: var(--ink);
 		font-weight: 800;
