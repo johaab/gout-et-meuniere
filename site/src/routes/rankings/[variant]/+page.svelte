@@ -18,7 +18,8 @@
 			<ul>
 				<li>Nos critiques répondent à une série de questions et attribuent des notes sur 5.</li>
 				<li>
-					Chaque visite fait la moyenne de ses avis, puis chaque restaurant celle de ses visites.
+					La moyenne des avis des critiques forme la note d’une visite. Si un restaurant est visité
+					plusieurs fois, c’est la moyenne de toutes ses visites qui compte.
 				</li>
 				<li>
 					Pour éviter qu’un seul bon vendredi ne gagne la course, chaque restaurant part avec
