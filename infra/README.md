@@ -10,6 +10,7 @@ Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and
 | `d1.tf` | D1 database (EU jurisdiction) |
 | `access.tf` | Cloudflare Access: one-time-code login for members on `/visits`, `/me`, `/admin` and the pages under `/restaurants` (the list itself is public) |
 | `suggestions.tf` | Public restaurant suggestions: Turnstile bot check, edge rate limit, public path under `/restaurants/*` |
+| `crawlers.tf` | Verified search engine crawlers (Googlebot…) skip the managed « Block AI bots » rule |
 | `outputs.tf` | Zone ID, nameservers, DNSSEC DS values, D1 ID, Access audience |
 
 Not managed here: nameservers and DNSSEC DS record at the registrar (Infomaniak), and Worker deploys (Wrangler, see `site/`).
