@@ -500,14 +500,14 @@
 	/* 5. Leurs descendantes peuvent être fières de leurs héroïnes: a heroine turning to gold and
 	   back, over and over, once it has arrived. */
 	.destiny-5 :is(.ghost, .lit) {
-		animation: gild 1.6s var(--arrive) ease-in-out infinite alternate;
+		animation: gild 2.4s var(--arrive) ease-in-out infinite alternate;
 	}
 	@keyframes gild {
 		from {
 			filter: sepia(0) saturate(1) hue-rotate(0deg) brightness(1);
 		}
 		to {
-			filter: sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(1.08);
+			filter: sepia(0.55) saturate(1.5) hue-rotate(-6deg) brightness(1.04);
 		}
 	}
 	/* 6. Habemus Percham: white smoke and a golden glow. */
