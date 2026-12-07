@@ -365,10 +365,11 @@
 			font-size: var(--text-sm);
 		}
 	}
-	/* 2. Elles méritaient probablement mieux: nose down, a tear. */
-	/* Only the drawings move: the lit band of the lane stays put. */
+	/* 2. Elles méritaient probablement mieux: tail up, a tear. */
+	/* Only the drawings move: the lit band of the lane stays put. Turning around the eye
+	   keeps it, and the tear, in the band. */
 	.destiny-2 :is(.ghost, .lit) {
-		transform-origin: left center;
+		transform-origin: 91% var(--eye);
 		rotate: 1.5deg;
 		animation: droop 1.2s var(--arrive) both;
 	}
