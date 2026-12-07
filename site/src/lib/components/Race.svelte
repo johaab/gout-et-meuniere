@@ -97,14 +97,25 @@
 					{#if look === 'reveal'}
 						{@const d = mode === 'destiny' ? r.destiny?.position : undefined}
 						<div class={['fish', d && `destiny-${d}`]} title={d ? r.destiny?.label : undefined}>
-							{@render wide('ghost', r.fish)}
-							<div class="band">{@render wide('lit', r.fish)}</div>
+							<!-- the fish twice: dimmed, then lit inside the band. Decorations that should
+							     follow the same dimming go in both, sized on the drawing. -->
+							{#snippet body(cls: string)}
+								<div class={cls}>
+									{@render wide('', r.fish)}
+									{#if d === 4}<img
+											class="parsley"
+											src="/race/other/parsley-128.webp"
+											alt=""
+										/>{/if}
+								</div>
+							{/snippet}
+							{@render body('ghost')}
+							<div class="band">{@render body('lit')}</div>
 							{#if d === 1}<span class={['fx ask', r.score > 4.2 && 'above']}>WTF?</span>
 							{:else if d === 2}
 								{#each [0, 1, 2] as k (k)}
 									<img class="fx tear" style:--k={k} src="/race/other/tear-64.webp" alt="" />
 								{/each}
-							{:else if d === 4}<img class="fx parsley" src="/race/other/parsley-128.webp" alt="" />
 							{:else if d === 5}
 								{#each [0, 1, 2] as k (k)}
 									<img
@@ -443,10 +454,11 @@
 	/* 4. Leur contribution à la gastronomie est indéniable: once the fish has arrived, a
 	   parsley sprig falls on its head, behind the eye, like a flower over the ear. */
 	.reveal .fish .parsley {
-		left: calc(var(--eye-x) - 8%);
-		bottom: calc(100% - var(--head) - 0.1rem);
-		width: max(2.1rem, 7%);
-		aspect-ratio: 1.4; /* stretched wider than the drawing */
+		position: absolute;
+		left: calc(var(--eye-x) - 10%);
+		bottom: calc(100% - var(--head) - 2%); /* on the drawing: tucked into the head a little */
+		width: max(2.4rem, 11%);
+		aspect-ratio: 2; /* stretched wider than the drawing */
 		height: auto;
 		animation: land 0.8s calc(var(--arrive) + 0.4s) cubic-bezier(0.3, 1.4, 0.6, 1) both;
 	}
@@ -509,7 +521,7 @@
 		.fish img,
 		.reveal img,
 		.fx,
-		.reveal .fish .fx,
+		.reveal .fish :is(.fx, .parsley),
 		.fx i,
 		.score {
 			animation: none;
