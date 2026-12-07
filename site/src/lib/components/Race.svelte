@@ -387,10 +387,10 @@
 		width: auto;
 		height: calc(0.8rem - var(--k) * 0.2rem); /* 0.8, 0.6 and 0.4rem */
 		filter: grayscale(0.4) opacity(0.3); /* as dimmed as the ghost fish */
-		/* different lengths drift the drops apart, then together again */
+		/* big drops fall faster, and the different lengths drift the drops apart, then together */
 		animation:
 			fx-in 0.4s var(--arrive) both,
-			fall calc(2.4s + var(--k) * 0.7s) calc(var(--arrive) + 0.4s + var(--k) * 0.9s) ease-in
+			fall calc(1.6s + var(--k) * 1.1s) calc(var(--arrive) + 0.4s + var(--k) * 0.9s) ease-in
 				infinite backwards;
 	}
 	@keyframes fall {
