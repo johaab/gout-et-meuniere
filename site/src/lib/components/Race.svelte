@@ -305,6 +305,11 @@
 	.reveal .ghost {
 		isolation: isolate; /* its layers stay under the band */
 	}
+	/* Decorations can sit behind (z-index 0) or in front of (2) the drawing. */
+	.reveal :is(.ghost, .lit) picture {
+		position: relative;
+		z-index: 1;
+	}
 	.reveal .ghost picture {
 		opacity: 0.3;
 		filter: grayscale(0.4);
@@ -356,9 +361,10 @@
 	/* Right after the nose, the bubble's tail pointing back at the mouth. Above the head
 	   when the fish is too close to the finish to leave room. */
 	.ask {
-		/* the tail tip (bottom left of the picture) on the mouth, just above the eye once flipped */
+		/* the tail tip (bottom left of the picture) on the mouth, just above the eye once flipped,
+		   and the eye sits on the band's middle line */
 		left: calc(100% - 0.1rem);
-		top: calc(var(--eye) - 6%);
+		top: calc(50% - 0.2rem);
 		translate: 0 -96%;
 		width: 3.75rem;
 		aspect-ratio: 493 / 359;
@@ -380,7 +386,7 @@
 		left: auto;
 		right: -2.5rem;
 		top: auto;
-		bottom: calc(100% - var(--eye) + 10%);
+		bottom: calc(50% + 0.35rem);
 		translate: none;
 	}
 	@media (min-width: 40rem) {
@@ -406,7 +412,7 @@
 	.reveal .fish .tear {
 		--h: calc(0.8rem - var(--k) * 0.2rem); /* 0.8, 0.6 and 0.4rem tall */
 		left: var(--eye-x);
-		top: calc(var(--eye) + 5%);
+		top: calc(50% + 0.1rem); /* just under the eye, on the band's middle line */
 		margin-left: calc((var(--k) - 1) * 0.2rem - var(--h) * 0.31); /* centred under the eye */
 		width: auto;
 		height: var(--h);
@@ -442,11 +448,6 @@
 			transform: translateY(-0.2rem);
 		}
 	}
-	@keyframes bob {
-		50% {
-			translate: 0 -0.2rem;
-		}
-	}
 	/* 4. Leur contribution à la gastronomie est indéniable: once the fish has arrived, a
 	   parsley sprig falls on its head, behind the eye, like a flower over the ear. */
 	.reveal .fish .parsley {
@@ -466,10 +467,6 @@
 		z-index: 0;
 		left: calc(var(--eye-x) - var(--w) * 0.6); /* a little ahead of the front leaf */
 		bottom: calc(100% - var(--head) - 5%);
-	}
-	.reveal :is(.ghost, .lit) picture {
-		position: relative;
-		z-index: 1;
 	}
 	@media (min-width: 48rem) {
 		.reveal .fish .parsley {
@@ -505,9 +502,9 @@
 			filter: sepia(0.55) saturate(1.5) hue-rotate(-6deg) brightness(1.04);
 		}
 	}
-	/* 6. Habemus Percham: the perch is elected. Rays of glory turn behind the head and a halo floats
-	   above it. Sizes in % of the drawing: across, divided
-	   by --ratio to follow the fish's height. */
+	/* 6. Habemus Percham: the perch is elected. Rays of glory turn behind the head and a halo
+	   floats above it. Sizes in % of the drawing: across, divided by --ratio to follow the
+	   fish's height. */
 	.reveal .fish :is(.rays, .halo) {
 		position: absolute;
 		left: var(--eye-x);
@@ -559,7 +556,7 @@
 		animation: fade-in 0.6s var(--arrive) both;
 	}
 	.reveal .ghost .halo {
-		opacity: 0.85; /* a light, barely dimmed */
+		opacity: 0.85; /* a light: barely dimmed */
 	}
 	@media (max-width: 47.99rem) {
 		.reveal .fish .halo {
@@ -572,9 +569,10 @@
 		.fish img,
 		.reveal img,
 		.fx,
-		.reveal .fish :is(.fx, .parsley, .rays, .rays::before, .halo),
+		.reveal .fish :is(.fx, .parsley, .rays, .halo),
+		.reveal .fish .rays::before,
 		.reveal :is(.ghost, .lit),
-		.score {
+		.from-zero .score {
 			animation: none;
 		}
 	}
