@@ -474,7 +474,7 @@
 	   lower. */
 	.reveal .fish .parsley.back {
 		z-index: 0;
-		left: calc(var(--eye-x) - var(--w) * 1.5);
+		left: calc(var(--eye-x) - var(--w) * 0.6); /* a little ahead of the front leaf */
 		bottom: calc(100% - var(--head) - 5%);
 	}
 	.reveal :is(.ghost, .lit) picture {
