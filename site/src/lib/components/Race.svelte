@@ -109,8 +109,11 @@
 										/>
 									{/if}
 									{@render wide('', r.fish)}
-									{#if d === 4}<img class="parsley" src="/race/other/parsley-128.webp" alt="" />
-									{:else if d === 5}<img class="mask" src="/race/other/mask-px.webp" alt="" />{/if}
+									{#if d === 4}<img
+											class="parsley"
+											src="/race/other/parsley-128.webp"
+											alt=""
+										/>{/if}
 								</div>
 							{/snippet}
 							{@render body('ghost')}
@@ -494,28 +497,19 @@
 			rotate: -30deg;
 		}
 	}
-	/* 5. Leurs descendantes peuvent être fières de leurs héroïnes: a superheroine's domino mask,
-	   its hole on the eye, tied at the back of the head. Pixel art, kept crisp. */
-	.reveal .fish .mask {
-		position: absolute;
-		z-index: 2;
-		left: var(--eye-x);
-		top: var(--eye);
-		translate: -75% -50%; /* the hole's centre on the eye */
-		width: calc(107% / var(--ratio)); /* the band about 0.4 times the fish's height */
-		height: auto;
-		image-rendering: pixelated;
-		animation: put-on 0.5s var(--arrive) ease-out both;
+	/* 5. Leurs descendantes peuvent être fières de leurs héroïnes: a superpower, the fish runs
+	   through every colour of the rainbow once it has arrived. */
+	.destiny-5 :is(.ghost, .lit) {
+		filter: saturate(1.8);
+		animation: rainbow 3s var(--arrive) linear infinite;
 	}
-	@keyframes put-on {
+	@keyframes rainbow {
 		from {
-			opacity: 0;
-			scale: 1.6;
+			filter: saturate(1.8) hue-rotate(0deg);
 		}
-	}
-	.reveal .ghost .mask {
-		opacity: 0.3;
-		filter: grayscale(0.4);
+		to {
+			filter: saturate(1.8) hue-rotate(360deg);
+		}
 	}
 	/* 6. Habemus Percham: white smoke and a golden glow. */
 	.destiny-6 .lit {
@@ -556,7 +550,8 @@
 		.fish img,
 		.reveal img,
 		.fx,
-		.reveal .fish :is(.fx, .parsley, .mask),
+		.reveal .fish :is(.fx, .parsley),
+		.reveal :is(.ghost, .lit),
 		.fx i,
 		.score {
 			animation: none;
