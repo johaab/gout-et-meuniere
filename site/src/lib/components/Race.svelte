@@ -1,16 +1,10 @@
-<script lang="ts" module>
-	// swim: the fish swims to its score on a 1 to 5 track.
-	// bar: a bar from 0 to the score, a cut of the fish inside, its head at the end.
-	// reveal: as bar, but the whole fish shows: lit inside the lane band, dimmed above and below.
-	// destiny: reveal, plus an effect for the critics' verdict on the perches' destiny.
-	export const raceModes = ['swim', 'bar', 'reveal', 'destiny'] as const;
-</script>
-
 <script lang="ts">
 	import type { Fish } from '#lib/fish.js';
 
-	// The Perchomètre as a fish race: one lane per restaurant, the fish's nose at its score.
-	// A styled ordered list, so it reads well without the drawing.
+	// The Perchomètre as a fish race: one lane per restaurant on a 0 to 5 track, the fish's nose
+	// at its score. The whole fish shows, lit inside the lane's band and dimmed above and below,
+	// with an effect for the critics' verdict on the perches' destiny. A styled ordered list, so
+	// it reads well without the drawing.
 	type Racer = {
 		id: number;
 		name: string;
@@ -21,18 +15,9 @@
 		fish: Fish;
 		destiny?: { position: number; label: string } | null;
 	};
-	let {
-		racers,
-		mode = 'swim',
-		links = false
-	}: { racers: Racer[]; mode?: (typeof raceModes)[number]; links?: boolean } = $props();
+	let { racers, links = false }: { racers: Racer[]; links?: boolean } = $props();
 
-	let look = $derived(mode === 'destiny' ? 'reveal' : mode);
-	let ticks = $derived(mode === 'swim' ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5]);
-	// Where the nose ends, from 0 to 1 along the track.
-	const reach = (score: number) => (mode === 'swim' ? (score - 1) / 4 : score / 5);
-
-	// Bars can be wide: bigger cut-outs, picked by the browser.
+	// Lanes can be wide: bigger cut-outs, picked by the browser.
 	const sizes = (fish: Fish, ext: string) =>
 		[320, 640, 1280].map((w) => `/race/fish/${fish.name}-${w}.${ext} ${w}w`).join(', ');
 
@@ -57,13 +42,14 @@
 	</picture>
 {/snippet}
 
-<div class={['scale', look, mode !== 'swim' && 'from-zero']} aria-hidden="true">
-	{#each ticks as n (n)}<span>{n}</span>{/each}
+<div class="scale" aria-hidden="true">
+	{#each [0, 1, 2, 3, 4, 5] as n (n)}<span>{n}</span>{/each}
 </div>
-<ol class={['race', look, mode !== 'swim' && 'from-zero']}>
+<ol class="race">
 	{#each racers as r, i (r.id)}
+		{@const d = r.destiny?.position}
 		<li
-			style:--x={reach(r.score)}
+			style:--x={r.score / 5}
 			style:--i={i}
 			style:--eye="{r.fish.eyeY * 100}%"
 			style:--eye-x="{r.fish.eyeX * 100}%"
@@ -74,80 +60,52 @@
 				<span class="rank">{r.rank}</span>
 				{#if links}<a href="/restaurants/{r.id}">{r.name}</a>{:else}<span>{r.name}</span>{/if}
 				<strong class="score">{r.score}<span class="sr-only"> sur 5</span></strong>
-				{#if mode === 'destiny' && r.destiny}
+				{#if r.destiny}
 					<span class="sr-only">Destinée : {r.destiny.label}</span>
 				{/if}
 			</div>
 			<p class="hint">{plural(r.visits, 'visite')} · {r.ratings} avis</p>
 			<div class="lane" aria-hidden="true">
-				{#if mode === 'swim'}
-					<picture class="fish">
-						<source
-							type="image/avif"
-							srcset="/race/fish/{r.fish.name}-160.avif 1x, /race/fish/{r.fish.name}-320.avif 2x"
-						/>
-						<img
-							src="/race/fish/{r.fish.name}-160.webp"
-							srcset="/race/fish/{r.fish.name}-160.webp 1x, /race/fish/{r.fish.name}-320.webp 2x"
-							width="160"
-							height={Math.round(160 / r.fish.ratio)}
-							alt=""
-						/>
-					</picture>
-				{:else}
-					{#if look === 'reveal'}
-						{@const d = mode === 'destiny' ? r.destiny?.position : undefined}
-						<div class={['fish', d && `destiny-${d}`]} title={d ? r.destiny?.label : undefined}>
-							<!-- the fish twice: dimmed, then lit inside the band. Decorations that should
-							     follow the same dimming go in both, sized on the drawing. -->
-							{#snippet body(cls: string)}
-								<div class={cls}>
-									{#if d === 4}
-										<img class="parsley back" src="/race/other/parsley-128.webp" alt="" />
-									{:else if d === 6}
-										<span class="rays"></span>
-									{/if}
-									{@render wide('', r.fish)}
-									{#if d === 4}
-										<img class="parsley" src="/race/other/parsley-128.webp" alt="" />
-									{:else if d === 6}
-										<span class="halo"></span>
-									{/if}
-								</div>
-							{/snippet}
-							{@render body('ghost')}
-							<div class="band">{@render body('lit')}</div>
-							{#if d === 1}<span class={['fx ask', r.score > 4.2 && 'above']}>WTF?</span>
-							{:else if d === 2}
-								{#each [0, 1, 2] as k (k)}
-									<img class="fx tear" style:--k={k} src="/race/other/tear-64.webp" alt="" />
-								{/each}
+				<div class={['fish', d && `destiny-${d}`]} title={d ? r.destiny?.label : undefined}>
+					<!-- the fish twice: dimmed, then lit inside the band. Decorations that should
+					     follow the same dimming go in both, sized on the drawing. -->
+					{#snippet body(cls: string)}
+						<div class={cls}>
+							{#if d === 4}
+								<img class="parsley back" src="/race/other/parsley-128.webp" alt="" />
+							{:else if d === 6}
+								<span class="rays"></span>
+							{/if}
+							{@render wide('', r.fish)}
+							{#if d === 4}
+								<img class="parsley" src="/race/other/parsley-128.webp" alt="" />
+							{:else if d === 6}
+								<span class="halo"></span>
 							{/if}
 						</div>
-					{:else}
-						{@render wide('fish', r.fish)}
+					{/snippet}
+					{@render body('ghost')}
+					<div class="band">{@render body('lit')}</div>
+					{#if d === 1}<span class={['fx ask', r.score > 4.2 && 'above']}>WTF?</span>
+					{:else if d === 2}
+						{#each [0, 1, 2] as k (k)}
+							<img class="fx tear" style:--k={k} src="/race/other/tear-64.webp" alt="" />
+						{/each}
 					{/if}
-				{/if}
+				</div>
 			</div>
 		</li>
 	{/each}
 </ol>
 
 <style>
-	/* The fish sits left of the start line at 1, its nose reaches the finish at 5. */
-	.race,
-	.scale {
-		--fish: 6rem;
-		--track: calc(100% - var(--fish));
-	}
 	.scale {
 		display: flex;
 		justify-content: space-between;
-		margin-left: var(--fish);
 		color: var(--muted);
 		font-size: var(--text-sm);
 		transform: translateX(-0.3em); /* digits centred on their graduation */
-		width: calc(100% - var(--fish) + 0.6em);
+		width: calc(100% + 0.6em);
 	}
 	.race {
 		list-style: none;
@@ -177,98 +135,9 @@
 		font-variant-numeric: tabular-nums;
 		min-width: 1.25em;
 	}
+	/* The score shows once the fish has arrived. */
 	.score {
 		font-variant-numeric: tabular-nums;
-	}
-	.hint {
-		margin: 0 0 0 calc(1.25em + var(--space-2));
-	}
-	/* Water with faint graduations at 1, 2, 3, 4 and 5. */
-	.lane {
-		position: relative;
-		height: 3rem;
-		margin-left: var(--fish);
-		background: repeating-linear-gradient(
-			to right,
-			color-mix(in srgb, var(--accent) 25%, transparent) 0 1px,
-			transparent 1px 25%
-		);
-		border-right: 2px dashed color-mix(in srgb, var(--accent) 50%, transparent);
-		border-bottom: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
-	}
-	/* Big fish overlap: the better ranked on top, the names and scores above all fish. */
-	.fish {
-		z-index: calc(100 - var(--i));
-	}
-	.label,
-	.hint {
-		position: relative;
-		z-index: 200;
-	}
-	.fish {
-		position: absolute;
-		bottom: 0.25rem;
-		right: calc((1 - var(--x)) * 100%);
-		width: var(--fish);
-		animation: swim 1.6s cubic-bezier(0.3, 0.7, 0.3, 1) both;
-		animation-delay: calc(var(--i) * 120ms);
-	}
-	.fish img {
-		display: block;
-		width: 100%;
-		height: auto;
-	}
-	/* From the start line to its place, with a little wiggle. */
-	@keyframes swim {
-		from {
-			right: 100%;
-			rotate: -4deg;
-		}
-		30% {
-			rotate: 3deg;
-		}
-		60% {
-			rotate: -2deg;
-		}
-		to {
-			rotate: 0deg;
-		}
-	}
-	/* Bar: no start margin, the track runs from 0, graduations every point. The fish keeps
-	   its shape, zoomed to fill the bar: head at the end, eye on the middle line. */
-	.from-zero {
-		--fish: 0rem;
-	}
-	.from-zero .lane {
-		background: repeating-linear-gradient(
-			to right,
-			color-mix(in srgb, var(--accent) 25%, transparent) 0 1px,
-			transparent 1px 20%
-		);
-	}
-	.bar .fish {
-		left: 0;
-		right: auto;
-		width: calc(var(--x) * 100%);
-		height: 2.5rem;
-		overflow: hidden;
-		animation: none;
-	}
-	/* The fish, already at its final size, slides out of the 0 line: head first, tail last. */
-	.bar .fish img {
-		height: 100%;
-		object-fit: cover;
-		object-position: 100% var(--eye);
-		animation: emerge 1.6s cubic-bezier(0.3, 0.7, 0.3, 1) both;
-		animation-delay: calc(var(--i) * 120ms);
-	}
-	@keyframes emerge {
-		from {
-			translate: -100% 0;
-		}
-	}
-	/* The score shows once the fish has arrived. */
-	.from-zero .score {
 		animation: arrive 0.3s both;
 		animation-delay: calc(var(--i) * 120ms + 1.6s);
 	}
@@ -277,49 +146,76 @@
 			opacity: 0;
 		}
 	}
-	/* Reveal: the fish keeps its whole shape, as wide as the bar, eye on the lane's middle.
+	.hint {
+		margin: 0 0 0 calc(1.25em + var(--space-2));
+	}
+	/* Water with faint graduations at every point. */
+	.lane {
+		position: relative;
+		height: 3rem;
+		background: repeating-linear-gradient(
+			to right,
+			color-mix(in srgb, var(--accent) 25%, transparent) 0 1px,
+			transparent 1px 20%
+		);
+		border-right: 2px dashed color-mix(in srgb, var(--accent) 50%, transparent);
+		border-bottom: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
+	}
+	/* Big fish overlap: the better ranked on top (.fish), the names and scores above all fish. */
+	.label,
+	.hint {
+		position: relative;
+		z-index: 200;
+	}
+	/* The fish keeps its whole shape, as wide as its part of the track, eye on the lane's middle.
 	   The band of the lane shows it lit, what sticks out above and below stays dimmed. */
-	.reveal .fish {
+	.fish {
+		position: absolute;
+		bottom: 0.25rem;
 		left: 0;
-		right: auto;
 		width: calc(var(--x) * 100%);
 		height: 2.5rem;
-		animation: none;
-		overflow: visible;
+		z-index: calc(100 - var(--i));
 		clip-path: inset(-100vh -100vw -100vh 0); /* cut only at the 0 line */
 	}
-	.reveal .band {
+	.race .band {
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
 		z-index: 1;
 	}
-	.reveal .ghost,
-	.reveal .lit {
+	.race .ghost,
+	.race .lit {
 		position: absolute;
 		left: 0;
 		top: 50%;
 		width: 100%;
 		translate: 0 calc(var(--eye) * -1); /* the eye on the lane's middle line */
 	}
-	.reveal .ghost {
+	.race .ghost {
 		isolation: isolate; /* its layers stay under the band */
 	}
 	/* Decorations can sit behind (z-index 0) or in front of (2) the drawing. */
-	.reveal :is(.ghost, .lit) picture {
+	.race :is(.ghost, .lit) picture {
 		position: relative;
 		z-index: 1;
 	}
-	.reveal .ghost picture {
+	.race .ghost picture {
 		opacity: 0.3;
 		filter: grayscale(0.4);
 	}
-	.reveal img {
+	/* The fish, already at its final size, slides out of the 0 line: head first, tail last. */
+	.race img {
 		display: block;
 		width: 100%;
 		height: auto;
 		animation: emerge 1.6s cubic-bezier(0.3, 0.7, 0.3, 1) both;
 		animation-delay: calc(var(--i) * 120ms);
+	}
+	@keyframes emerge {
+		from {
+			translate: -100% 0;
+		}
 	}
 	/* Destiny effects, once the fish has arrived. Each rule states the final look, the
 	   animations only lead to it, so reduced motion keeps a still version. */
@@ -409,7 +305,7 @@
 			rotate: 0deg;
 		}
 	}
-	.reveal .fish .tear {
+	.race .fish .tear {
 		--h: calc(0.8rem - var(--k) * 0.2rem); /* 0.8, 0.6 and 0.4rem tall */
 		left: var(--eye-x);
 		top: calc(50% + 0.1rem); /* just under the eye, on the band's middle line */
@@ -450,7 +346,7 @@
 	}
 	/* 4. Leur contribution à la gastronomie est indéniable: once the fish has arrived, a
 	   parsley sprig falls on its head, behind the eye, like a flower over the ear. */
-	.reveal .fish .parsley {
+	.race .fish .parsley {
 		--w: calc(29% / var(--ratio)); /* 29% of the fish's height, whatever its length */
 		position: absolute;
 		z-index: 2;
@@ -463,22 +359,22 @@
 	}
 	/* The other half of the crown, on the far side of the head: behind the fish, a little
 	   lower. */
-	.reveal .fish .parsley.back {
+	.race .fish .parsley.back {
 		z-index: 0;
 		left: calc(var(--eye-x) - var(--w) * 0.6); /* a little ahead of the front leaf */
 		bottom: calc(100% - var(--head) - 5%);
 	}
 	@media (min-width: 48rem) {
-		.reveal .fish .parsley {
+		.race .fish .parsley {
 			--w: calc(40% / var(--ratio));
 		}
 	}
 	/* Outside the band, the front leaf a bit brighter than the fish, the back one a bit dimmer. */
-	.reveal .ghost .parsley {
+	.race .ghost .parsley {
 		opacity: 0.45;
 		filter: grayscale(0.3);
 	}
-	.reveal .ghost .parsley.back {
+	.race .ghost .parsley.back {
 		opacity: 0.2;
 		filter: grayscale(0.5);
 	}
@@ -505,12 +401,12 @@
 	/* 6. Habemus Percham: the perch is elected. Rays of glory turn behind the head and a halo
 	   floats above it. Sizes in % of the drawing: across, divided by --ratio to follow the
 	   fish's height. */
-	.reveal .fish :is(.rays, .halo) {
+	.race .fish :is(.rays, .halo) {
 		position: absolute;
 		left: var(--eye-x);
 	}
 	/* The rays shine above the lane's band only: the box clips, its ::before turns. */
-	.reveal .fish .rays {
+	.race .fish .rays {
 		z-index: 0;
 		top: var(--eye);
 		width: calc(140% / var(--ratio));
@@ -519,7 +415,7 @@
 		clip-path: inset(0 0 calc(50% + 1.25rem) 0); /* the eye is on the band's middle line */
 		animation: fade-in 0.8s var(--arrive) both;
 	}
-	.reveal .fish .rays::before {
+	.race .fish .rays::before {
 		content: '';
 		position: absolute;
 		inset: 0;
@@ -529,7 +425,7 @@
 		opacity: 0.7;
 		animation: spin 40s var(--arrive) linear infinite;
 	}
-	.reveal .lit .rays {
+	.race .lit .rays {
 		display: none;
 	}
 	@keyframes spin {
@@ -542,7 +438,7 @@
 			opacity: 0;
 		}
 	}
-	.reveal .fish .halo {
+	.race .fish .halo {
 		z-index: 2;
 		bottom: calc(100% - var(--head) + 6%);
 		width: calc(30% / var(--ratio));
@@ -555,32 +451,25 @@
 			inset 0 0 0.3rem #f7e3a1;
 		animation: fade-in 0.6s var(--arrive) both;
 	}
-	.reveal .ghost .halo {
+	.race .ghost .halo {
 		opacity: 0.85; /* a light: barely dimmed */
 	}
 	@media (max-width: 47.99rem) {
-		.reveal .fish .halo {
+		.race .fish .halo {
 			border-width: 0.2rem;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.fish,
-		.fish picture,
-		.fish img,
-		.reveal img,
+		.race img,
 		.fx,
-		.reveal .fish :is(.fx, .parsley, .rays, .halo),
-		.reveal .fish .rays::before,
-		.reveal :is(.ghost, .lit),
-		.from-zero .score {
+		.race .fish :is(.fx, .parsley, .rays, .halo),
+		.race .fish .rays::before,
+		.race :is(.ghost, .lit),
+		.score {
 			animation: none;
 		}
 	}
 	@media (min-width: 48rem) {
-		.race:not(.from-zero),
-		.scale:not(.from-zero) {
-			--fish: 8rem;
-		}
 		.lane {
 			height: 3.75rem;
 		}
