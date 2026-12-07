@@ -1,5 +1,7 @@
 <script lang="ts">
 	import '@fontsource-variable/inter';
+	// Fetched with the page rather than after the CSS, so text rarely paints in the fallback.
+	import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from '#lib/site.js';
@@ -16,6 +18,7 @@
 </script>
 
 <svelte:head>
+	<link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin="anonymous" />
 	<link rel="icon" href={favicon} />
 	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 	<title>{title}</title>

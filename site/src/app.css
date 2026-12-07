@@ -29,10 +29,20 @@
 	--text-2xl: clamp(2rem, 7vw, 3.5rem);
 }
 
+/* Arial resized to Inter's metrics: if the fallback shows first, the swap moves nothing. */
+@font-face {
+	font-family: 'Inter Fallback';
+	src: local('Arial');
+	size-adjust: 107.1%;
+	ascent-override: 90.4%;
+	descent-override: 22.5%;
+	line-gap-override: 0%;
+}
+
 body {
 	margin: 0;
 	font-family:
-		'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif; /* Inter: served by the site, same on every device */
+		'Inter Variable', 'Inter Fallback', 'Helvetica Neue', Helvetica, Arial, sans-serif; /* Inter: served by the site, same on every device */
 	font-size: var(--text-base);
 	line-height: 1.5;
 	background: var(--bg);

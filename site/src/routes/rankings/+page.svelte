@@ -1,21 +1,77 @@
-<main class="centered-page">
-	<h1>Le Perchomètre</h1>
-	<p class="joke">On ne classe pas les perches avant de les avoir goûtées.</p>
-	<p class="hint">
-		Le classement des restaurants arrivera ici dès que nous aurons fait assez de visites.
-	</p>
+<script lang="ts">
+	import Icon from '#lib/components/Icon.svelte';
+	import Race from '#lib/components/Race.svelte';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+</script>
+
+<main class="page">
+	<header class="page-header">
+		<h1>Le Perchomètre</h1>
+		<p>Les restaurants font la course : plus la perche nage loin, meilleure est l’assiette.</p>
+		<details class="how">
+			<summary>Comment on calcule<Icon name="open" size={14} /></summary>
+			<ul>
+				<li>Nos critiques répondent à une série de questions et attribuent des notes sur 5.</li>
+				<li>La moyenne des avis des critiques forme la note d’une visite.</li>
+				<li>
+					Si un restaurant est visité plusieurs fois, c’est la moyenne de toutes ses visites qui
+					compte.
+				</li>
+				<li>
+					Une mention honorifique est attribuée à chaque poisson en fonction du choix de la majorité
+					des critiques.
+				</li>
+			</ul>
+		</details>
+	</header>
+
+	{#if data.race.length}
+		<section aria-label="Classement">
+			<Race racers={data.race} links={data.loggedIn} />
+		</section>
+	{:else}
+		<p class="hint">La course commence dès qu’une première visite sera complétée.</p>
+	{/if}
 </main>
 
 <style>
-	h1 {
-		font-size: var(--text-2xl);
-	}
-	.joke {
-		max-width: 28rem;
+	/* A quiet aside under the subtitle, above the race's big fish (Race.svelte). */
+	.how {
+		position: relative;
+		z-index: 300;
 		color: var(--muted);
-		font-size: var(--text-lg);
+		font-size: var(--text-sm);
 	}
-	.hint {
-		max-width: 28rem;
+	/* The row chevron used everywhere, pointing down once open. */
+	summary {
+		cursor: pointer;
+		width: fit-content;
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary :global(svg) {
+		transition: rotate 0.2s;
+	}
+	.how[open] summary :global(svg) {
+		rotate: 90deg;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		summary :global(svg) {
+			transition: none;
+		}
+	}
+	.how ul {
+		margin: var(--space-2) 0 0;
+		padding-left: 1.25rem;
+		display: grid;
+		gap: var(--space-1);
+		max-width: 46rem; /* each line on one row on a laptop */
 	}
 </style>
