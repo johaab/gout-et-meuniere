@@ -379,7 +379,7 @@
 	}
 	.reveal .fish .tear {
 		right: 9%;
-		top: 55%;
+		top: calc(var(--eye) + 5%);
 		width: auto;
 		height: 0.8rem;
 		filter: grayscale(0.4) opacity(0.3); /* as dimmed as the ghost fish */
@@ -389,11 +389,11 @@
 	}
 	@keyframes fall {
 		70% {
-			translate: 0 1.25rem;
+			translate: 0 2rem;
 			opacity: 1;
 		}
 		100% {
-			translate: 0 1.5rem;
+			translate: 0 2.5rem;
 			opacity: 0;
 		}
 	}
