@@ -43,10 +43,6 @@ infra/           OpenTofu: DNS, mail records, DNSSEC, D1, Cloudflare Access, Tur
 site/            The website (SvelteKit on a Cloudflare Worker)
 ```
 
-## Licence
-
-Code under the [MIT licence](LICENSE). Content (ratings, texts, the Goût&Meunière name and logo) all rights reserved.
-
 ## Thanks
 
 The fish racing in the Perchomètre are 19th century plates from the [New York Public Library](https://www.nypl.org), shared in the public domain through its [Digital Collections](https://digitalcollections.nypl.org) and on [Unsplash](https://unsplash.com/@nypl). We cut them out of their paper and gave each one a lane. Thank you to the NYPL for opening these beautiful collections to everyone.
@@ -56,3 +52,7 @@ The comic speech bubble comes from a sheet by [vectorelements](https://unsplash.
 ## Contact
 
 contact@goutetmeuniere.ch
+
+## Licence
+
+Code under the [MIT licence](LICENSE). Content (ratings, texts, the Goût&Meunière name and logo) all rights reserved.
