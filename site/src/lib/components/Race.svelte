@@ -67,6 +67,7 @@
 			style:--i={i}
 			style:--eye="{r.fish.eyeY * 100}%"
 			style:--eye-x="{r.fish.eyeX * 100}%"
+			style:--head="{r.fish.headY * 100}%"
 		>
 			<div class="label">
 				<span class="rank">{r.rank}</span>
@@ -103,7 +104,7 @@
 								{#each [0, 1, 2] as k (k)}
 									<img class="fx tear" style:--k={k} src="/race/other/tear-64.webp" alt="" />
 								{/each}
-							{:else if d === 4}<span class="fx lemon">🍋</span>
+							{:else if d === 4}<img class="fx parsley" src="/race/other/parsley-128.webp" alt="" />
 							{:else if d === 5}
 								{#each [0, 1, 2] as k (k)}
 									<img
@@ -439,12 +440,13 @@
 			translate: 0 -0.2rem;
 		}
 	}
-	/* 4. Leur contribution à la gastronomie est indéniable: a lemon slice at the gill. */
-	.lemon {
-		right: 16%;
-		top: 50%;
-		translate: 0 -50%;
-		font-size: 1.4rem;
+	/* 4. Leur contribution à la gastronomie est indéniable: a parsley sprig behind the eye,
+	   stem down, like a flower over the ear. */
+	.reveal .fish .parsley {
+		left: calc(var(--eye-x) - 7%);
+		bottom: calc(100% - var(--head) - 0.3rem); /* tucked into the head a little */
+		width: max(1.5rem, 5%);
+		height: auto;
 	}
 	/* 5. Leurs descendantes peuvent être fières: little ones following. */
 	.reveal .fish .baby {
