@@ -72,6 +72,6 @@
 		padding-left: 1.25rem;
 		display: grid;
 		gap: var(--space-1);
-		max-width: 40rem;
+		max-width: 46rem; /* each line on one row on a laptop */
 	}
 </style>
