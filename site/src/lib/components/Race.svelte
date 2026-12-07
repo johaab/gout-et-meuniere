@@ -470,13 +470,12 @@
 		height: auto;
 		animation: land 0.8s calc(var(--arrive) + 0.4s) cubic-bezier(0.3, 1.4, 0.6, 1) both;
 	}
-	/* The other half of the crown, on the far side of the head: mirrored, behind the fish,
-	   a little lower. */
+	/* The other half of the crown, on the far side of the head: behind the fish, a little
+	   lower. */
 	.reveal .fish .parsley.back {
 		z-index: 0;
 		left: calc(var(--eye-x) - var(--w) * 1.5);
 		bottom: calc(100% - var(--head) - 5%);
-		scale: -1 1;
 	}
 	.reveal :is(.ghost, .lit) picture {
 		position: relative;
