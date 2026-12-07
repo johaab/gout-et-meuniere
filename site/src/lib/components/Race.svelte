@@ -94,7 +94,10 @@
 							{@render wide('ghost', r.fish)}
 							<div class="band">{@render wide('lit', r.fish)}</div>
 							{#if d === 1}<span class={['fx ask', r.score > 4.2 && 'above']}>WTF?</span>
-							{:else if d === 2}<img class="fx tear" src="/race/other/tear-64.webp" alt="" />
+							{:else if d === 2}
+								{#each [0, 1, 2] as k (k)}
+									<img class="fx tear" style:--k={k} src="/race/other/tear-64.webp" alt="" />
+								{/each}
 							{:else if d === 4}<span class="fx lemon">🍋</span>
 							{:else if d === 5}
 								{#each [0, 1, 2] as k (k)}
@@ -365,7 +368,7 @@
 			font-size: var(--text-sm);
 		}
 	}
-	/* 2. Elles méritaient probablement mieux: tail up, a tear. */
+	/* 2. Elles méritaient probablement mieux: tail up, tears. */
 	/* Only the drawings move: the lit band of the lane stays put. Turning around the eye
 	   keeps it, and the tear, in the band. */
 	.destiny-2 :is(.ghost, .lit) {
@@ -379,22 +382,30 @@
 		}
 	}
 	.reveal .fish .tear {
-		right: 9%;
+		right: calc(9% + (var(--k) - 1) * 0.2rem);
 		top: calc(var(--eye) + 5%);
 		width: auto;
 		height: 0.8rem;
 		filter: grayscale(0.4) opacity(0.3); /* as dimmed as the ghost fish */
+		/* different lengths drift the drops apart, then together again */
 		animation:
 			fx-in 0.4s var(--arrive) both,
-			fall 2.4s calc(var(--arrive) + 0.4s) infinite;
+			fall calc(2.4s + var(--k) * 0.7s) calc(var(--arrive) + 0.4s + var(--k) * 0.9s) ease-in
+				infinite backwards;
 	}
 	@keyframes fall {
-		70% {
-			translate: 0 2rem;
+		from {
+			opacity: 0; /* each drop waits hidden for its turn */
+		}
+		10% {
+			opacity: 1;
+		}
+		75% {
+			translate: 0 3.5rem;
 			opacity: 1;
 		}
 		100% {
-			translate: 0 2.5rem;
+			translate: 0 4.25rem;
 			opacity: 0;
 		}
 	}
