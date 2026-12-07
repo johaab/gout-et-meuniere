@@ -504,8 +504,8 @@
 		z-index: 2; /* over the back, in front of the fish */
 		right: calc(100% - var(--eye-x) + 12% / var(--ratio));
 		top: var(--head);
-		translate: 0 -25%; /* the clasp on the top of the head */
-		width: calc(80% / var(--ratio)); /* 0.8 times the fish's height */
+		translate: 0 -45%; /* the clasp a little above the line of the back */
+		width: calc(75% / var(--ratio)); /* 0.75 times the fish's height */
 		height: auto;
 		image-rendering: pixelated;
 		transform-origin: right 25%;
