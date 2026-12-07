@@ -112,9 +112,6 @@
 										<img class="parsley" src="/race/other/parsley-128.webp" alt="" />
 									{:else if d === 6}
 										<span class="halo"></span>
-										{#if cls === 'ghost'}<span class="banner" aria-hidden="true"
-												>Habemus Percham</span
-											>{/if}
 									{/if}
 								</div>
 							{/snippet}
@@ -508,10 +505,10 @@
 			filter: sepia(0.55) saturate(1.5) hue-rotate(-6deg) brightness(1.04);
 		}
 	}
-	/* 6. Habemus Percham: the perch is elected. Rays of glory turn behind the head, a halo floats
-	   above it and a Latin banner unrolls on top. Sizes in % of the drawing: across, divided
+	/* 6. Habemus Percham: the perch is elected. Rays of glory turn behind the head and a halo floats
+	   above it. Sizes in % of the drawing: across, divided
 	   by --ratio to follow the fish's height. */
-	.reveal .fish :is(.rays, .halo, .banner) {
+	.reveal .fish :is(.rays, .halo) {
 		position: absolute;
 		left: var(--eye-x);
 	}
@@ -552,7 +549,7 @@
 		z-index: 2;
 		bottom: calc(100% - var(--head) + 6%);
 		width: calc(30% / var(--ratio));
-		aspect-ratio: 3;
+		aspect-ratio: 5; /* seen almost edge on */
 		translate: -60% 0;
 		border: 0.3rem solid #e8c35a; /* a % border width is not allowed */
 		border-radius: 50%;
@@ -569,41 +566,13 @@
 			border-width: 0.2rem;
 		}
 	}
-	.reveal .fish .banner {
-		z-index: 3;
-		bottom: calc(100% - var(--head) + 22%); /* above the halo */
-		translate: -60% 0;
-		padding: 0.15em 0.9em;
-		background: #f7ecd0;
-		border: 1px solid #c9a54a;
-		color: #6b4e12;
-		font-family: Georgia, 'Times New Roman', serif;
-		font-size: 0.65rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		white-space: nowrap;
-		clip-path: polygon(
-			0 0,
-			100% 0,
-			calc(100% - 0.5em) 50%,
-			100% 100%,
-			0 100%,
-			0.5em 50%
-		); /* ribbon ends */
-		animation: unroll 0.7s calc(var(--arrive) + 0.4s) ease-out both;
-	}
-	@keyframes unroll {
-		from {
-			clip-path: polygon(50% 0, 50% 0, 50% 50%, 50% 100%, 50% 100%, 50% 50%);
-		}
-	}
 	@media (prefers-reduced-motion: reduce) {
 		.fish,
 		.fish picture,
 		.fish img,
 		.reveal img,
 		.fx,
-		.reveal .fish :is(.fx, .parsley, .rays, .rays::before, .halo, .banner),
+		.reveal .fish :is(.fx, .parsley, .rays, .rays::before, .halo),
 		.reveal :is(.ghost, .lit),
 		.score {
 			animation: none;
