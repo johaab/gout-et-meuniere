@@ -107,13 +107,10 @@
 											src="/race/other/parsley-128.webp"
 											alt=""
 										/>
-									{:else if d === 5}<img class="cape" src="/race/other/cape-px.webp" alt="" />{/if}
+									{/if}
 									{@render wide('', r.fish)}
-									{#if d === 4}<img
-											class="parsley"
-											src="/race/other/parsley-128.webp"
-											alt=""
-										/>{/if}
+									{#if d === 4}<img class="parsley" src="/race/other/parsley-128.webp" alt="" />
+									{:else if d === 5}<img class="mask" src="/race/other/mask-px.webp" alt="" />{/if}
 								</div>
 							{/snippet}
 							{@render body('ghost')}
@@ -497,27 +494,26 @@
 			rotate: -30deg;
 		}
 	}
-	/* 5. Leurs descendantes peuvent être fières de leurs héroïnes: a superheroine's cape, tied
-	   on the head, unfurling once the fish has arrived. Pixel art, kept crisp. */
-	.reveal .fish .cape {
+	/* 5. Leurs descendantes peuvent être fières de leurs héroïnes: a superheroine's domino mask,
+	   its hole on the eye, tied at the back of the head. Pixel art, kept crisp. */
+	.reveal .fish .mask {
 		position: absolute;
-		z-index: 2; /* over the back, in front of the fish */
-		right: calc(100% - var(--eye-x) + 12% / var(--ratio));
-		top: var(--head);
-		translate: 0 -45%; /* the clasp a little above the line of the back */
-		width: 75%; /* three quarters of the fish's length */
+		z-index: 2;
+		left: var(--eye-x);
+		top: var(--eye);
+		translate: -75% -50%; /* the hole's centre on the eye */
+		width: calc(107% / var(--ratio)); /* the band about 0.4 times the fish's height */
 		height: auto;
 		image-rendering: pixelated;
-		transform-origin: right 25%;
-		animation: unfurl 0.6s var(--arrive) ease-out both;
+		animation: put-on 0.5s var(--arrive) ease-out both;
 	}
-	@keyframes unfurl {
+	@keyframes put-on {
 		from {
-			scale: 0 1;
+			opacity: 0;
+			scale: 1.6;
 		}
 	}
-
-	.reveal .ghost .cape {
+	.reveal .ghost .mask {
 		opacity: 0.3;
 		filter: grayscale(0.4);
 	}
@@ -560,7 +556,7 @@
 		.fish img,
 		.reveal img,
 		.fx,
-		.reveal .fish :is(.fx, .parsley, .cape),
+		.reveal .fish :is(.fx, .parsley, .mask),
 		.fx i,
 		.score {
 			animation: none;
