@@ -106,7 +106,8 @@
 											class="parsley back"
 											src="/race/other/parsley-128.webp"
 											alt=""
-										/>{/if}
+										/>
+									{:else if d === 5}<img class="cape" src="/race/other/cape-px.webp" alt="" />{/if}
 									{@render wide('', r.fish)}
 									{#if d === 4}<img
 											class="parsley"
@@ -121,15 +122,6 @@
 							{:else if d === 2}
 								{#each [0, 1, 2] as k (k)}
 									<img class="fx tear" style:--k={k} src="/race/other/tear-64.webp" alt="" />
-								{/each}
-							{:else if d === 5}
-								{#each [0, 1, 2] as k (k)}
-									<img
-										class="fx baby"
-										style:--k={k}
-										src="/race/fish/{r.fish.name}-160.webp"
-										alt=""
-									/>
 								{/each}
 							{:else if d === 6}
 								<span class="fx smoke"
@@ -505,15 +497,36 @@
 			rotate: -30deg;
 		}
 	}
-	/* 5. Leurs descendantes peuvent être fières: little ones following. */
-	.reveal .fish .baby {
-		left: calc(4% + var(--k) * 2.25rem);
-		bottom: -0.9rem;
-		width: 2rem;
+	/* 5. Leurs descendantes peuvent être fières de leurs héroïnes: a superheroine's cape, tied
+	   on the head, unfurling once the fish has arrived, then flapping. Pixel art, kept crisp. */
+	.reveal .fish .cape {
+		position: absolute;
+		z-index: 2; /* over the back, in front of the fish */
+		right: calc(100% - var(--eye-x) + 12% / var(--ratio));
+		top: var(--head);
+		translate: 0 -25%; /* the clasp on the top of the head */
+		width: calc(80% / var(--ratio)); /* 0.8 times the fish's height */
 		height: auto;
+		image-rendering: pixelated;
+		transform-origin: right 25%;
 		animation:
-			fx-in 0.4s calc(var(--arrive) + var(--k) * 150ms) both,
-			bob 1.6s calc(var(--k) * 300ms) ease-in-out infinite;
+			unfurl 0.6s var(--arrive) ease-out both,
+			flap 0.9s calc(var(--arrive) + 0.6s) ease-in-out infinite alternate;
+	}
+	@keyframes unfurl {
+		from {
+			scale: 0 1;
+		}
+	}
+	@keyframes flap {
+		to {
+			rotate: -4deg;
+			scale: 1 0.9;
+		}
+	}
+	.reveal .ghost .cape {
+		opacity: 0.3;
+		filter: grayscale(0.4);
 	}
 	/* 6. Habemus Percham: white smoke and a golden glow. */
 	.destiny-6 .lit {
@@ -554,7 +567,7 @@
 		.fish img,
 		.reveal img,
 		.fx,
-		.reveal .fish :is(.fx, .parsley),
+		.reveal .fish :is(.fx, .parsley, .cape),
 		.fx i,
 		.score {
 			animation: none;
