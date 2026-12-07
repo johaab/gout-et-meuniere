@@ -385,7 +385,7 @@
 		right: calc(9% + (var(--k) - 1) * 0.2rem);
 		top: calc(var(--eye) + 5%);
 		width: auto;
-		height: 0.8rem;
+		height: calc(0.8rem - var(--k) * 0.2rem); /* 0.8, 0.6 and 0.4rem */
 		filter: grayscale(0.4) opacity(0.3); /* as dimmed as the ghost fish */
 		/* different lengths drift the drops apart, then together again */
 		animation:
