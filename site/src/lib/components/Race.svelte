@@ -94,7 +94,7 @@
 							{@render wide('ghost', r.fish)}
 							<div class="band">{@render wide('lit', r.fish)}</div>
 							{#if d === 1}<span class={['fx ask', r.score > 4.2 && 'above']}>WTF?</span>
-							{:else if d === 2}<span class="fx tear">💧</span>
+							{:else if d === 2}<img class="fx tear" src="/race/other/tear-64.webp" alt="" />
 							{:else if d === 4}<span class="fx lemon">🍋</span>
 							{:else if d === 5}
 								{#each [0, 1, 2] as k (k)}
@@ -377,10 +377,11 @@
 			rotate: 0deg;
 		}
 	}
-	.tear {
+	.reveal .fish .tear {
 		right: 9%;
 		top: 55%;
-		font-size: 0.75rem;
+		width: auto;
+		height: 0.8rem;
 		animation:
 			fx-in 0.4s var(--arrive) both,
 			fall 2.4s calc(var(--arrive) + 0.4s) infinite;
