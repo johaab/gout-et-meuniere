@@ -316,6 +316,9 @@
 		translate: 0 calc(var(--eye) * -1); /* the eye on the lane's middle line */
 	}
 	.reveal .ghost {
+		isolation: isolate; /* its layers stay under the band */
+	}
+	.reveal .ghost picture {
 		opacity: 0.3;
 		filter: grayscale(0.4);
 	}
@@ -486,14 +489,20 @@
 			--w: calc(40% / var(--ratio));
 		}
 	}
+	/* Outside the band, the front leaf a bit brighter than the fish, the back one a bit dimmer. */
+	.reveal .ghost .parsley {
+		opacity: 0.45;
+		filter: grayscale(0.3);
+	}
+	.reveal .ghost .parsley.back {
+		opacity: 0.2;
+		filter: grayscale(0.5);
+	}
 	@keyframes land {
 		from {
 			opacity: 0;
 			translate: 0.4rem -2.5rem;
 			rotate: -30deg;
-		}
-		30% {
-			opacity: 1;
 		}
 	}
 	/* 5. Leurs descendantes peuvent être fières: little ones following. */
