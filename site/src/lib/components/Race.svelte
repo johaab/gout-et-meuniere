@@ -497,18 +497,17 @@
 			rotate: -30deg;
 		}
 	}
-	/* 5. Leurs descendantes peuvent être fières de leurs héroïnes: a superpower, the fish runs
-	   through every colour of the rainbow once it has arrived. */
+	/* 5. Leurs descendantes peuvent être fières de leurs héroïnes: a heroine turning to gold and
+	   back, over and over, once it has arrived. */
 	.destiny-5 :is(.ghost, .lit) {
-		filter: saturate(1.8);
-		animation: rainbow 3s var(--arrive) linear infinite;
+		animation: gild 1.6s var(--arrive) ease-in-out infinite alternate;
 	}
-	@keyframes rainbow {
+	@keyframes gild {
 		from {
-			filter: saturate(1.8) hue-rotate(0deg);
+			filter: sepia(0) saturate(1) hue-rotate(0deg) brightness(1);
 		}
 		to {
-			filter: saturate(1.8) hue-rotate(360deg);
+			filter: sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(1.08);
 		}
 	}
 	/* 6. Habemus Percham: white smoke and a golden glow. */
