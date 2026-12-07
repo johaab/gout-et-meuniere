@@ -440,13 +440,25 @@
 			translate: 0 -0.2rem;
 		}
 	}
-	/* 4. Leur contribution à la gastronomie est indéniable: a parsley sprig behind the eye,
-	   stem down, like a flower over the ear. */
+	/* 4. Leur contribution à la gastronomie est indéniable: once the fish has arrived, a
+	   parsley sprig falls on its head, behind the eye, like a flower over the ear. */
 	.reveal .fish .parsley {
-		left: calc(var(--eye-x) - 7%);
-		bottom: calc(100% - var(--head) - 0.3rem); /* tucked into the head a little */
-		width: max(1.5rem, 5%);
+		left: calc(var(--eye-x) - 8%);
+		bottom: calc(100% - var(--head) - 0.1rem);
+		width: max(2.1rem, 7%);
+		aspect-ratio: 1.4; /* stretched wider than the drawing */
 		height: auto;
+		animation: land 0.8s calc(var(--arrive) + 0.4s) cubic-bezier(0.3, 1.4, 0.6, 1) both;
+	}
+	@keyframes land {
+		from {
+			opacity: 0;
+			translate: 0.4rem -2.5rem;
+			rotate: -30deg;
+		}
+		30% {
+			opacity: 1;
+		}
 	}
 	/* 5. Leurs descendantes peuvent être fières: little ones following. */
 	.reveal .fish .baby {
@@ -497,6 +509,7 @@
 		.fish img,
 		.reveal img,
 		.fx,
+		.reveal .fish .fx,
 		.fx i,
 		.score {
 			animation: none;
