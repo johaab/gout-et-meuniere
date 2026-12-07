@@ -112,6 +112,7 @@
 		padding: 0;
 		margin: var(--space-2) 0 0;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr); /* long names never widen the race */
 	}
 	li {
 		padding: var(--space-3) 0 0;
@@ -122,12 +123,11 @@
 		align-items: baseline;
 		gap: var(--space-2);
 	}
+	/* The name wraps when long, the score stays on its first line. */
 	.label > :nth-child(2) {
 		flex: 1;
 		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
 		font-weight: 600;
 	}
 	.rank {
