@@ -1,4 +1,6 @@
-# <img src="site/src/lib/assets/favicon.svg" height="28" alt=""> Goût&Meunière
+<img src="site/static/race/fish/perch-640.webp" width="320" alt="A European perch, 19th century plate">
+
+# Goût&Meunière
 
 *Le guide (très) amateur des filets de perche lausannois.*
 
