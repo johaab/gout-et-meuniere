@@ -19,7 +19,10 @@
 					Si un restaurant est visité plusieurs fois, c’est la moyenne de toutes ses visites qui
 					compte.
 				</li>
-				<li>Chaque poisson porte la destinée choisie par le plus de critiques.</li>
+				<li>
+					Une mention honorifique est attribuée à chaque poisson en fonction du choix de la majorité
+					des critiques.
+				</li>
 			</ul>
 		</details>
 	</header>
