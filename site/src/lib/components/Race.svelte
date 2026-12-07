@@ -382,6 +382,7 @@
 		top: 55%;
 		width: auto;
 		height: 0.8rem;
+		filter: grayscale(0.4) opacity(0.3); /* as dimmed as the ghost fish */
 		animation:
 			fx-in 0.4s var(--arrive) both,
 			fall 2.4s calc(var(--arrive) + 0.4s) infinite;
