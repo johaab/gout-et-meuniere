@@ -515,44 +515,59 @@
 		position: absolute;
 		left: var(--eye-x);
 	}
+	/* The rays shine above the lane's band only: the box clips, its ::before turns. */
 	.reveal .fish .rays {
 		z-index: 0;
 		top: var(--eye);
 		width: calc(140% / var(--ratio));
 		aspect-ratio: 1;
 		translate: -50% -50%;
+		clip-path: inset(0 0 calc(50% + 1.25rem) 0); /* the eye is on the band's middle line */
+		animation: fade-in 0.8s var(--arrive) both;
+	}
+	.reveal .fish .rays::before {
+		content: '';
+		position: absolute;
+		inset: 0;
 		border-radius: 50%;
 		background: repeating-conic-gradient(#fbe7a6 0 6deg, transparent 6deg 18deg);
 		mask: radial-gradient(closest-side, #000 25%, transparent);
-		animation:
-			fx-in 0.8s var(--arrive) both,
-			spin 40s var(--arrive) linear infinite;
+		opacity: 0.7;
+		animation: spin 40s var(--arrive) linear infinite;
+	}
+	.reveal .lit .rays {
+		display: none;
 	}
 	@keyframes spin {
 		to {
 			rotate: 1turn;
 		}
 	}
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
+	}
 	.reveal .fish .halo {
 		z-index: 2;
 		bottom: calc(100% - var(--head) + 6%);
-		width: calc(45% / var(--ratio));
-		aspect-ratio: 3.5;
+		width: calc(30% / var(--ratio));
+		aspect-ratio: 3;
 		translate: -60% 0;
-		border: 0.15rem solid #e8c35a; /* a % border width is not allowed */
+		border: 0.3rem solid #e8c35a; /* a % border width is not allowed */
 		border-radius: 50%;
 		box-shadow:
 			0 0 0.4rem #f7e3a1,
 			inset 0 0 0.3rem #f7e3a1;
-		animation:
-			fx-in 0.6s var(--arrive) both,
-			bob 2.4s calc(var(--arrive) + 0.6s) ease-in-out infinite;
-	}
-	.reveal .ghost .rays {
-		opacity: 0.55;
+		animation: fade-in 0.6s var(--arrive) both;
 	}
 	.reveal .ghost .halo {
 		opacity: 0.85; /* a light, barely dimmed */
+	}
+	@media (max-width: 47.99rem) {
+		.reveal .fish .halo {
+			border-width: 0.2rem;
+		}
 	}
 	.reveal .fish .banner {
 		z-index: 3;
@@ -588,7 +603,7 @@
 		.fish img,
 		.reveal img,
 		.fx,
-		.reveal .fish :is(.fx, .parsley, .rays, .halo, .banner),
+		.reveal .fish :is(.fx, .parsley, .rays, .rays::before, .halo, .banner),
 		.reveal :is(.ghost, .lit),
 		.score {
 			animation: none;
