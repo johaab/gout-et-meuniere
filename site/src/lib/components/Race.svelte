@@ -102,6 +102,11 @@
 							     follow the same dimming go in both, sized on the drawing. -->
 							{#snippet body(cls: string)}
 								<div class={cls}>
+									{#if d === 4}<img
+											class="parsley back"
+											src="/race/other/parsley-128.webp"
+											alt=""
+										/>{/if}
 									{@render wide('', r.fish)}
 									{#if d === 4}<img
 											class="parsley"
@@ -455,13 +460,32 @@
 	/* 4. Leur contribution à la gastronomie est indéniable: once the fish has arrived, a
 	   parsley sprig falls on its head, behind the eye, like a flower over the ear. */
 	.reveal .fish .parsley {
+		--w: calc(29% / var(--ratio)); /* 29% of the fish's height, whatever its length */
 		position: absolute;
-		left: calc(var(--eye-x) - 29% / var(--ratio) * 0.9);
+		z-index: 2;
+		left: calc(var(--eye-x) - var(--w) * 0.9);
 		bottom: calc(100% - var(--head) - 2%); /* on the drawing: tucked into the head a little */
-		width: calc(29% / var(--ratio)); /* 29% of the fish's height, whatever its length */
+		width: var(--w);
 		aspect-ratio: 2; /* stretched wider than the drawing */
 		height: auto;
 		animation: land 0.8s calc(var(--arrive) + 0.4s) cubic-bezier(0.3, 1.4, 0.6, 1) both;
+	}
+	/* The other half of the crown, on the far side of the head: mirrored, behind the fish,
+	   a little lower. */
+	.reveal .fish .parsley.back {
+		z-index: 0;
+		left: calc(var(--eye-x) - var(--w) * 1.5);
+		bottom: calc(100% - var(--head) - 5%);
+		scale: -1 1;
+	}
+	.reveal :is(.ghost, .lit) picture {
+		position: relative;
+		z-index: 1;
+	}
+	@media (min-width: 48rem) {
+		.reveal .fish .parsley {
+			--w: calc(40% / var(--ratio));
+		}
 	}
 	@keyframes land {
 		from {
