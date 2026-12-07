@@ -68,6 +68,7 @@
 			style:--eye="{r.fish.eyeY * 100}%"
 			style:--eye-x="{r.fish.eyeX * 100}%"
 			style:--head="{r.fish.headY * 100}%"
+			style:--ratio={r.fish.ratio}
 		>
 			<div class="label">
 				<span class="rank">{r.rank}</span>
@@ -455,9 +456,9 @@
 	   parsley sprig falls on its head, behind the eye, like a flower over the ear. */
 	.reveal .fish .parsley {
 		position: absolute;
-		left: calc(var(--eye-x) - 10%);
+		left: calc(var(--eye-x) - 29% / var(--ratio) * 0.9);
 		bottom: calc(100% - var(--head) - 2%); /* on the drawing: tucked into the head a little */
-		width: max(2.4rem, 11%);
+		width: calc(29% / var(--ratio)); /* 29% of the fish's height, whatever its length */
 		aspect-ratio: 2; /* stretched wider than the drawing */
 		height: auto;
 		animation: land 0.8s calc(var(--arrive) + 0.4s) cubic-bezier(0.3, 1.4, 0.6, 1) both;
