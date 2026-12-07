@@ -321,22 +321,31 @@
 			scale: 0.4;
 		}
 	}
-	/* 1. Leur sacrifice interroge: a grey ghost, puzzled in a comic book bubble. */
+	/* 1. Leur sacrifice interroge: a grey ghost, belly up, puzzled in a comic book bubble. */
 	.destiny-1 :is(.ghost, .lit) {
 		filter: grayscale(1) opacity(0.55);
-		animation: fade-out 1s var(--arrive) both;
+		transform-origin: center var(--eye); /* flips around the eye, which stays in the band */
+		scale: 1 -1;
+		animation:
+			fade-out 1s var(--arrive) both,
+			belly-up 0.8s var(--arrive) ease-in-out both;
 	}
 	@keyframes fade-out {
 		from {
 			filter: none;
 		}
 	}
+	@keyframes belly-up {
+		from {
+			scale: 1;
+		}
+	}
 	/* Right after the nose, the bubble's tail pointing back at the mouth. Above the head
 	   when the fish is too close to the finish to leave room. */
 	.ask {
-		/* the tail tip (bottom left of the picture) on the mouth, just under the eye */
+		/* the tail tip (bottom left of the picture) on the mouth, just above the eye once flipped */
 		left: calc(100% - 0.1rem);
-		top: calc(var(--eye) + 6%);
+		top: calc(var(--eye) - 6%);
 		translate: 0 -96%;
 		width: 3.75rem;
 		aspect-ratio: 493 / 359;
