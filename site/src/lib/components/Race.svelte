@@ -62,7 +62,12 @@
 </div>
 <ol class={['race', look, mode !== 'swim' && 'from-zero']}>
 	{#each racers as r, i (r.id)}
-		<li style:--x={reach(r.score)} style:--i={i} style:--eye="{r.fish.eyeY * 100}%">
+		<li
+			style:--x={reach(r.score)}
+			style:--i={i}
+			style:--eye="{r.fish.eyeY * 100}%"
+			style:--eye-x="{r.fish.eyeX * 100}%"
+		>
 			<div class="label">
 				<span class="rank">{r.rank}</span>
 				{#if links}<a href="/restaurants/{r.id}">{r.name}</a>{:else}<span>{r.name}</span>{/if}
@@ -381,7 +386,7 @@
 	/* Only the drawings move: the lit band of the lane stays put. Turning around the eye
 	   keeps it, and the tear, in the band. */
 	.destiny-2 :is(.ghost, .lit) {
-		transform-origin: 91% var(--eye);
+		transform-origin: var(--eye-x) var(--eye);
 		rotate: 1.5deg;
 		animation: droop 1.2s var(--arrive) both;
 	}
@@ -391,10 +396,12 @@
 		}
 	}
 	.reveal .fish .tear {
-		right: calc(9% + (var(--k) - 1) * 0.2rem);
+		--h: calc(0.8rem - var(--k) * 0.2rem); /* 0.8, 0.6 and 0.4rem tall */
+		left: var(--eye-x);
 		top: calc(var(--eye) + 5%);
+		margin-left: calc((var(--k) - 1) * 0.2rem - var(--h) * 0.31); /* centred under the eye */
 		width: auto;
-		height: calc(0.8rem - var(--k) * 0.2rem); /* 0.8, 0.6 and 0.4rem */
+		height: var(--h);
 		filter: grayscale(0.4) opacity(0.3); /* as dimmed as the ghost fish */
 		/* big drops fall faster, and the different lengths drift the drops apart, then together */
 		animation:
