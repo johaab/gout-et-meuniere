@@ -102,18 +102,20 @@
 							     follow the same dimming go in both, sized on the drawing. -->
 							{#snippet body(cls: string)}
 								<div class={cls}>
-									{#if d === 4}<img
-											class="parsley back"
-											src="/race/other/parsley-128.webp"
-											alt=""
-										/>
+									{#if d === 4}
+										<img class="parsley back" src="/race/other/parsley-128.webp" alt="" />
+									{:else if d === 6}
+										<span class="rays"></span>
 									{/if}
 									{@render wide('', r.fish)}
-									{#if d === 4}<img
-											class="parsley"
-											src="/race/other/parsley-128.webp"
-											alt=""
-										/>{/if}
+									{#if d === 4}
+										<img class="parsley" src="/race/other/parsley-128.webp" alt="" />
+									{:else if d === 6}
+										<span class="halo"></span>
+										{#if cls === 'ghost'}<span class="banner" aria-hidden="true"
+												>Habemus Percham</span
+											>{/if}
+									{/if}
 								</div>
 							{/snippet}
 							{@render body('ghost')}
@@ -123,10 +125,6 @@
 								{#each [0, 1, 2] as k (k)}
 									<img class="fx tear" style:--k={k} src="/race/other/tear-64.webp" alt="" />
 								{/each}
-							{:else if d === 6}
-								<span class="fx smoke"
-									>{#each [0, 1, 2, 3] as k (k)}<i style:--k={k}></i>{/each}</span
-								>
 							{/if}
 						</div>
 					{:else}
@@ -510,37 +508,78 @@
 			filter: sepia(0.55) saturate(1.5) hue-rotate(-6deg) brightness(1.04);
 		}
 	}
-	/* 6. Habemus Percham: white smoke and a golden glow. */
-	.destiny-6 .lit {
-		filter: drop-shadow(0 0 0.5rem #e8b923);
-	}
-	.smoke {
-		left: 60%;
-		top: -0.5rem;
-		width: 2rem;
-		height: 2rem;
-	}
-	.smoke i {
+	/* 6. Habemus Percham: the perch is elected. Rays of glory turn behind the head, a halo floats
+	   above it and a Latin banner unrolls on top. Sizes in % of the drawing: across, divided
+	   by --ratio to follow the fish's height. */
+	.reveal .fish :is(.rays, .halo, .banner) {
 		position: absolute;
-		left: calc(var(--k) * 0.35rem);
-		bottom: 0;
-		width: 1.4rem;
-		height: 1.4rem;
-		border-radius: 50%;
-		background: #fff;
-		box-shadow: 0 0 0.35rem #0003; /* visible on the cream page */
-		filter: blur(1px);
-		opacity: 0;
-		animation: rise 3.2s calc(var(--arrive) + var(--k) * 0.8s) ease-out infinite;
+		left: var(--eye-x);
 	}
-	@keyframes rise {
-		10% {
-			opacity: 0.9;
+	.reveal .fish .rays {
+		z-index: 0;
+		top: var(--eye);
+		width: calc(140% / var(--ratio));
+		aspect-ratio: 1;
+		translate: -50% -50%;
+		border-radius: 50%;
+		background: repeating-conic-gradient(#fbe7a6 0 6deg, transparent 6deg 18deg);
+		mask: radial-gradient(closest-side, #000 25%, transparent);
+		animation:
+			fx-in 0.8s var(--arrive) both,
+			spin 40s var(--arrive) linear infinite;
+	}
+	@keyframes spin {
+		to {
+			rotate: 1turn;
 		}
-		100% {
-			translate: 0.5rem -3rem;
-			scale: 2.2;
-			opacity: 0;
+	}
+	.reveal .fish .halo {
+		z-index: 2;
+		bottom: calc(100% - var(--head) + 6%);
+		width: calc(45% / var(--ratio));
+		aspect-ratio: 3.5;
+		translate: -60% 0;
+		border: 0.15rem solid #e8c35a; /* a % border width is not allowed */
+		border-radius: 50%;
+		box-shadow:
+			0 0 0.4rem #f7e3a1,
+			inset 0 0 0.3rem #f7e3a1;
+		animation:
+			fx-in 0.6s var(--arrive) both,
+			bob 2.4s calc(var(--arrive) + 0.6s) ease-in-out infinite;
+	}
+	.reveal .ghost .rays {
+		opacity: 0.55;
+	}
+	.reveal .ghost .halo {
+		opacity: 0.85; /* a light, barely dimmed */
+	}
+	.reveal .fish .banner {
+		z-index: 3;
+		bottom: calc(100% - var(--head) + 22%); /* above the halo */
+		translate: -60% 0;
+		padding: 0.15em 0.9em;
+		background: #f7ecd0;
+		border: 1px solid #c9a54a;
+		color: #6b4e12;
+		font-family: Georgia, 'Times New Roman', serif;
+		font-size: 0.65rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		clip-path: polygon(
+			0 0,
+			100% 0,
+			calc(100% - 0.5em) 50%,
+			100% 100%,
+			0 100%,
+			0.5em 50%
+		); /* ribbon ends */
+		animation: unroll 0.7s calc(var(--arrive) + 0.4s) ease-out both;
+	}
+	@keyframes unroll {
+		from {
+			clip-path: polygon(50% 0, 50% 0, 50% 50%, 50% 100%, 50% 100%, 50% 50%);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
@@ -549,15 +588,10 @@
 		.fish img,
 		.reveal img,
 		.fx,
-		.reveal .fish :is(.fx, .parsley),
+		.reveal .fish :is(.fx, .parsley, .rays, .halo, .banner),
 		.reveal :is(.ghost, .lit),
-		.fx i,
 		.score {
 			animation: none;
-		}
-		.smoke i {
-			opacity: 0.7;
-			translate: 0.3rem calc(var(--k) * -0.6rem);
 		}
 	}
 	@media (min-width: 48rem) {
