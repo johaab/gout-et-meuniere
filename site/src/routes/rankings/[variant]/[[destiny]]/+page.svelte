@@ -11,7 +11,7 @@
 <main class="page">
 	<header class="page-header">
 		<h1>Le Perchomètre</h1>
-		<p>Nos restaurants à la course : plus la perche nage loin, meilleure est l’assiette.</p>
+		<p>Les restaurants font la course : plus la perche nage loin, meilleure est l’assiette.</p>
 		<details class="how">
 			<summary>Comment on calcule<Icon name="open" size={14} /></summary>
 			<ul>
