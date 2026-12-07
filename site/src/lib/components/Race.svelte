@@ -498,7 +498,7 @@
 		}
 	}
 	/* 5. Leurs descendantes peuvent être fières de leurs héroïnes: a superheroine's cape, tied
-	   on the head, unfurling once the fish has arrived, then flapping. Pixel art, kept crisp. */
+	   on the head, unfurling once the fish has arrived. Pixel art, kept crisp. */
 	.reveal .fish .cape {
 		position: absolute;
 		z-index: 2; /* over the back, in front of the fish */
@@ -509,21 +509,14 @@
 		height: auto;
 		image-rendering: pixelated;
 		transform-origin: right 25%;
-		animation:
-			unfurl 0.6s var(--arrive) ease-out both,
-			flap 0.9s calc(var(--arrive) + 0.6s) ease-in-out infinite alternate;
+		animation: unfurl 0.6s var(--arrive) ease-out both;
 	}
 	@keyframes unfurl {
 		from {
 			scale: 0 1;
 		}
 	}
-	@keyframes flap {
-		to {
-			rotate: -4deg;
-			scale: 1 0.9;
-		}
-	}
+
 	.reveal .ghost .cape {
 		opacity: 0.3;
 		filter: grayscale(0.4);
