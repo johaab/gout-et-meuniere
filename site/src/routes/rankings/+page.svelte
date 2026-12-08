@@ -37,6 +37,11 @@
 </main>
 
 <style>
+	/* The race stacks its fish, names and this note in high layers: kept inside the page, so the
+	   site menu still opens above them. */
+	main {
+		isolation: isolate;
+	}
 	/* A quiet aside under the subtitle, above the race's big fish (Race.svelte). */
 	.how {
 		position: relative;
