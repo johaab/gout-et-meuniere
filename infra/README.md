@@ -10,7 +10,7 @@ Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and
 | `d1.tf` | D1 database (EU jurisdiction) |
 | `access.tf` | Cloudflare Access: one-time-code login for members on `/visits`, `/me`, `/admin` and the pages under `/restaurants` (the list itself is public) |
 | `suggestions.tf` | Public restaurant suggestions: Turnstile bot check, edge rate limit, public path under `/restaurants/*` |
-| `crawlers.tf` | Verified search engine crawlers (Googlebot…) skip the managed « Block AI bots » rule |
+| `crawlers.tf` | Bot settings: AI training crawlers disallowed in the managed robots.txt, not hard blocked (the block also caught Googlebot) |
 | `outputs.tf` | Zone ID, nameservers, DNSSEC DS values, D1 ID, Access audience |
 
 Not managed here: nameservers and DNSSEC DS record at the registrar (Infomaniak), and Worker deploys (Wrangler, see `site/`).
@@ -41,8 +41,8 @@ Dashboard → My Profile → API Tokens (custom tokens, scoped to zone `goutetme
 
 | Token | Cloudflare permissions | R2 permissions |
 |---|---|---|
-| **plan** (read-only) | `Zone: Read`, `DNS: Read`, `Zone Settings: Read`, `Zone WAF: Read`; account: `D1: Read`, `Turnstile: Read`, `Access: Apps and Policies: Read`, `Access: Organizations, Identity Providers, and Groups: Read` | *Object Read* |
-| **apply** (write) | `Zone: Read`, `Zone: Edit` (DNSSEC), `DNS: Edit`, `Zone Settings: Edit`, `Zone WAF: Edit` (rate limit); account: `D1: Edit`, `Turnstile: Edit`, `Access: Apps and Policies: Edit`, `Access: Organizations, Identity Providers, and Groups: Edit` | *Object Read & Write* |
+| **plan** (read-only) | `Zone: Read`, `DNS: Read`, `Zone Settings: Read`, `Zone WAF: Read`, `Bot Management: Read`; account: `D1: Read`, `Turnstile: Read`, `Access: Apps and Policies: Read`, `Access: Organizations, Identity Providers, and Groups: Read` | *Object Read* |
+| **apply** (write) | `Zone: Read`, `Zone: Edit` (DNSSEC), `DNS: Edit`, `Zone Settings: Edit`, `Zone WAF: Edit` (rate limit), `Bot Management: Edit`; account: `D1: Edit`, `Turnstile: Edit`, `Access: Apps and Policies: Edit`, `Access: Organizations, Identity Providers, and Groups: Edit` | *Object Read & Write* |
 
 Add scopes as we add resources.
 
