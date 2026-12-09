@@ -1,58 +1,161 @@
-<img src="site/static/race/fish/perch-640.webp" width="320" alt="A European perch, 19th century plate">
-
 # Goût&Meunière
+
+<div align="center">
+
+<img src=".github/readme/perch.webp" width="100%" alt="A European perch, 19th century plate from the New York Public Library">
 
 *Le guide (très) amateur des filets de perche lausannois.*
 
-A group of friends meets on Fridays to taste the *filets de perche* lunch menus served around Lausanne, and rates each one: fish, fries, sides, quantity, value for money and service, with a fish score from 1 to 5. The results will feed **Le Perchomètre**, a public ranking of the restaurants.
+**[goutetmeuniere.ch](https://goutetmeuniere.ch)**
 
-This repository hosts the website: **[goutetmeuniere.ch](https://goutetmeuniere.ch)**.
+</div>
 
-> Independent amateur project. We pay for our own meals and are not sponsored by any restaurant.
-> Not affiliated with Gault&Millau. Ratings are subjective opinions about a single visit, on the date shown.
+## Table of Contents
 
-## How it works
+- [About](#about)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Configuration](#configuration)
+- [Security](#security)
+- [How to Contribute?](#how-to-contribute)
+- [License](#license)
+- [Acknowledgements](#acknowledgements)
+- [Author](#author)
 
-- **Members** log in with a one-time code sent by email (no password), then pick a public nickname.
-- A member prepares a **visit** (restaurant, date, menu, participants) as a draft, opens it on the day, and everyone attending gives their **avis**. Closing the visit freezes it.
-- Each member sees their own avis only. **Admins** see everything, manage members, restaurants and visits.
-- Anonymous visitors see the home page, Le Perchomètre and the restaurant list, and can suggest a restaurant.
+## About
 
-## Stack
+This repository holds the website and its infrastructure. Members prepare a visit, everyone at the table rates the plate on their phone, and closed visits feed a public ranking drawn as a fish race. The site is in French, the code and docs in English.
+
+> Independent amateur project, no sponsor, not affiliated with Gault&Millau. Ratings are subjective opinions about a single visit, on the date shown.
+
+## Features
+
+| Feature | Description |
+|---|---|
+| Le Perchomètre | Public ranking as a fish race. Each review scores six criteria from 1 to 5, the fillets counting double. A visit's score is the mean of its reviews, a restaurant's the mean of its closed visits. Each fish shows the critics' most common answer about the perches' destiny |
+| Visits | Draft, opened on the day, closed by its organiser to freeze it. Restaurant, date, menu, price and participants |
+| Reviews | Six scores, a comment and the destiny question, editable until the visit closes |
+| Guests | A friend without an account rates one visit through a personal link |
+| Restaurants | Public list, suggestions from anyone (bot check and rate limit), reviewed by admins |
+| Administration | Members, nicknames, deactivation, suggestions and a to-do list of what needs attention |
+
+## Tech Stack
 
 | Layer | Tech |
 |---|---|
-| Site | [SvelteKit](https://svelte.dev) (Svelte 5), TypeScript, see [`site/`](site/) |
+| Site | [SvelteKit](https://svelte.dev) (Svelte 5), TypeScript, Zod |
 | Hosting | Cloudflare Workers |
 | Data | Cloudflare D1 (SQLite) via [Drizzle ORM](https://orm.drizzle.team) |
 | Login | Cloudflare Access (email one-time code) |
-| Bot protection | Cloudflare Turnstile and a WAF rate limit on the public suggestion form |
-| Infrastructure | [OpenTofu](https://opentofu.org) + Cloudflare provider, see [`infra/`](infra/) |
-| CI/CD | GitHub Actions: checks on pull requests, deploy and infra apply on `main` |
+| Bot protection | Cloudflare Turnstile, WAF rate limit |
+| Infrastructure | [OpenTofu](https://opentofu.org) + Cloudflare provider |
+| CI/CD | GitHub Actions |
 | Mail | Infomaniak kSuite |
 
-## Repository layout
+## Architecture
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for a diagram.
+```mermaid
+flowchart LR
+    visitor((Visitor)) --> edge
+    member((Member)) --> edge
+    subgraph edge[Cloudflare edge]
+        access[Access login on private pages]
+        waf[WAF rate limit]
+    end
+    edge --> worker[Worker: SvelteKit app]
+    worker --> d1[(D1 database, EU)]
+    worker --> turnstile[Turnstile API]
+    gh[GitHub Actions] -->|deploy, migrations| worker
+    gh -->|OpenTofu| edge
+```
 
+The detailed diagram, with every page and server module, is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Project Structure
 
 ```
 .devcontainer/   Dev environment (Node, pnpm, OpenTofu, gh, Claude Code)
 .github/         CI workflows (site checks and deploy, infra plan and apply)
-infra/           OpenTofu: DNS, mail records, DNSSEC, D1, Cloudflare Access, Turnstile, rate limit
-site/            The website (SvelteKit on a Cloudflare Worker)
+infra/           OpenTofu: DNS, mail, DNSSEC, D1, Access, Turnstile, rate limit, bot settings
+site/
+  src/routes/          Pages and their form actions
+  src/lib/components/  Shared UI, including the race (Race.svelte)
+  src/lib/server/      Database, validation, permissions, login check
+  src/lib/             Ranking and scores, fish data, labels
+  drizzle/             SQL migrations
+  static/race/         Fish plates and race decorations
 ```
 
-## Thanks
+More in [`site/README.md`](site/README.md) and [`infra/README.md`](infra/README.md).
+
+## Getting Started
+
+Open the repository in the dev container (VS Code or any Dev Containers client), then:
+
+```sh
+cd site
+pnpm install
+pnpm db:migrate:local   # local SQLite copy of D1
+pnpm dev                # http://localhost:5173, logged in automatically
+```
+
+`/dev/pages` shows every page at phone and desktop sizes and switches between visitor, member and admin. Checks:
+
+```sh
+pnpm lint    # Prettier and ESLint
+pnpm check   # types
+pnpm test    # unit tests
+```
+
+## Configuration
+
+Values live in GitHub secrets and variables, never in the repository. Names only:
+
+| Name | Where | Used for |
+|---|---|---|
+| `MEMBER_EMAILS`, `ADMIN_EMAILS` | Repo secrets | Who may log in, pushed to the Worker and to Access |
+| `TURNSTILE_SECRET` | GitHub secret | Bot check of the suggestion form |
+| `CLOUDFLARE_API_TOKEN` | `site` and `infra` environments | Deploys, and `tofu apply` |
+| `CLOUDFLARE_API_TOKEN_RO`, `R2_*_RO` | Repo secrets | `tofu plan` on pull requests |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | `infra` environment | OpenTofu state in R2 |
+| `CLOUDFLARE_ACCOUNT_ID` | Repo variable | Wrangler |
+
+Worker bindings (D1, Turnstile site key) are in `site/wrangler.jsonc`. Locally, tokens go in `.envrc`. Token permissions and the one-time bootstrap: [`infra/README.md`](infra/README.md).
+
+## Security
+
+- **Login**: Cloudflare Access asks for an email code on private paths, and the Worker verifies the Access token again in `hooks.server.ts`. Protected paths are listed in both places and must stay in sync.
+- **Permissions**: who may manage, rate or see what lives in `site/src/lib/server/rules.ts`, with unit tests.
+- **Guests**: a link per guest and visit, only its SHA-256 hash is stored, renewing it revokes the old one.
+- **Personal data**: the lists of allowed emails exist only in GitHub secrets, never in the repository. A member's email is stored for login and shown to admins only, guests have none.
+- **Public form**: Turnstile, an edge rate limit, a cap on pending suggestions and their deletion after a retention period.
+- **Secrets in CI**: write tokens sit in GitHub environments limited to `main`, and are passed only to the steps that need them.
+- **Bots**: AI training crawlers are disallowed in the managed robots.txt, search engines are allowed.
+
+## How to Contribute?
+
+This is a friends' project, but issues and pull requests are welcome.
+
+1. Branch from `main`, one topic per branch.
+2. Commit with [Conventional Commits](https://www.conventionalcommits.org), e.g. `feat(site): add restaurant map`.
+3. Run `pnpm lint`, `pnpm check` and `pnpm test` in `site/`.
+4. Open a pull request. Checks run on it, merging to `main` deploys.
+
+## License
+
+Code under the [MIT licence](LICENSE). Content (ratings, texts, the Goût&Meunière name and logo) all rights reserved.
+
+## Acknowledgements
 
 The fish racing in the Perchomètre are 19th century plates from the [New York Public Library](https://www.nypl.org), shared in the public domain through its [Digital Collections](https://digitalcollections.nypl.org) and on [Unsplash](https://unsplash.com/@nypl). We cut them out of their paper and gave each one a lane. Thank you to the NYPL for opening these beautiful collections to everyone.
 
 The comic speech bubble comes from a sheet by [vectorelements](https://unsplash.com/@vectorelements) on Unsplash. Thank you for sharing it.
 
-## Contact
+## Author
 
-contact@goutetmeuniere.ch
+Built by [johaab](https://github.com/johaab), with the Goût&Meunière tasting crew.
 
-## Licence
-
-Code under the [MIT licence](LICENSE). Content (ratings, texts, the Goût&Meunière name and logo) all rights reserved.
+Contact: contact@goutetmeuniere.ch
