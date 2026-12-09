@@ -1,4 +1,4 @@
-<main class="page narrow">
+<main class="page">
 	<header class="page-header">
 		<h1>Contact</h1>
 		<p>
@@ -7,28 +7,37 @@
 		</p>
 	</header>
 
-	<section>
-		<h2>À prendre avec des pincettes</h2>
-		<p>
-			Goût&amp;Meunière est un projet d’amis amateurs de filets de perche. Nos avis sont subjectifs,
-			portent sur une seule visite à la date indiquée et ne sont pas à prendre trop au sérieux.
-		</p>
-		<p>
-			Tu tiens un restaurant cité ici et tu souhaiterais le retirer&nbsp;? Écris-nous et nous
-			retirerons la fiche du restaurant ou les avis concernés.
-		</p>
-	</section>
+	<div class="columns">
+		<section>
+			<h2>À prendre avec des pincettes</h2>
+			<p>
+				Goût&amp;Meunière est un projet d’amis amateurs de filets de perche. Nos avis sont
+				subjectifs, portent sur une seule visite à la date indiquée et ne sont pas à prendre trop au
+				sérieux.
+			</p>
+			<p>
+				Tu tiens un restaurant cité ici et tu souhaiterais le retirer&nbsp;? Écris-nous et nous
+				retirerons la fiche du restaurant ou les avis concernés.
+			</p>
+		</section>
 
-	<section>
-		<h2>En toute indépendance</h2>
-		<p>
-			Nous payons nos repas et ne sommes sponsorisés par aucun restaurant. Goût&amp;Meunière n’est
-			pas affilié à Gault&amp;Millau.
-		</p>
-	</section>
+		<section>
+			<h2>En toute indépendance</h2>
+			<p>
+				Nous payons nos repas et ne sommes sponsorisés par aucun restaurant. Goût&amp;Meunière n’est
+				pas affilié à Gault&amp;Millau.
+			</p>
+		</section>
+	</div>
 </main>
 
 <style>
+	/* Two short texts side by side on laptops, the same weight. */
+	@media (min-width: 48rem) {
+		.columns {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
 	.email {
 		color: var(--accent);
 		font-weight: 600;

@@ -16,85 +16,97 @@
 		{/if}
 	</header>
 
-	<div class="columns">
-		<section>
-			<h2 id="nickname-title">Mon surnom</h2>
-			<!-- No button: saved on change (leaving the field) or Enter. -->
-			<form
-				class="card"
-				method="POST"
-				use:enhance={() =>
-					({ update }) =>
-						update({ reset: false })}
-			>
-				<input
-					name="nickname"
-					aria-labelledby="nickname-title"
-					value={form?.nickname ?? data.nickname ?? ''}
-					required
-					minlength="2"
-					maxlength="30"
-					autocomplete="nickname"
-					enterkeyhint="done"
-					aria-invalid={form?.error ? 'true' : undefined}
-					aria-describedby="nickname-status"
-					onchange={(e) => e.currentTarget.form?.requestSubmit()}
-				/>
-				<p id="nickname-status" class={form?.error ? 'error' : 'hint'} role="status">
-					{form?.error ?? (form?.saved ? 'Enregistré.' : 'Enregistré automatiquement.')}
-				</p>
-			</form>
-		</section>
+	<!-- No button: saved on change (leaving the field) or Enter. -->
+	<form
+		class="nickname"
+		method="POST"
+		use:enhance={() =>
+			({ update }) =>
+				update({ reset: false })}
+	>
+		<label for="nickname">Mon surnom</label>
+		<input
+			id="nickname"
+			name="nickname"
+			value={form?.nickname ?? data.nickname ?? ''}
+			required
+			minlength="2"
+			maxlength="30"
+			autocomplete="nickname"
+			enterkeyhint="done"
+			aria-invalid={form?.error ? 'true' : undefined}
+			aria-describedby="nickname-status"
+			onchange={(e) => e.currentTarget.form?.requestSubmit()}
+		/>
+		<p id="nickname-status" class={form?.error ? 'error' : 'hint'} role="status">
+			{form?.error ?? (form?.saved ? 'Enregistré.' : 'Enregistré automatiquement.')}
+		</p>
+	</form>
 
-		{#if data.nickname}
-			<div class="side">
-				<section>
-					<h2>Mes avis</h2>
-					{#if data.ratings.length}
-						<ul class="cards">
-							{#each data.ratings as r (r.visitId)}
-								<li>
-									<a
-										class="card"
-										href={r.status === 'open'
-											? `/visits/${r.visitId}/rating`
-											: `/visits/${r.visitId}`}
+	{#if data.nickname}
+		<div class="columns">
+			<section>
+				<h2>Mes avis</h2>
+				{#if data.ratings.length}
+					<ul class="cards">
+						{#each data.ratings as r (r.visitId)}
+							<li>
+								<a
+									class="card"
+									href={r.status === 'open'
+										? `/visits/${r.visitId}/rating`
+										: `/visits/${r.visitId}`}
+								>
+									<strong>{r.restaurant}</strong>
+									<span class="hint">{formatDate(r.date)}</span>
+									<span
+										>Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[
+											r.wouldReturn
+										]}</span
 									>
-										<strong>{r.restaurant}</strong>
-										<span class="hint">{formatDate(r.date)}</span>
-										<span
-											>Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[
-												r.wouldReturn
-											]}</span
-										>
-										{#if r.status === 'open'}<span class="badge accent">Modifiable</span>{/if}
-									</a>
-								</li>
-							{/each}
-						</ul>
-					{:else}
-						<p class="hint">Pas encore d’avis.</p>
-					{/if}
-					<ListCount count={data.ratings.length} one="avis" many="avis" />
-				</section>
+									{#if r.status === 'open'}<span class="badge accent">Modifiable</span>{/if}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="hint">Pas encore d’avis.</p>
+				{/if}
+				<ListCount count={data.ratings.length} one="avis" many="avis" />
+			</section>
 
-				<section>
-					<h2>Mes visites</h2>
-					<VisitCards visits={data.visits} />
-					<ListCount count={data.visits.length} one="visite" many="visites" />
-				</section>
-			</div>
-		{/if}
-	</div>
+			<section>
+				<h2>Mes visites</h2>
+				<VisitCards visits={data.visits} />
+				<ListCount count={data.visits.length} one="visite" many="visites" />
+			</section>
+		</div>
+	{/if}
 </main>
 
 <style>
-	.side {
+	/* A short field under the greeting, its label beside it from tablet width. */
+	.nickname {
 		display: grid;
-		gap: var(--space-5);
+		gap: var(--space-1) var(--space-3);
+		max-width: 28rem;
 	}
-	form {
-		display: grid;
-		gap: var(--space-1);
+	.nickname label {
+		font-weight: 600;
+	}
+	/* Avis and visits weigh the same. */
+	@media (min-width: 48rem) {
+		.columns {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+	@media (min-width: 40rem) {
+		.nickname {
+			grid-template-columns: auto 1fr;
+			align-items: center;
+		}
+		.nickname p {
+			grid-column: 2;
+		}
 	}
 </style>
