@@ -60,9 +60,20 @@
 		margin-top: var(--space-4);
 	}
 
-	/* Phones: head, title, tail stacked, the fish pieces flush with the screen's edges. */
+	/* Phones: the hero fills the screen's height, the title in the middle row, the head and the
+	   tail each centred in the space above and below it, flush with the screen's edges. */
+	@media (max-width: 47.99rem) {
+		.home {
+			place-content: stretch;
+			grid-template-rows: 1fr; /* the hero's row takes the height, the action bar's spacer follows */
+		}
+		.hero {
+			grid-template-rows: 1fr auto 1fr;
+			align-items: center;
+		}
+	}
 	.hero {
-		--fish-h: 5.5rem;
+		--fish-h: min(8rem, 15dvh); /* smaller on short screens, so the page never scrolls */
 		--fish-w: calc(var(--fish-h) * 2.667); /* the perch's width / height */
 		display: grid;
 		justify-self: stretch; /* the page centres its items, the hero spans the column */
@@ -100,7 +111,7 @@
 	/* Laptops: one row, the title between the head and the tail. */
 	@media (min-width: 48rem) {
 		.hero {
-			--fish-h: 8rem;
+			--fish-h: 11rem;
 			grid-template-columns: 1fr auto 1fr;
 			align-items: center;
 		}
