@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="site/static/race/fish/perch-1280.webp" width="100%" alt="A European perch, 19th century plate">
+<img src=".github/readme/perch.webp" width="100%" alt="A European perch, 19th century plate from the New York Public Library">
 
 *Le guide (très) amateur des filets de perche lausannois.*
 
