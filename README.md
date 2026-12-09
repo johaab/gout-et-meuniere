@@ -21,7 +21,6 @@
 - [Configuration](#configuration)
 - [Security](#security)
 - [How to Contribute?](#how-to-contribute)
-- [What's Next?](#whats-next)
 - [License](#license)
 - [Acknowledgements](#acknowledgements)
 - [Author](#author)
@@ -144,13 +143,6 @@ This is a friends' project, but issues and pull requests are welcome.
 2. Commit with [Conventional Commits](https://www.conventionalcommits.org), e.g. `feat(site): add restaurant map`.
 3. Run `pnpm lint`, `pnpm check` and `pnpm test` in `site/`.
 4. Open a pull request. Checks run on it, merging to `main` deploys.
-
-## What's Next?
-
-- Menu price shown on each lane of the race
-- Ranking by a single criterion, then a « best value » view
-- Import of the historic ratings
-- Public restaurant pages with their scores
 
 ## License
 
