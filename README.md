@@ -53,7 +53,7 @@ Checks, roles, code map and database changes: [`site/README.md`](site/README.md)
 
 ## Le Perchomètre
 
-Each avis scores six criteria from 1 to 5, the fillets counting double. A visit's score is the mean of its avis, a restaurant's the mean of its closed visits. The race shows each restaurant as a 19th century fish plate, with an effect for the critics' most common answer about the perches' destiny. Logic in `site/src/lib/ranking.ts` and `scores.ts`, drawing in `Race.svelte`.
+Each review scores six criteria from 1 to 5, the fillets counting double. A visit's score is the mean of its reviews, a restaurant's the mean of its closed visits. The race shows each restaurant as a 19th century fish plate, with an effect for the critics' most common answer about the perches' destiny. Logic in `site/src/lib/ranking.ts` and `scores.ts`, drawing in `Race.svelte`.
 
 ## CI/CD
 
