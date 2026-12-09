@@ -27,10 +27,12 @@
 	<!-- A perch swims behind the title: its head comes in on the left, its tail leaves on the right. -->
 	<div class="hero">
 		{@render perch('head')}
-		<h1>Goût&amp;Meunière</h1>
+		<div class="titles">
+			<h1>Goût&amp;Meunière</h1>
+			<p class="tagline">Des amis et des filets de perche autour de Lausanne</p>
+		</div>
 		{@render perch('tail')}
 	</div>
-	<p class="tagline">Des amis et des filets de perche autour de Lausanne</p>
 	<a class="button wide-only" href="/visits">Donner mon avis</a>
 	<ActionBar><a class="button" href="/visits">Donner mon avis</a></ActionBar>
 </main>
@@ -43,7 +45,13 @@
 	h1 {
 		font-size: var(--text-2xl);
 	}
+	.titles {
+		display: grid;
+		gap: var(--space-3);
+		padding-inline: var(--space-3); /* the page's padding, which the hero cancels for the fish */
+	}
 	.tagline {
+		margin: 0;
 		color: var(--muted);
 		font-size: var(--text-lg);
 	}
