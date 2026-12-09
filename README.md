@@ -1,12 +1,14 @@
-<img src="site/static/race/fish/perch-1280.webp" width="100%" alt="A European perch, 19th century plate">
-
 # Goût&Meunière
+
+<div align="center">
+
+<img src="site/static/race/fish/perch-1280.webp" width="100%" alt="A European perch, 19th century plate">
 
 *Le guide (très) amateur des filets de perche lausannois.*
 
-Friends taste the Friday lunch menus of *filets de perche* around Lausanne, rate them, and rank the restaurants in **Le Perchomètre**.
-
 **[goutetmeuniere.ch](https://goutetmeuniere.ch)**
+
+</div>
 
 ---
 
