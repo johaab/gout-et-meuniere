@@ -10,8 +10,6 @@
 
 </div>
 
----
-
 ## Table of Contents
 
 - [About](#about)
@@ -28,15 +26,11 @@
 - [Acknowledgements](#acknowledgements)
 - [Author](#author)
 
----
-
 ## About
 
 This repository holds the website and its infrastructure. Members prepare a visit, everyone at the table rates the plate on their phone, and closed visits feed a public ranking drawn as a fish race. The site is in French, the code and docs in English.
 
 > Independent amateur project, no sponsor, not affiliated with Gault&Millau. Ratings are subjective opinions about a single visit, on the date shown.
-
----
 
 ## Features
 
@@ -48,8 +42,6 @@ This repository holds the website and its infrastructure. Members prepare a visi
 | Guests | A friend without an account rates one visit through a personal link |
 | Restaurants | Public list, suggestions from anyone (bot check and rate limit), reviewed by admins |
 | Administration | Members, nicknames, deactivation, suggestions and a to-do list of what needs attention |
-
----
 
 ## Tech Stack
 
@@ -63,8 +55,6 @@ This repository holds the website and its infrastructure. Members prepare a visi
 | Infrastructure | [OpenTofu](https://opentofu.org) + Cloudflare provider |
 | CI/CD | GitHub Actions |
 | Mail | Infomaniak kSuite |
-
----
 
 ## Architecture
 
@@ -85,8 +75,6 @@ flowchart LR
 
 The detailed diagram, with every page and server module, is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
----
-
 ## Project Structure
 
 ```
@@ -103,8 +91,6 @@ site/
 ```
 
 More in [`site/README.md`](site/README.md) and [`infra/README.md`](infra/README.md).
-
----
 
 ## Getting Started
 
@@ -125,8 +111,6 @@ pnpm check   # types
 pnpm test    # unit tests
 ```
 
----
-
 ## Configuration
 
 Values live in GitHub secrets and variables, never in the repository. Names only:
@@ -142,8 +126,6 @@ Values live in GitHub secrets and variables, never in the repository. Names only
 
 Worker bindings (D1, Turnstile site key) are in `site/wrangler.jsonc`. Locally, tokens go in `.envrc`. Token permissions and the one-time bootstrap: [`infra/README.md`](infra/README.md).
 
----
-
 ## Security
 
 - **Login**: Cloudflare Access asks for an email code on private paths, and the Worker verifies the Access token again in `hooks.server.ts`. Protected paths are listed in both places and must stay in sync.
@@ -154,8 +136,6 @@ Worker bindings (D1, Turnstile site key) are in `site/wrangler.jsonc`. Locally, 
 - **Secrets in CI**: write tokens sit in GitHub environments limited to `main`, and are passed only to the steps that need them.
 - **Bots**: AI training crawlers are disallowed in the managed robots.txt, search engines are allowed.
 
----
-
 ## How to Contribute?
 
 This is a friends' project, but issues and pull requests are welcome.
@@ -165,8 +145,6 @@ This is a friends' project, but issues and pull requests are welcome.
 3. Run `pnpm lint`, `pnpm check` and `pnpm test` in `site/`.
 4. Open a pull request. Checks run on it, merging to `main` deploys.
 
----
-
 ## What's Next?
 
 - Menu price shown on each lane of the race
@@ -174,21 +152,15 @@ This is a friends' project, but issues and pull requests are welcome.
 - Import of the historic ratings
 - Public restaurant pages with their scores
 
----
-
 ## License
 
 Code under the [MIT licence](LICENSE). Content (ratings, texts, the Goût&Meunière name and logo) all rights reserved.
-
----
 
 ## Acknowledgements
 
 The fish racing in the Perchomètre are 19th century plates from the [New York Public Library](https://www.nypl.org), shared in the public domain through its [Digital Collections](https://digitalcollections.nypl.org) and on [Unsplash](https://unsplash.com/@nypl). We cut them out of their paper and gave each one a lane. Thank you to the NYPL for opening these beautiful collections to everyone.
 
 The comic speech bubble comes from a sheet by [vectorelements](https://unsplash.com/@vectorelements) on Unsplash. Thank you for sharing it.
-
----
 
 ## Author
 
