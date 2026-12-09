@@ -2,14 +2,44 @@
 	import ActionBar from '#lib/components/ActionBar.svelte';
 </script>
 
-<main class="centered-page">
-	<h1>Goût&amp;Meunière</h1>
+{#snippet perch(cls: string)}
+	<!-- The race's perch, cropped by its box: only its head or its tail shows. -->
+	<div class={['peek', cls]} aria-hidden="true">
+		<picture>
+			<source
+				type="image/avif"
+				srcset="/race/fish/perch-320.avif 320w, /race/fish/perch-640.avif 640w, /race/fish/perch-1280.avif 1280w"
+				sizes="24rem"
+			/>
+			<img
+				src="/race/fish/perch-640.webp"
+				srcset="/race/fish/perch-320.webp 320w, /race/fish/perch-640.webp 640w, /race/fish/perch-1280.webp 1280w"
+				sizes="24rem"
+				width="640"
+				height="240"
+				alt=""
+			/>
+		</picture>
+	</div>
+{/snippet}
+
+<main class="centered-page home">
+	<!-- A perch swims behind the title: its head comes in on the left, its tail leaves on the right. -->
+	<div class="hero">
+		{@render perch('head')}
+		<h1>Goût&amp;Meunière</h1>
+		{@render perch('tail')}
+	</div>
 	<p class="tagline">Des amis et des filets de perche autour de Lausanne</p>
 	<a class="button wide-only" href="/visits">Donner mon avis</a>
 	<ActionBar><a class="button" href="/visits">Donner mon avis</a></ActionBar>
 </main>
 
 <style>
+	.home {
+		grid-template-columns: minmax(0, 1fr);
+		justify-content: stretch; /* a full-width column, so the hero can reach the edges */
+	}
 	h1 {
 		font-size: var(--text-2xl);
 	}
@@ -20,5 +50,51 @@
 	.button {
 		justify-self: center;
 		margin-top: var(--space-4);
+	}
+
+	/* Phones: head, title, tail stacked, the fish pieces flush with the screen's edges. */
+	.hero {
+		--fish-h: 5.5rem;
+		--fish-w: calc(var(--fish-h) * 2.667); /* the perch's width / height */
+		display: grid;
+		justify-self: stretch; /* the page centres its items, the hero spans the column */
+		justify-items: center;
+		gap: var(--space-4);
+		margin-inline: calc(-1 * var(--space-3)); /* through the page's side padding */
+	}
+	.peek {
+		position: relative;
+		height: var(--fish-h);
+		overflow: hidden;
+		filter: grayscale(1);
+	}
+	.peek img {
+		position: absolute;
+		top: 0;
+		width: var(--fish-w);
+		height: var(--fish-h);
+	}
+	.head {
+		justify-self: start;
+		width: calc(var(--fish-w) * 0.38); /* from the gills to the nose */
+	}
+	.head img {
+		right: 0;
+	}
+	.tail {
+		justify-self: end;
+		width: calc(var(--fish-w) * 0.24); /* the tail fin */
+	}
+	.tail img {
+		left: 0;
+	}
+
+	/* Laptops: one row, the title between the head and the tail. */
+	@media (min-width: 48rem) {
+		.hero {
+			--fish-h: 8rem;
+			grid-template-columns: 1fr auto 1fr;
+			align-items: center;
+		}
 	}
 </style>
