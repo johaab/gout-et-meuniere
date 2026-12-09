@@ -4,17 +4,39 @@
 	import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
-	import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from '#lib/site.js';
+	import {
+		DEFAULT_DESCRIPTION,
+		HOME_TITLE,
+		SITE_ALT_NAMES,
+		SITE_NAME,
+		SITE_URL
+	} from '#lib/site.js';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
 
-	// One title for the whole site, from the current page's breadcrumb.
-	let title = $derived([page.data.crumbs?.at(-1)?.label, SITE_NAME].filter(Boolean).join(' · '));
+	// One title for the whole site, from the page's own search title or its breadcrumb.
+	let title = $derived(
+		page.url.pathname === '/'
+			? HOME_TITLE
+			: [page.data.title ?? page.data.crumbs?.at(-1)?.label, SITE_NAME].filter(Boolean).join(' · ')
+	);
 	let description = $derived(page.data.description ?? DEFAULT_DESCRIPTION);
 	let url = $derived(SITE_URL + page.url.pathname); // canonical: no query string
+
+	// Structured data for search engines: the site's name and how else people write it.
+	const websiteJson = JSON.stringify({
+		'@context': 'https://schema.org',
+		'@type': 'WebSite',
+		name: SITE_NAME,
+		alternateName: SITE_ALT_NAMES,
+		url: `${SITE_URL}/`,
+		description: DEFAULT_DESCRIPTION,
+		inLanguage: 'fr-CH'
+	}).replaceAll('<', '\\u003c'); // never closes the script tag
+	const websiteJsonLd = `<script type="application/ld+json">${websiteJson}</${'script'}>`;
 </script>
 
 <svelte:head>
@@ -35,6 +57,10 @@
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta name="twitter:card" content="summary_large_image" />
+	{#if page.url.pathname === '/'}
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own constant JSON, `<` escaped -->
+		{@html websiteJsonLd}
+	{/if}
 </svelte:head>
 
 <SiteHeader
