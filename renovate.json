@@ -4,7 +4,7 @@
 	"semanticCommits": "enabled",
 	"timezone": "Europe/Zurich",
 	"schedule": ["* 13-18 * * 0"],
-	"minimumReleaseAge": "3 days",
+	"minimumReleaseAge": "14 days",
 	"lockFileMaintenance": {
 		"enabled": true,
 		"schedule": ["* 13-18 1-7 * 0"]
