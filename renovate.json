@@ -1,0 +1,59 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["config:recommended"],
+	"semanticCommits": "enabled",
+	"timezone": "Europe/Zurich",
+	"schedule": ["* 13-18 * * 0"],
+	"minimumReleaseAge": "3 days",
+	"lockFileMaintenance": {
+		"enabled": true,
+		"schedule": ["* 13-18 1-7 * 0"]
+	},
+	"automerge": true,
+	"platformAutomerge": false,
+	"customManagers": [
+		{
+			"customType": "regex",
+			"description": "OpenTofu in the dev container",
+			"managerFilePatterns": ["/^\\.devcontainer/Dockerfile$/"],
+			"matchStrings": ["ARG TOFU_VERSION=(?<currentValue>\\S+)"],
+			"datasourceTemplate": "github-releases",
+			"depNameTemplate": "opentofu/opentofu",
+			"extractVersionTemplate": "^v(?<version>.*)$"
+		}
+	],
+	"packageRules": [
+		{
+			"description": "Svelte and SvelteKit move together",
+			"matchPackageNames": ["svelte", "@sveltejs/**", "svelte-check", "prettier-plugin-svelte", "eslint-plugin-svelte"],
+			"groupName": "Svelte"
+		},
+		{
+			"description": "Lint and format tools move together",
+			"matchPackageNames": ["eslint", "@eslint/**", "eslint-*", "typescript-eslint", "prettier", "globals"],
+			"groupName": "lint"
+		},
+		{
+			"description": "One PR for all non-major npm updates",
+			"matchManagers": ["npm"],
+			"matchUpdateTypes": ["minor", "patch"],
+			"groupName": "npm non-major"
+		},
+		{
+			"description": "One PR for all GitHub Actions",
+			"matchManagers": ["github-actions"],
+			"groupName": "GitHub Actions"
+		},
+		{
+			"description": "Majors: asked on the Dependency Dashboard first, never merged automatically",
+			"matchUpdateTypes": ["major"],
+			"dependencyDashboardApproval": true,
+			"automerge": false
+		},
+		{
+			"description": "Infra: merging applies, so a human reads the plan first",
+			"matchFileNames": ["infra/**"],
+			"automerge": false
+		}
+	]
+}
