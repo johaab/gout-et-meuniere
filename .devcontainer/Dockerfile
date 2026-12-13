@@ -1,6 +1,6 @@
 FROM node:24-bookworm-slim
 
-ARG TOFU_VERSION=1.13.10
+ARG TOFU_VERSION=1.13.11
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl git gnupg jq less dnsutils python3 unzip \
