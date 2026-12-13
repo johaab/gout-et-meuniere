@@ -77,8 +77,9 @@
 
 	{#if data.member.access}
 		<div class="card todo">
-			<strong><span class="dot" aria-hidden="true"></span>{accessLabels[data.member.access]}</strong
-			>
+			<strong>
+				<span class="dot" aria-hidden="true"></span>{accessLabels[data.member.access]}
+			</strong>
 			<p>
 				{#if data.member.access === 'add'}
 					Son e-mail n’est pas encore dans MEMBER_EMAILS, donc pas de connexion possible. Ajoute {data

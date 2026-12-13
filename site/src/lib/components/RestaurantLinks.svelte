@@ -14,8 +14,10 @@
 		target="_blank"
 		rel="noopener noreferrer"
 		aria-label="Voir {name} sur Google Maps"
-		title="Google Maps"><Icon name="pin" /></a
+		title="Google Maps"
 	>
+		<Icon name="pin" />
+	</a>
 {/if}
 {#if website}
 	<a
@@ -24,6 +26,8 @@
 		target="_blank"
 		rel="noopener noreferrer"
 		aria-label="Site web de {name}"
-		title="Site web"><Icon name="globe" /></a
+		title="Site web"
 	>
+		<Icon name="globe" />
+	</a>
 {/if}
