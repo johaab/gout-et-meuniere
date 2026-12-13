@@ -23,8 +23,10 @@
 				href="?role={r}"
 				data-sveltekit-reload
 				class={['button', r !== data.role && 'secondary']}
-				aria-current={r === data.role ? 'true' : undefined}>{devRoleLabels[r]}</a
+				aria-current={r === data.role ? 'true' : undefined}
 			>
+				{devRoleLabels[r]}
+			</a>
 		{/each}
 	</nav>
 

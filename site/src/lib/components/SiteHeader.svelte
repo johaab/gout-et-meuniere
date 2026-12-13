@@ -59,8 +59,10 @@
 				<a
 					href={link.href}
 					aria-current={page.url.pathname === link.href ? 'page' : undefined}
-					onclick={() => (open = false)}>{link.label}</a
+					onclick={() => (open = false)}
 				>
+					{link.label}
+				</a>
 			</li>
 		{/each}
 	</ul>

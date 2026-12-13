@@ -62,8 +62,9 @@
 					inputmode="numeric"
 					value={values.filletCount ?? ''}
 				/>
-				{#if errors.filletCount}<span id="{uid}-fillets" class="error">{errors.filletCount}</span
-					>{/if}
+				{#if errors.filletCount}<span id="{uid}-fillets" class="error">
+						{errors.filletCount}
+					</span>{/if}
 			</label>
 
 			<fieldset class="group">

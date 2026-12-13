@@ -55,11 +55,11 @@
 			<h2>Membres</h2>
 			<table>
 				<thead>
-					<tr
-						><th>Surnom</th><th class="wide">E-mail</th><th class="num">Avis</th><th class="flag"
-							><span class="sr-only">À traiter</span></th
-						><th><span class="sr-only">Ouvrir</span></th></tr
-					>
+					<tr>
+						<th>Surnom</th><th class="wide">E-mail</th><th class="num">Avis</th><th class="flag">
+							<span class="sr-only">À traiter</span>
+						</th><th><span class="sr-only">Ouvrir</span></th>
+					</tr>
 				</thead>
 				<tbody>
 					{#each data.members as m (m.id)}
@@ -70,9 +70,9 @@
 							<td class="wide">{m.email}</td>
 							<td class="num">{m.ratings}</td>
 							<td class="flag">
-								{#if m.access}<span class="dot" title={accessLabels[m.access]}
-										><span class="sr-only">{accessLabels[m.access]}</span></span
-									>{/if}
+								{#if m.access}<span class="dot" title={accessLabels[m.access]}>
+										<span class="sr-only">{accessLabels[m.access]}</span>
+									</span>{/if}
 							</td>
 							<td class="row-actions">{@render open(`/admin/members/${m.id}`, m.nickname)}</td>
 						</tr>
@@ -85,10 +85,9 @@
 			{#if data.guests.length}
 				<table>
 					<thead>
-						<tr
-							><th>Surnom</th><th class="num">Avis</th><th><span class="sr-only">Ouvrir</span></th
-							></tr
-						>
+						<tr>
+							<th>Surnom</th><th class="num">Avis</th><th><span class="sr-only">Ouvrir</span></th>
+						</tr>
 					</thead>
 					<tbody>
 						{#each data.guests as g (g.id)}
@@ -107,11 +106,11 @@
 		{:else if data.tab === 'restaurants'}
 			<table>
 				<thead>
-					<tr
-						><th>Nom</th><th class="wide">Adresse</th><th class="num">Visites</th><th
-							><span class="sr-only">Ouvrir</span></th
-						></tr
-					>
+					<tr>
+						<th>Nom</th><th class="wide">Adresse</th><th class="num">Visites</th><th>
+							<span class="sr-only">Ouvrir</span>
+						</th>
+					</tr>
 				</thead>
 				<tbody>
 					{#each data.restaurants as r (r.id)}
@@ -130,8 +129,9 @@
 			<table>
 				<thead>
 					<tr>
-						<th class="date">Date</th><th class="wide">Restaurant</th><th class="status">Statut</th
-						><th class="wide">Créée par</th>
+						<th class="date">Date</th><th class="wide">Restaurant</th><th class="status">
+							Statut
+						</th><th class="wide">Créée par</th>
 						<th class="num">Avis</th><th><span class="sr-only">Ouvrir</span></th>
 					</tr>
 				</thead>
@@ -173,11 +173,13 @@
 		{:else}
 			<table>
 				<thead>
-					<tr
-						><th class="date">Date</th><th class="wide">Restaurant</th><th>Membre</th><th
-							class="num wide">Moyenne</th
-						><th><span class="sr-only">Ouvrir</span></th></tr
-					>
+					<tr>
+						<th class="date">Date</th><th class="wide">Restaurant</th><th>Membre</th><th
+							class="num wide"
+						>
+							Moyenne
+						</th><th><span class="sr-only">Ouvrir</span></th>
+					</tr>
 				</thead>
 				<tbody>
 					{#each data.ratings as r (r.id)}

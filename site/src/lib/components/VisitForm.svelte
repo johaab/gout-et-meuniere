@@ -58,9 +58,9 @@
 			</select>
 			{@render err('restaurantId')}
 			<span class="hint">
-				Absent de la liste ? <a href="/restaurants/new?next={page.url.pathname}"
-					>Ajouter un restaurant</a
-				>
+				Absent de la liste ? <a href="/restaurants/new?next={page.url.pathname}">
+					Ajouter un restaurant
+				</a>
 			</span>
 		</label>
 		<label>

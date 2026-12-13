@@ -37,8 +37,9 @@
 		<dd>{s.address}</dd>
 		<dt>Site web</dt>
 		<dd>
-			{#if s.website}<a href={s.website} target="_blank" rel="noopener noreferrer">{s.website}</a
-				>{:else}Non renseigné{/if}
+			{#if s.website}<a href={s.website} target="_blank" rel="noopener noreferrer">
+					{s.website}
+				</a>{:else}Non renseigné{/if}
 		</dd>
 		<dt>Message</dt>
 		<dd>{s.message ?? 'Aucun'}</dd>
@@ -48,8 +49,9 @@
 	<a class="button wide-only" href={data.createUrl}>Créer la fiche</a>
 
 	<ActionBar>
-		<a class="icon-button" href={data.createUrl}><Icon name="check" /><span>Créer la fiche</span></a
-		>
+		<a class="icon-button" href={data.createUrl}>
+			<Icon name="check" /><span>Créer la fiche</span>
+		</a>
 		{@render dismiss(true)}
 	</ActionBar>
 </main>

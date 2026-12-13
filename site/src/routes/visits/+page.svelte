@@ -21,8 +21,10 @@
 				class="icon-button wide-only"
 				href="/visits/new"
 				aria-label="Ajouter une visite"
-				title="Ajouter une visite"><Icon name="plus" /></a
+				title="Ajouter une visite"
 			>
+				<Icon name="plus" />
+			</a>
 		</div>
 	</header>
 
@@ -53,8 +55,9 @@
 		</section>
 	{/each}
 	<ActionBar>
-		<a class="icon-button" href="/visits/new"><Icon name="plus" /><span>Ajouter une visite</span></a
-		>
+		<a class="icon-button" href="/visits/new">
+			<Icon name="plus" /><span>Ajouter une visite</span>
+		</a>
 	</ActionBar>
 </main>
 

@@ -59,11 +59,9 @@
 								>
 									<strong>{r.restaurant}</strong>
 									<span class="hint">{formatDate(r.date)}</span>
-									<span
-										>Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[
-											r.wouldReturn
-										]}</span
-									>
+									<span>
+										Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn]}
+									</span>
 									{#if r.status === 'open'}<span class="badge accent">Modifiable</span>{/if}
 								</a>
 							</li>
