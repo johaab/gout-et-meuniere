@@ -14,9 +14,9 @@
 	"customManagers": [
 		{
 			"customType": "regex",
-			"description": "OpenTofu in the dev container",
-			"managerFilePatterns": ["/^\\.devcontainer/Dockerfile$/"],
-			"matchStrings": ["ARG TOFU_VERSION=(?<currentValue>\\S+)"],
+			"description": "OpenTofu in the dev container and the workflows",
+			"managerFilePatterns": ["/^\\.devcontainer/Dockerfile$/", "/^\\.github/workflows/[^/]+\\.yml$/"],
+			"matchStrings": ["ARG TOFU_VERSION=(?<currentValue>\\S+)", "TOFU_VERSION: (?<currentValue>\\S+)"],
 			"datasourceTemplate": "github-releases",
 			"depNameTemplate": "opentofu/opentofu",
 			"extractVersionTemplate": "^v(?<version>.*)$"
