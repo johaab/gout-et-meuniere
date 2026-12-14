@@ -10,7 +10,7 @@
 		"schedule": ["* 13-18 1-7 * 0"]
 	},
 	"automerge": true,
-	"platformAutomerge": false,
+	"platformAutomerge": true,
 	"customManagers": [
 		{
 			"customType": "regex",

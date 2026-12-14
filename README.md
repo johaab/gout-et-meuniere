@@ -134,7 +134,7 @@ Worker bindings (D1, Turnstile site key) are in `site/wrangler.jsonc`. Locally, 
 - **Public form**: Turnstile, an edge rate limit, a cap on pending suggestions and their deletion after a retention period.
 - **Secrets in CI**: write tokens sit in GitHub environments limited to `main`, and are passed only to the steps that need them.
 - **Bots**: AI training crawlers are disallowed in the managed robots.txt, search engines are allowed.
-- **Dependencies**: [Renovate](https://docs.renovatebot.com) opens grouped update PRs on Sunday afternoons ([`renovate.json`](renovate.json)). Versions younger than 14 days are skipped, like pnpm does (`site/pnpm-workspace.yaml`). Non-major updates merge themselves once checks pass, major versions and `infra/` wait for a human.
+- **Dependencies**: [Renovate](https://docs.renovatebot.com) opens grouped update PRs on Sunday afternoons ([`renovate.json`](renovate.json)). Versions younger than 14 days are skipped, like pnpm does (`site/pnpm-workspace.yaml`). Non-major updates merge themselves through GitHub auto-merge once « CI / gate » is green, major versions and `infra/` wait for a human.
 
 ## How to Contribute?
 
