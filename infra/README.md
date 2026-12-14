@@ -1,6 +1,6 @@
 # infra/
 
-Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and the official `cloudflare/cloudflare` provider (v5). Plans and applies run in **GitHub Actions**: [`infra-plan.yml`](../.github/workflows/infra-plan.yml) (PRs touching `infra/`, plus weekly drift check) and [`infra-apply.yml`](../.github/workflows/infra-apply.yml) (push to `main`).
+Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and the official `cloudflare/cloudflare` provider (v5). Plans and applies run in **GitHub Actions**: the `infra` job of [`ci.yml`](../.github/workflows/ci.yml) (PRs touching `infra/`, plus a weekly drift check) and of [`cd.yml`](../.github/workflows/cd.yml) (push to `main`).
 
 | File | What |
 |---|---|
@@ -17,21 +17,23 @@ Cloudflare infrastructure for `goutetmeuniere.ch`, managed with **OpenTofu** and
 
 Not managed here: nameservers and DNSSEC DS record at the registrar (Infomaniak), and Worker deploys (Wrangler, see `site/`).
 
-## CI workflow
+## CI and CD
 
 ```mermaid
 flowchart LR
-    pr[PR touching infra/] --> plan[fmt · validate · plan<br/>repo secrets, read-only]
+    pr[PR touching infra/] --> plan[CI / infra: fmt · validate · plan<br/>repo secrets, read-only]
     plan --> comment[Plan posted as PR comment]
-    merge[Merge to main] --> apply[tofu apply, automatic<br/>env: infra, write tokens]
-    cron[Mondays 06:00 UTC] --> drift[plan -detailed-exitcode]
+    plan --> gate[CI / gate, required on main]
+    merge[Merge to main] --> apply[CD / infra: tofu apply, automatic<br/>env: infra, write tokens]
+    apply --> deploy[CD / site, if site/ changed]
+    cron[Mondays 06:00 UTC] --> drift[CI / infra: plan -detailed-exitcode]
     drift -->|changes| fail[Run fails: drift]
 ```
 
 - **The PR is the review**: merging to `main` applies automatically, no extra approval.
-- **No required check** (a path-filtered check would block non-infra PRs): don't merge an infra PR whose plan failed.
-- Fork PRs are skipped (no secrets).
-- One run at a time (`concurrency: infra`), since the R2 backend has no state locking.
+- **« CI / gate » is required**: it runs on every PR and fails when the plan failed, so a red infra PR can't be merged.
+- Fork PRs get no secrets: their plan is skipped and the gate fails. Re-create the PR from a branch of the repository.
+- One run at a time (`concurrency: infra`, shared by plan and apply), since the R2 backend has no state locking.
 
 ## One-time bootstrap (manual, chicken-and-egg)
 
@@ -78,6 +80,7 @@ The first plan should show **17 to add (12 records, 4 zone settings, DNSSEC), 0 
 ### 5. Protect `main`
 Since merging = applying, `main` must only change through reviewed PRs. Repo → Settings → Rules → **Rulesets** → new branch ruleset on `main`:
 - Require a pull request before merging
+- Require status checks to pass: `gate` (« CI / gate »)
 - Block force pushes and deletions
 
 ### 6. Zero Trust (for Access)
@@ -85,7 +88,7 @@ Dashboard → Zero Trust → pick a team name (`<team>.cloudflareaccess.com`) an
 
 ## Adding or removing a member
 
-Update the `MEMBER_EMAILS` (or `ADMIN_EMAILS`) secret, then run the apply by hand for the login rule (`gh workflow run infra-apply.yml`), and the site deploy for the site's own check (`gh workflow run site-deploy.yml`). In the Actions tab both workflows of a pair are named « infra » or « site »: pick the one whose file is `infra-apply.yml` or `site-deploy.yml`. Until then, a new member gets no login code.
+Update the `MEMBER_EMAILS` (or `ADMIN_EMAILS`) secret, then run **CD** by hand (`gh workflow run cd.yml`, or Actions → CD → Run workflow): it applies the login rule, then redeploys the site with the new lists. Until then, a new member gets no login code.
 
 ## DNSSEC
 

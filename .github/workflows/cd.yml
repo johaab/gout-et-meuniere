@@ -1,0 +1,110 @@
+name: CD
+
+# Merges to main go live: infra first, then the site, each only when its folder changed. By hand,
+# both run: what a change of MEMBER_EMAILS or ADMIN_EMAILS needs (Access rule, Worker's lists).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      site: ${{ steps.diff.outputs.site }}
+      infra: ${{ steps.diff.outputs.infra }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" != push ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            site=true; infra=true # by hand, or no previous commit to compare with
+          else
+            files=$(git diff --name-only "$BEFORE" HEAD)
+            site=false; infra=false
+            # Markdown alone changes nothing that runs.
+            if echo "$files" | grep '^site/' | grep -qv '\.md$'; then site=true; fi
+            if echo "$files" | grep '^infra/' | grep -qv '\.md$'; then infra=true; fi
+            if echo "$files" | grep -qx '.github/workflows/cd.yml'; then site=true; infra=true; fi
+          fi
+          echo "site=$site" >> "$GITHUB_OUTPUT"
+          echo "infra=$infra" >> "$GITHUB_OUTPUT"
+          echo "site: $site, infra: $infra"
+
+  infra:
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    environment: infra # write tokens, main only
+    concurrency: infra # no state locking on R2: one run at a time, shared with CI
+    defaults:
+      run:
+        working-directory: infra
+    env:
+      TOFU_VERSION: 1.13.11
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+      AWS_ENDPOINT_URL_S3: https://${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      TF_VAR_account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      TF_VAR_member_emails: ${{ secrets.MEMBER_EMAILS }}
+      TF_VAR_admin_emails: ${{ secrets.ADMIN_EMAILS }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+
+      - run: tofu init
+      - run: tofu apply -auto-approve
+
+  site:
+    needs: [changes, infra]
+    # After infra (a new binding or Access path is live before the code using it), or when infra
+    # had nothing to do.
+    if: >-
+      always() && needs.changes.outputs.site == 'true' &&
+      (needs.infra.result == 'success' || needs.infra.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: site # deploy token, main only
+      url: https://goutetmeuniere.ch
+    concurrency: site
+    defaults:
+      run:
+        working-directory: site
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # Secrets only on the steps that need them, not on install or build scripts.
+      - run: pnpm db:migrate:remote # before deploy: new code may need new columns
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Deploy with Worker secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          MEMBER_EMAILS: ${{ secrets.MEMBER_EMAILS }}
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+        run: |
+          # Wrangler expands ${VAR} from the environment: values never touch disk.
+          printf 'ADMIN_EMAILS=${ADMIN_EMAILS}\nMEMBER_EMAILS=${MEMBER_EMAILS}\nTURNSTILE_SECRET=${TURNSTILE_SECRET}\n' > "$RUNNER_TEMP/secrets.env"
+          pnpm run deploy --secrets-file "$RUNNER_TEMP/secrets.env"

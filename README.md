@@ -78,7 +78,7 @@ The detailed diagram, with every page and server module, is in [ARCHITECTURE.md]
 
 ```
 .devcontainer/   Dev environment (Node, pnpm, OpenTofu, gh, Claude Code)
-.github/         CI workflows (site checks and deploy, infra plan and apply)
+.github/         CI (checks and plan on every PR, one required gate) and CD (apply and deploy on main)
 infra/           OpenTofu: DNS, mail, DNSSEC, D1, Access, Turnstile, rate limit, bot settings
 site/
   src/routes/          Pages and their form actions
