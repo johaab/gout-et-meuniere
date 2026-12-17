@@ -123,17 +123,17 @@
 {/snippet}
 
 <main class="page">
-	<PageHeader title={v.restaurant.name}>
+	<PageHeader
+		title={v.restaurant.name}
+		href={v.result ? `/restaurants/${v.restaurant.id}` : undefined}
+	>
 		{#snippet actions()}{@render pageActions(false)}{/snippet}
 		{#if v.result}
 			<!-- Finished: one quiet line, the verdict below says it is over. -->
 			<Facts
 				facts={[
 					{ text: formatDate(v.date) },
-					{
-						text: v.restaurant.address?.split('\n').join(', ') || 'Voir le restaurant',
-						href: `/restaurants/${v.restaurant.id}`
-					},
+					!!v.restaurant.address && { text: v.restaurant.address.split('\n').join(', ') },
 					{ text: `Créée par ${v.creator}` }
 				]}
 			/>
@@ -312,9 +312,6 @@
 		font-size: var(--text-2xl);
 		line-height: 1;
 		color: var(--ink);
-	}
-	main > :global(header .meta a) {
-		color: var(--accent); /* the address leads to the restaurant */
 	}
 	.destiny {
 		font-size: var(--text-lg);
