@@ -140,15 +140,16 @@ export const ratingSchema = z.object({
 	quantity: score,
 	value: score,
 	service: score,
-	filletCount: optional(
+	filletCount: z.preprocess(
+		(v) => (v === '' ? undefined : v), // empty = missing, not 0
 		z.coerce
-			.number({ error: 'Nombre invalide.' })
+			.number({ error: 'Indique le nombre de filets.' })
 			.int('Nombre entier.')
 			.min(1, 'Au moins 1 filet.')
 			.max(30, 'Au plus 30 filets.')
 	),
 	wouldReturn: z.enum(wouldReturnAnswers),
-	comment: optionalText(2000).refine((c) => !c || c.length >= 3, 'Commentaire trop court.'),
+	comment: optionalText(2000),
 	destinyId: z.coerce.number({ error: 'Choisis une réponse.' }).int().positive()
 });
 

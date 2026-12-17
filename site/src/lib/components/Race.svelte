@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Fish } from '#lib/fish.js';
+	import { formatScore } from '#lib/labels.js';
 
 	// The Perchomètre as a fish race: one lane per restaurant on a 0 to 5 track, the fish's nose
 	// at its score. The whole fish shows, lit inside the lane's band and dimmed above and below,
@@ -59,7 +60,7 @@
 			<div class="label">
 				<span class="rank">{r.rank}</span>
 				{#if links}<a href="/restaurants/{r.id}">{r.name}</a>{:else}<span>{r.name}</span>{/if}
-				<strong class="score">{r.score}<span class="sr-only"> sur 5</span></strong>
+				<strong class="score">{formatScore(r.score)}<span class="sr-only"> sur 5</span></strong>
 				{#if r.destiny}
 					<span class="sr-only">Destinée : {r.destiny.label}</span>
 				{/if}

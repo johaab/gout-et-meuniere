@@ -7,7 +7,7 @@
 		data.visit.canRate
 			? undefined
 			: data.visit.status === 'open'
-				? 'Seuls les participants à la visite peuvent donner leur avis. Contactez un admin si vous pensez qu’il s’agit d’une erreur.'
+				? 'Seuls les participants à cette visite peuvent donner leur avis. Si tu en étais, écris à un admin.'
 				: 'Cette visite n’est pas ouverte aux avis.'
 	);
 </script>
@@ -15,6 +15,7 @@
 <RatingPage
 	restaurant={data.visit.restaurant}
 	date={data.visit.date}
+	price={data.visit.price}
 	{blocked}
 	values={form?.values ?? data.values}
 	errors={form?.errors}

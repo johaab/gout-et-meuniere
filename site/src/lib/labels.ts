@@ -49,7 +49,7 @@ export const starterLabels: Record<(typeof starters)[number], string> = {
 };
 export const wouldReturnLabels: Record<(typeof wouldReturnAnswers)[number], string> = {
 	yes: 'Oui',
-	maybe: 'Peut-être',
+	maybe: 'Mouais',
 	no: 'Non'
 };
 // What MEMBER_EMAILS still needs for a member.
@@ -67,6 +67,18 @@ export const scoreLabels = {
 	value: { label: 'Rapport qualité-prix', points: ['Le repas vaut-il son prix ?'] },
 	service: { label: 'Service et ambiance', points: ['Accueil', 'Rapidité', 'Cadre'] }
 } as const;
+
+// A score with a French decimal comma: 3,6.
+export const formatScore = (n: number) => String(n).replace('.', ',');
+
+// Score words, 1 to 5.
+export const scoreWords = [
+	'À rejeter à l’eau',
+	'Petite prise',
+	'Belle prise',
+	'Très belle prise',
+	'Prise du siècle'
+] as const;
 
 // Common perch origins first; ISO 3166 codes, names from the browser/runtime.
 export const perchOrigins = [

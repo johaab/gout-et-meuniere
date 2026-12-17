@@ -17,6 +17,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		visit: {
 			id: v.id,
 			date: v.date,
+			price: v.priceChf,
 			status: v.status,
 			canRate: canRate(v, currentMember(locals).id),
 			friesApply: friesApply(v.sides),
@@ -35,6 +36,6 @@ export const actions: Actions = {
 
 		const failed = await saveRating(v, currentMember(locals).id, request);
 		if (failed) return failed;
-		redirect(303, `/visits/${v.id}`);
+		redirect(303, `/visits/${v.id}?avis=enregistre`);
 	}
 };

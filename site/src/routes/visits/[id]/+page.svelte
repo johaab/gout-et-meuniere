@@ -3,11 +3,15 @@
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import { enhance } from '$app/forms';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { onMount } from 'svelte';
 	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
 	import GuestInvites from '#lib/components/GuestInvites.svelte';
 	import {
+		formatScore,
 		describe,
 		dipSauceLabels,
 		fishSauceLabels,
@@ -29,7 +33,21 @@
 			: `${v.ratings.length} avis rempli${v.ratings.length > 1 ? 's' : ''}`
 	);
 	let myRating = $derived(v.ratings.some((r) => r.mine));
+
+	// After saving: thank once, then drop the query from the address.
+	let saved = $state(false);
+	onMount(() => {
+		if (!page.url.searchParams.has('avis')) return;
+		saved = true;
+		const url = new URL(page.url.href);
+		url.searchParams.delete('avis');
+		goto(url, { state: page.state, shallow: true, replace: true });
+	});
 </script>
+
+{#snippet rate()}
+	<a class="button rate" href="/visits/{v.id}/rating">Donner mon avis</a>
+{/snippet}
 
 {#snippet pageActions(bar: boolean)}
 	{#if data.canManage && v.status !== 'closed'}
@@ -78,10 +96,18 @@
 		<p class="hint">Créée par {v.creator}</p>
 	</header>
 
+	{#if saved}
+		<p class="card" role="status">
+			Merci&nbsp;! Ton avis est enregistré. Tu peux le modifier tant que la visite est ouverte.
+		</p>
+	{/if}
+
 	<!-- One primary action, depending on the status. -->
-	<div class="actions">
+	<div class={['actions', data.canRate && !myRating && 'wide-only']}>
 		{#if data.canRate && !myRating}
-			<a class="button" href="/visits/{v.id}/rating">Donner mon avis</a>
+			{@render rate()}
+		{:else if data.canRate}
+			<a class="button secondary" href="/visits/{v.id}/rating">Modifier mon avis</a>
 		{:else if v.status === 'draft' && data.canManage}
 			<form method="POST" action="?/status" use:enhance>
 				<button name="to" value="open">Ouvrir aux avis</button>
@@ -145,7 +171,9 @@
 									>
 										<strong>Mon avis</strong>
 										<span>
-											Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn!]}
+											Moyenne {formatScore(r.average!)} sur 5 · Y retourner : {wouldReturnLabels[
+												r.wouldReturn!
+											]}
 										</span>
 										{#if v.status === 'open'}<span class="badge accent">Modifiable</span>{/if}
 									</svelte:element>
@@ -171,10 +199,16 @@
 			</section>
 		</div>
 	</div>
-	<ActionBar>{@render pageActions(true)}</ActionBar>
+	<ActionBar>
+		{@render pageActions(true)}
+		{#if data.canRate && !myRating}{@render rate()}{/if}
+	</ActionBar>
 </main>
 
 <style>
+	.rate {
+		white-space: nowrap;
+	}
 	dl {
 		grid-template-columns: max-content 1fr;
 		gap: var(--space-2) var(--space-3);
