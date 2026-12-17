@@ -1,107 +1,207 @@
 <script lang="ts">
-	import ActionBar from '#lib/components/ActionBar.svelte';
-	import Button from '#lib/components/ui/Button.svelte';
 	import FishPlate from '#lib/components/ui/FishPlate.svelte';
+	import { fishes } from '#lib/fish.js';
+	import { formatScore } from '#lib/labels.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+	const perch = fishes[0];
+	const dayMonth = (d: string) =>
+		new Date(`${d}T12:00:00`).toLocaleDateString('fr-CH', { day: 'numeric', month: 'long' });
+
+	// The perch is shown in black and white, its colour plate on top behind a round mask:
+	// the lens opens on the eye, then follows the pointer anywhere on the page.
+	let lens = $state<HTMLElement>();
+	function follow(e: PointerEvent) {
+		if (!lens) return;
+		const box = lens.getBoundingClientRect();
+		lens.style.setProperty('--lens-x', `${e.clientX - box.left}px`);
+		lens.style.setProperty('--lens-y', `${e.clientY - box.top}px`);
+		lens.classList.add('open');
+	}
 </script>
 
-{#snippet perch(cls: string)}
-	<!-- The race's perch, cropped by its box: only its head or its tail shows. -->
-	<div class={['peek', cls]} aria-hidden="true">
-		<FishPlate name="perch" ratio={640 / 240} sizes="24rem" />
-	</div>
-{/snippet}
+<svelte:window onpointermove={follow} onpointerdown={follow} />
 
-<main class="centered-page home">
-	<!-- A perch swims behind the title: its head comes in on the left, its tail leaves on the right. -->
-	<div class="hero">
-		{@render perch('head')}
-		<div class="titles">
-			<h1>Goût&amp;Meunière</h1>
-			<p class="tagline">Des amis et des filets de perche autour de Lausanne</p>
-		</div>
-		{@render perch('tail')}
+<main class="home">
+	<header class="titles">
+		<h1>Goût&amp;Meunière</h1>
+		<p class="tagline">Des amis et des filets de perche autour de Lausanne</p>
+	</header>
+
+	<div
+		class="fish"
+		bind:this={lens}
+		style:--eye-x="{perch.eyeX * 100}%"
+		style:--eye-y="{perch.eyeY * 100}%"
+		aria-hidden="true"
+	>
+		<FishPlate
+			name="perch"
+			ratio={perch.ratio}
+			sizes="(min-width: 48rem) 64rem, 150vw"
+			class="bw"
+		/>
+		<FishPlate
+			name="perch"
+			ratio={perch.ratio}
+			sizes="(min-width: 48rem) 64rem, 150vw"
+			class="colour"
+		/>
 	</div>
-	<Button class="wide-only" href="/visits">Donner mon avis</Button>
-	<ActionBar><Button href="/visits">Donner mon avis</Button></ActionBar>
+
+	{#if data.leader || data.last}
+		<dl class="proof">
+			{#if data.leader}
+				<div>
+					<dt>En tête du Perchomètre</dt>
+					<dd>
+						{#if data.loggedIn}<a href="/restaurants/{data.leader.id}">
+								{data.leader.name}
+							</a>{:else}{data.leader.name}{/if}
+						<span class="score">{formatScore(data.leader.score)} sur 5</span>
+					</dd>
+				</div>
+			{/if}
+			{#if data.last}
+				<div>
+					<dt>Dernière visite</dt>
+					<dd>{data.last.name} <span class="score">{dayMonth(data.last.date)}</span></dd>
+				</div>
+			{/if}
+		</dl>
+	{/if}
 </main>
 
 <style>
-	.home {
-		grid-template-columns: minmax(0, 1fr);
-		justify-content: stretch; /* a full-width column, so the hero can reach the edges */
+	@property --lens-r {
+		syntax: '<length>';
+		inherits: true;
+		initial-value: 0px;
 	}
-	h1 {
-		font-size: var(--text-2xl);
+	@property --lens-x {
+		syntax: '<length-percentage>';
+		inherits: true;
+		initial-value: 0px;
+	}
+	@property --lens-y {
+		syntax: '<length-percentage>';
+		inherits: true;
+		initial-value: 0px;
+	}
+
+	.home {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr); /* the fish may bleed, never widen the page */
+		justify-items: center;
+		gap: var(--space-4);
+		padding: var(--space-5) var(--space-3);
+		overflow-x: clip; /* the fish bleeds past the screen on phones */
+		text-align: center;
 	}
 	.titles {
 		display: grid;
-		gap: var(--space-3);
-		padding-inline: var(--space-3); /* the page's padding, which the hero cancels for the fish */
+		gap: var(--space-2);
+	}
+	h1 {
+		font-size: var(--text-2xl);
+		letter-spacing: -0.035em;
 	}
 	.tagline {
-		margin: 0;
 		color: var(--muted);
 		font-size: var(--text-lg);
 	}
-	.home > :global(.button) {
-		justify-self: center;
-		margin-top: var(--space-4);
+
+	/* The two plates stacked: black and white below, colour above inside the lens. */
+	.fish {
+		--lens-r: 0px;
+		--lens-x: var(--eye-x);
+		--lens-y: var(--eye-y);
+		display: grid;
+		width: min(64rem, 100%);
+		transition:
+			--lens-x 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+			--lens-y 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+			--lens-r 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+		animation: open-eye 1.2s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+	}
+	.fish:global(.open) {
+		--lens-r: clamp(5rem, 14vw, 10rem);
+		animation: none;
+	}
+	@keyframes open-eye {
+		from {
+			--lens-r: 0px;
+		}
+		to {
+			--lens-r: clamp(3rem, 7vw, 5rem);
+		}
+	}
+	.fish > :global(picture) {
+		grid-area: 1 / 1;
+	}
+	.fish :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+		user-select: none;
+		-webkit-user-drag: none;
+	}
+	.fish :global(.bw) {
+		filter: grayscale(1) contrast(1.1);
+	}
+	.fish :global(.colour) {
+		mask: radial-gradient(
+			circle var(--lens-r) at var(--lens-x) var(--lens-y),
+			#000 calc(100% - 1.5rem),
+			transparent
+		);
 	}
 
-	/* Phones: the hero fills the screen's height, the title in the middle row, the head and the
-	   tail each centred in the space above and below it, flush with the screen's edges. */
+	.proof {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--space-3) var(--space-5);
+		margin: 0;
+	}
+	.proof div {
+		display: grid;
+		gap: var(--space-1);
+	}
+	dt {
+		color: var(--muted);
+		font-size: var(--text-sm);
+	}
+	dd {
+		margin: 0;
+		font-weight: 600;
+	}
+	.proof a {
+		color: var(--accent);
+	}
+	.score {
+		color: var(--muted);
+		font-weight: 400;
+		margin-left: var(--space-1);
+	}
+
+	/* Phones: a bigger fish, head in view, the tail leaving the screen. */
 	@media (max-width: 47.99rem) {
 		.home {
-			place-content: stretch;
-			grid-template-rows: 1fr; /* the hero's row takes the height, the action bar's spacer follows */
+			padding-top: var(--space-4);
 		}
-		.hero {
-			grid-template-rows: 1fr auto 1fr;
-			align-items: center;
+		.fish {
+			width: 150vw;
+			justify-self: end; /* head in view, the tail leaves the screen on the left */
+			margin-right: calc(-1 * var(--space-3));
 		}
 	}
-	.hero {
-		--fish-h: min(8rem, 15dvh); /* smaller on short screens, so the page never scrolls */
-		--fish-w: calc(var(--fish-h) * 2.667); /* the perch's width / height */
-		display: grid;
-		justify-self: stretch; /* the page centres its items, the hero spans the column */
-		justify-items: center;
-		gap: var(--space-4);
-		margin-inline: calc(-1 * var(--space-3)); /* through the page's side padding */
-	}
-	.peek {
-		position: relative;
-		height: var(--fish-h);
-		overflow: hidden;
-		filter: grayscale(1);
-	}
-	.peek :global(img) {
-		position: absolute;
-		top: 0;
-		width: var(--fish-w);
-		height: var(--fish-h);
-	}
-	.head {
-		justify-self: start;
-		width: calc(var(--fish-w) * 0.38); /* from the gills to the nose */
-	}
-	.head :global(img) {
-		right: 0;
-	}
-	.tail {
-		justify-self: end;
-		width: calc(var(--fish-w) * 0.24); /* the tail fin */
-	}
-	.tail :global(img) {
-		left: 0;
-	}
-
-	/* Laptops: one row, the title between the head and the tail. */
-	@media (min-width: 48rem) {
-		.hero {
-			--fish-h: 11rem;
-			grid-template-columns: 1fr auto 1fr;
-			align-items: center;
+	@media (prefers-reduced-motion: reduce) {
+		.fish {
+			transition: none;
+			animation: none;
+			--lens-r: clamp(3rem, 7vw, 5rem);
 		}
 	}
 </style>
