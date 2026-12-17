@@ -220,6 +220,16 @@
 	.value {
 		font-weight: 600;
 	}
+	/* Touch screens, no hover: each link is a tile with its name in link colour. */
+	@media (hover: none) {
+		.proof a {
+			background: var(--panel);
+			min-width: 16rem;
+		}
+		.value {
+			color: var(--accent);
+		}
+	}
 	.score {
 		color: var(--muted);
 	}
