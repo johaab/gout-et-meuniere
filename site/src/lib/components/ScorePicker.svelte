@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { scoreWords } from '../labels.js';
 
-	// Score from 1 to 5 as fish: picking the 4th lights up fish 1 to 4. Tapping the chosen fish
-	// again clears the score. The word after the fish says what the score means.
+	// Score from 1 to 5 as fish. Tapping the chosen fish again clears it.
 	let {
 		name,
 		label,
@@ -16,21 +15,20 @@
 		points?: readonly string[];
 		value?: string;
 		error?: string;
-		note?: string; // a short remark next to the title, e.g. « compte double »
+		note?: string;
 	} = $props();
 	const uid = $props.id();
 
-	// The saved score, or the one sent back after an error, until a fish is tapped.
 	let chosen = $derived<string | undefined>(value);
 	let word = $derived(chosen ? `${chosen} sur 5 · ${scoreWords[Number(chosen) - 1]}` : '');
 
 	function clearIfChosen(event: MouseEvent, n: number) {
 		const input = (event.currentTarget as HTMLElement).querySelector('input');
 		if (!input || input.disabled || chosen !== String(n)) return;
-		event.preventDefault(); // otherwise the click would check it again
+		event.preventDefault();
 		chosen = undefined;
 		input.checked = false;
-		input.form?.dispatchEvent(new Event('change', { bubbles: true })); // the progress updates
+		input.form?.dispatchEvent(new Event('change', { bubbles: true }));
 	}
 </script>
 
@@ -50,7 +48,6 @@
 	<div class="row">
 		<div class="fishes">
 			{#each [1, 2, 3, 4, 5] as n (n)}
-				<!-- Keyboard users pick with the arrow keys: the click only adds « tap again to clear ». -->
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 				<label title="{n} sur 5 · {scoreWords[n - 1]}" onclick={(e) => clearIfChosen(e, n)}>
 					<input type="radio" {name} value={String(n)} bind:group={chosen} required />
@@ -137,7 +134,7 @@
 		outline-offset: 2px;
 	}
 	.word {
-		min-height: 1.5em; /* no jump when the first fish is picked */
+		min-height: 1.5em; /* reserves the line */
 		color: var(--muted);
 		font-size: var(--text-sm);
 	}

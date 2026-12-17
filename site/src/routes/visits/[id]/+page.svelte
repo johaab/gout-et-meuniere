@@ -33,7 +33,7 @@
 	);
 	let myRating = $derived(v.ratings.some((r) => r.mine));
 
-	// Back from « Mon avis »: thanks once, then a clean address (a reload doesn't thank again).
+	// After saving: thank once, then drop the query from the address.
 	let saved = $state(false);
 	onMount(() => {
 		if (!page.url.searchParams.has('avis')) return;
@@ -101,8 +101,7 @@
 		</p>
 	{/if}
 
-	<!-- One primary action, depending on the status. On phones « Donner mon avis » sits in the
-	     action bar, within thumb reach. -->
+	<!-- One primary action, depending on the status. -->
 	<div class={['actions', data.canRate && !myRating && 'wide-only']}>
 		{#if data.canRate && !myRating}
 			{@render rate()}
@@ -204,7 +203,6 @@
 </main>
 
 <style>
-	/* Next to the managers' icons in the phone bar: one line. */
 	.rate {
 		white-space: nowrap;
 	}

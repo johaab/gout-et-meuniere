@@ -19,7 +19,7 @@
 
 	let text = $derived(value); // writable: follows the prop, editable by the user
 	let nearLimit = $derived(text.length > maxlength * 0.9);
-	let counted = $derived(text.length > maxlength * 0.8); // the count shows only when it matters
+	let counted = $derived(text.length > maxlength * 0.8);
 </script>
 
 <label>

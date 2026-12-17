@@ -21,10 +21,10 @@
 	} = $props();
 
 	const uid = $props.id();
-	// Like the destiny: the worst outcome first, the best last.
+	// Worst first, like the destiny.
 	const returnOrder = [...wouldReturnAnswers].reverse();
 
-	// The fillet count, counted when the plate arrives: typed, or stepped with − and +, 1 to 30.
+	// Fillet count, 1 to 30, typed or stepped.
 	let fillets = $derived<number | null>(values.filletCount ? Number(values.filletCount) : null);
 	function step(by: number, button: HTMLButtonElement) {
 		fillets = Math.min(30, Math.max(1, (fillets ?? (by > 0 ? 0 : 1)) + by));
@@ -37,15 +37,12 @@
 	);
 </script>
 
-<!-- A disabled fieldset disables every control inside it. Three steps, the required ones
-     first: the facts, the scores, the verdict, then the optional comment. -->
+<!-- A disabled fieldset disables every control inside it. -->
 <fieldset class="fields" disabled={readonly}>
-	<!-- Facts first: what can be counted, not a matter of taste. -->
 	<section>
 		<h2>Les indiscutables</h2>
 		<label>
 			<span class={errors.filletCount && 'invalid'}>Nombre de filets dans l’assiette</span>
-			<!-- A stepper: no keypad to open at the table. -->
 			<span class="stepper">
 				{#if !readonly}<button
 						type="button"
@@ -97,8 +94,6 @@
 		</div>
 	</section>
 
-	<!-- Both questions are ordered scales, worst outcome first: their answers stack on one thin
-	     line, a ladder. -->
 	<section>
 		<h2>Le verdict</h2>
 		<fieldset
@@ -184,12 +179,11 @@
 	section {
 		gap: var(--space-4);
 	}
-	/* The verdict's answers, in order, hang on one thin rope from the first circle to the last,
-	   behind the circles (their fill hides it), whatever the answers' heights. */
+	/* Ordered answers: a line from the first circle to the last, behind the circles. */
 	.rungs {
 		position: relative;
 		display: grid;
-		gap: var(--space-1); /* as between the options of any choice group */
+		gap: var(--space-1);
 	}
 	.rungs::before {
 		content: '';
@@ -200,10 +194,9 @@
 		border-left: 1px solid var(--line);
 	}
 	.rungs label {
-		position: relative; /* above the rope */
-		padding-block: var(--space-1); /* answers on two lines breathe like the others */
+		position: relative;
+		padding-block: var(--space-1);
 	}
-	/* Like a choice group's question: red when the answer is missing. */
 	.invalid {
 		color: var(--danger);
 	}
@@ -215,7 +208,7 @@
 	.stepper input {
 		width: 5rem;
 		text-align: center;
-		appearance: textfield; /* the − and + buttons replace the browser's arrows */
+		appearance: textfield; /* no native arrows */
 	}
 	.stepper input::-webkit-inner-spin-button,
 	.stepper input::-webkit-outer-spin-button {

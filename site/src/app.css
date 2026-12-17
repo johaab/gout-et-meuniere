@@ -232,7 +232,7 @@ input[type='radio']:checked {
 	color: var(--danger);
 	font-size: var(--text-sm);
 }
-/* A choice group with a problem: its question turns red too, so it shows from afar. */
+/* Invalid choice group: red question. */
 fieldset[data-invalid] > legend {
 	color: var(--danger);
 }
@@ -415,7 +415,7 @@ fieldset:disabled label {
 /* Page-level message (not tied to one field): a box, so it can't be missed. */
 .alert {
 	padding: var(--space-3);
-	border: 1px solid var(--danger); /* even on all sides: the tint already sets it apart */
+	border: 1px solid var(--danger);
 	border-radius: var(--radius);
 	background: color-mix(in srgb, var(--danger) 6%, var(--bg)); /* cream with a hint of red */
 	color: var(--danger);

@@ -68,7 +68,7 @@ export const scoreLabels = {
 	service: { label: 'Service et ambiance', points: ['Accueil', 'Rapidité', 'Cadre'] }
 } as const;
 
-// What each score means, 1 to 5, shown after the fish: everyone calibrates the same way.
+// Score words, 1 to 5.
 export const scoreWords = [
 	'À rejeter à l’eau',
 	'Petite prise',

@@ -22,7 +22,7 @@
 	}: {
 		restaurant: string;
 		date: string;
-		price?: number | null; // the menu's price, a reminder for the value score
+		price?: number | null;
 		guest?: string; // the guest's nickname: they rate under it, it can't be changed
 		blocked?: string; // why this person can't rate: replaces the form
 		notice?: Snippet; // message above the form
@@ -33,8 +33,7 @@
 		submit?: SubmitFunction;
 	} = $props();
 
-	// The answers a review needs: the fillet count, one score per criterion (fries only when
-	// served), whether you would go back, the destiny. Counted live for the progress on the save button.
+	// Required answers (fries only when served).
 	let required = $derived([
 		'filletCount',
 		...Object.keys(scoreLabels).filter((k) => k !== 'fries' || friesApply),
@@ -43,7 +42,7 @@
 	]);
 	let form = $state<HTMLFormElement>();
 	let answered = $state<string[]>([]);
-	let missing = $state<Record<string, string>>({}); // found by the browser, before sending
+	let missing = $state<Record<string, string>>({}); // client side, before sending
 	let remaining = $derived(required.filter((n) => !answered.includes(n)).length);
 	let shown = $derived({ ...errors, ...missing });
 	let errorCount = $derived(Object.keys(shown).length);
@@ -52,18 +51,16 @@
 	function refresh() {
 		if (!form) return;
 		answered = filled(new FormData(form));
-		// An answer given clears its « missing » mark at once.
 		missing = Object.fromEntries(Object.entries(missing).filter(([n]) => !answered.includes(n)));
 	}
-	// Answers already saved, or sent back after an error, count from the start.
 	$effect(() => {
 		void values;
 		tick().then(() => {
-			if (form) answered = filled(new FormData(form)); // once the fields show them
+			if (form) answered = filled(new FormData(form)); // after the fields update
 		});
 	});
 
-	// Takes the eye, and the keyboard, to the first answer to fix.
+	// Scroll to and focus the first invalid field.
 	async function showFirstError() {
 		await tick();
 		const field = form?.querySelector<HTMLElement>('[data-invalid], [aria-invalid="true"]');
@@ -82,7 +79,7 @@
 				? 'Choisis une note.'
 				: 'Choisis une réponse.';
 
-	// Every missing answer is marked at once, in French, instead of the browser's one bubble.
+	// Mark every missing answer instead of the browser's single bubble.
 	const guard: SubmitFunction = (input) => {
 		const done = filled(input.formData);
 		const gaps = required.filter((n) => !done.includes(n));
@@ -107,7 +104,6 @@
 	{remaining} réponse{remaining > 1 ? 's' : ''} manquante{remaining > 1 ? 's' : ''}
 {/snippet}
 
-<!-- Narrow: one column, the save button right after the last question. -->
 <main class="page narrow">
 	<header class="page-header">
 		<h1>Mon avis</h1>
@@ -146,7 +142,6 @@
 				{#if remaining}<p class="hint">{@render left()}</p>{/if}
 			</div>
 		</form>
-		<!-- Phones: what is left to answer, under the label of the bar's button. -->
 		<ActionBar>
 			<button form="rating-form" class="save">
 				Enregistrer mon avis
@@ -157,7 +152,6 @@
 </main>
 
 <style>
-	/* What is left to answer: inside the phone bar's button, under the button on laptops. */
 	button.save {
 		flex-direction: column;
 		gap: 0;
