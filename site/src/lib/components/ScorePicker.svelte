@@ -9,7 +9,6 @@
 		points = [],
 		value,
 		error,
-		lead = false,
 		note
 	}: {
 		name: string;
@@ -17,7 +16,6 @@
 		points?: readonly string[];
 		value?: string;
 		error?: string;
-		lead?: boolean; // the main criterion: bigger fish
 		note?: string; // a short remark next to the title, e.g. « compte double »
 	} = $props();
 	const uid = $props.id();
@@ -37,7 +35,7 @@
 </script>
 
 <fieldset
-	class={['group', lead && 'lead']}
+	class="group"
 	data-invalid={error ? '' : undefined}
 	aria-describedby={error ? `${uid}-error` : undefined}
 >
@@ -93,16 +91,13 @@
 		display: grid;
 		gap: var(--space-1);
 	}
-	/* The five fish share the row: big targets, nothing packed in a corner. */
 	.fishes {
 		display: flex;
-		max-width: 20rem;
 	}
 	label {
-		flex: 1;
 		display: grid;
 		place-items: center;
-		min-width: var(--tap);
+		width: var(--tap);
 		height: var(--tap);
 		cursor: pointer;
 		border-radius: var(--radius);
@@ -112,60 +107,27 @@
 		opacity: 0;
 		pointer-events: none;
 	}
-	/* Idle fish: an ink outline, visible on a sunny terrace (5:1 on the page). */
 	svg {
-		width: 2.25rem;
-		height: 2.25rem;
-		fill: transparent;
-		stroke: var(--muted);
-		stroke-width: 1.25;
-		stroke-linejoin: round;
-		transition:
-			fill 0.15s,
-			stroke 0.15s;
+		width: 2rem;
+		height: 2rem;
+		fill: var(--line);
+		transition: fill 0.15s;
 	}
 	.eye {
-		fill: var(--muted);
-		stroke: none;
-	}
-	.lead svg {
-		width: 2.75rem;
-		height: 2.75rem;
-	}
-	.lead label {
-		height: 3.25rem;
-	}
-	.lead .fishes {
-		max-width: 24rem;
+		fill: var(--surface);
 	}
 	/* Selected fish and the ones before it are teal. */
 	label:has(input:checked) svg,
 	label:has(~ label input:checked) svg {
 		fill: var(--accent);
-		stroke: var(--accent);
-	}
-	label:has(input:checked) .eye,
-	label:has(~ label input:checked) .eye {
-		fill: var(--surface);
 	}
 	/* Hover previews the score, overriding the selection (not when read only). */
-	@media (hover: hover) {
-		.fishes:not(:has(:disabled)):hover label svg {
-			fill: transparent;
-			stroke: var(--muted);
-		}
-		.fishes:not(:has(:disabled)):hover label .eye {
-			fill: var(--muted);
-		}
-		.fishes:not(:has(:disabled)):hover label:hover svg,
-		.fishes:not(:has(:disabled)):hover label:has(~ label:hover) svg {
-			fill: var(--accent);
-			stroke: var(--accent);
-		}
-		.fishes:not(:has(:disabled)):hover label:hover .eye,
-		.fishes:not(:has(:disabled)):hover label:has(~ label:hover) .eye {
-			fill: var(--surface);
-		}
+	.fishes:not(:has(:disabled)):hover label svg {
+		fill: var(--line);
+	}
+	.fishes:not(:has(:disabled)):hover label:hover svg,
+	.fishes:not(:has(:disabled)):hover label:has(~ label:hover) svg {
+		fill: var(--accent);
 	}
 	label:has(:disabled) {
 		cursor: default;

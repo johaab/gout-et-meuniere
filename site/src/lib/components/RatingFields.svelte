@@ -43,7 +43,6 @@
 						points={scoreLabels[key].points}
 						value={values[key]}
 						error={errors[key]}
-						lead={key === 'fish'}
 						note={key === 'fish' ? 'compte double' : undefined}
 					/>
 				{/each}
@@ -141,10 +140,6 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
 		gap: var(--space-4) var(--space-3);
-	}
-	/* The fillets count double: they lead, across the whole row. */
-	.scores > :global(.lead) {
-		grid-column: 1 / -1;
 	}
 	section {
 		gap: var(--space-4);
