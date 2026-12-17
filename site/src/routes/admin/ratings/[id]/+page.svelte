@@ -3,6 +3,8 @@
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
 	import RatingFields from '#lib/components/RatingFields.svelte';
+	import Facts from '#lib/components/ui/Facts.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import { formatDate } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
@@ -21,17 +23,15 @@
 {/snippet}
 
 <main class="page">
-	<header class="page-header">
-		<div class="title-row">
-			<h1>Avis de {r.author}</h1>
-			<div class="icon-actions wide-only">{@render pageActions(false)}</div>
-		</div>
-		<p class="meta">
-			<a href="/visits/{r.visit.id}">{r.visit.restaurant}</a>
-			<span class="sep" aria-hidden="true">·</span>
-			<span>{formatDate(r.visit.date)}</span>
-		</p>
-	</header>
+	<PageHeader title="Avis de {r.author}">
+		{#snippet actions()}{@render pageActions(false)}{/snippet}
+		<Facts
+			facts={[
+				{ text: r.visit.restaurant, href: `/visits/${r.visit.id}` },
+				{ text: formatDate(r.visit.date) }
+			]}
+		/>
+	</PageHeader>
 
 	<RatingFields
 		values={r.values}

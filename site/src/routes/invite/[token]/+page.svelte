@@ -1,6 +1,9 @@
 <script lang="ts">
 	import type { SubmitFunction } from '$app/forms';
 	import RatingPage from '#lib/components/RatingPage.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -33,21 +36,21 @@
 >
 	{#snippet notice()}
 		{#if form && 'error' in form}
-			<p class="alert" role="alert">{form.error}</p>
+			<Alert>{form.error}</Alert>
 		{:else if form && 'saved' in form}
-			<div class="card thanks" role="status">
+			<Card class="thanks" role="status">
 				<p>
 					Merci {data.guest}&nbsp;! Ton avis est enregistré. Tu peux le modifier avec ce même lien
 					jusqu’à la fermeture de la visite.
 				</p>
-				<a class="button secondary" href="/">Découvrir Goût&amp;Meunière</a>
-			</div>
+				<Button variant="secondary" href="/">Découvrir Goût&amp;Meunière</Button>
+			</Card>
 		{/if}
 	{/snippet}
 </RatingPage>
 
 <style>
-	.thanks {
+	:global(.card.thanks) {
 		gap: var(--space-3);
 	}
 </style>

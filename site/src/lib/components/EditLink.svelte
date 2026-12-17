@@ -1,9 +1,7 @@
 <script lang="ts">
-	import Icon from './Icon.svelte';
+	import IconButton from './ui/IconButton.svelte';
 
 	let { href, label, text }: { href: string; label: string; text?: string } = $props();
 </script>
 
-<a class="icon-button" {href} aria-label="Modifier {label}" title="Modifier">
-	<Icon name="edit" />{#if text}<span>{text}</span>{/if}
-</a>
+<IconButton icon="edit" {href} label="Modifier {label}" title="Modifier" {text} />

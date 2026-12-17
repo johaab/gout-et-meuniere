@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Fish } from '#lib/fish.js';
 	import { formatScore } from '#lib/labels.js';
+	import FishPlate from './ui/FishPlate.svelte';
 
 	// The Perchomètre as a fish race: one lane per restaurant on a 0 to 5 track, the fish's nose
 	// at its score. The whole fish shows, lit inside the lane's band and dimmed above and below,
@@ -18,29 +19,16 @@
 	};
 	let { racers, links = false }: { racers: Racer[]; links?: boolean } = $props();
 
-	// Lanes can be wide: bigger cut-outs, picked by the browser.
-	const sizes = (fish: Fish, ext: string) =>
-		[320, 640, 1280].map((w) => `/race/fish/${fish.name}-${w}.${ext} ${w}w`).join(', ');
-
 	const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 </script>
 
 {#snippet wide(cls: string, fish: Fish)}
-	<picture class={cls}>
-		<source
-			type="image/avif"
-			srcset={sizes(fish, 'avif')}
-			sizes="(min-width: 64rem) 64rem, 100vw"
-		/>
-		<img
-			src="/race/fish/{fish.name}-640.webp"
-			srcset={sizes(fish, 'webp')}
-			sizes="(min-width: 64rem) 64rem, 100vw"
-			width="640"
-			height={Math.round(640 / fish.ratio)}
-			alt=""
-		/>
-	</picture>
+	<FishPlate
+		name={fish.name}
+		ratio={fish.ratio}
+		sizes="(min-width: 64rem) 64rem, 100vw"
+		class={cls}
+	/>
 {/snippet}
 
 <div class="scale" aria-hidden="true">
@@ -197,16 +185,16 @@
 		isolation: isolate; /* its layers stay under the band */
 	}
 	/* Decorations can sit behind (z-index 0) or in front of (2) the drawing. */
-	.race :is(.ghost, .lit) picture {
+	.race :is(.ghost, .lit) :global(picture) {
 		position: relative;
 		z-index: 1;
 	}
-	.race .ghost picture {
+	.race .ghost :global(picture) {
 		opacity: 0.3;
 		filter: grayscale(0.4);
 	}
 	/* The fish, already at its final size, slides out of the 0 line: head first, tail last. */
-	.race img {
+	.race :global(img) {
 		display: block;
 		width: 100%;
 		height: auto;
@@ -461,7 +449,7 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.race img,
+		.race :global(img),
 		.fx,
 		.race .fish :is(.fx, .parsley, .rays, .halo),
 		.race .fish .rays::before,

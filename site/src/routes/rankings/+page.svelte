@@ -1,14 +1,15 @@
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
 	import Race from '#lib/components/Race.svelte';
+	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 </script>
 
 <main class="page">
-	<header class="page-header">
-		<h1>Le Perchomètre</h1>
+	<PageHeader title="Le Perchomètre">
 		<p>Les restaurants font la course : plus la perche nage loin, meilleure est l’assiette.</p>
 		<details class="how">
 			<summary>Comment on calcule<Icon name="open" size={14} /></summary>
@@ -25,14 +26,14 @@
 				</li>
 			</ul>
 		</details>
-	</header>
+	</PageHeader>
 
 	{#if data.race.length}
 		<section aria-label="Classement">
 			<Race racers={data.race} links={data.loggedIn} />
 		</section>
 	{:else}
-		<p class="hint">La course commence dès qu’une première visite sera complétée.</p>
+		<EmptyState>La course commence dès qu’une première visite sera complétée.</EmptyState>
 	{/if}
 </main>
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import RatingPage from '#lib/components/RatingPage.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -23,6 +24,6 @@
 	friesApply={data.visit.friesApply}
 >
 	{#snippet notice()}
-		{#if form?.error}<p class="alert" role="alert">{form.error}</p>{/if}
+		{#if form?.error}<Alert>{form.error}</Alert>{/if}
 	{/snippet}
 </RatingPage>

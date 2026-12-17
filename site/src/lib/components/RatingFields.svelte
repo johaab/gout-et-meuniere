@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Icon from './Icon.svelte';
+	import IconButton from './ui/IconButton.svelte';
 	import ScorePicker from './ScorePicker.svelte';
 	import TextArea from './TextArea.svelte';
 	import { wouldReturnAnswers } from '#lib/enums.js';
@@ -57,19 +57,17 @@
 				Nombre de filets dans l’assiette
 			</label>
 			<span class="stepper">
-				{#if !readonly}<button
+				{#if !readonly}<IconButton
+						icon="minus"
+						label="Un filet de moins"
 						type="button"
-						class="icon-button"
-						aria-label="Un filet de moins"
-						onpointerdown={(e) => press(-1, e.currentTarget)}
+						onpointerdown={(e) => press(-1, e.currentTarget as HTMLButtonElement)}
 						onpointerup={release}
 						onpointerleave={release}
 						onpointercancel={release}
 						oncontextmenu={(e) => e.preventDefault()}
-						onclick={(e) => e.detail === 0 && step(-1, e.currentTarget)}
-					>
-						<Icon name="minus" />
-					</button>{/if}
+						onclick={(e) => e.detail === 0 && step(-1, e.currentTarget as HTMLButtonElement)}
+					/>{/if}
 				<input
 					id="{uid}-count"
 					name="filletCount"
@@ -82,19 +80,17 @@
 					required
 					bind:value={fillets}
 				/>
-				{#if !readonly}<button
+				{#if !readonly}<IconButton
+						icon="plus"
+						label="Un filet de plus"
 						type="button"
-						class="icon-button"
-						aria-label="Un filet de plus"
-						onpointerdown={(e) => press(1, e.currentTarget)}
+						onpointerdown={(e) => press(1, e.currentTarget as HTMLButtonElement)}
 						onpointerup={release}
 						onpointerleave={release}
 						onpointercancel={release}
 						oncontextmenu={(e) => e.preventDefault()}
-						onclick={(e) => e.detail === 0 && step(1, e.currentTarget)}
-					>
-						<Icon name="plus" />
-					</button>{/if}
+						onclick={(e) => e.detail === 0 && step(1, e.currentTarget as HTMLButtonElement)}
+					/>{/if}
 			</span>
 			{#if errors.filletCount}<span id="{uid}-fillets" class="error">
 					{errors.filletCount}

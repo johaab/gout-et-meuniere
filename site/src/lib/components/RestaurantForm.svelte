@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import ActionBar from './ActionBar.svelte';
+	import Button from './ui/Button.svelte';
+	import Field from './ui/Field.svelte';
 
 	let {
 		values = {},
@@ -15,44 +17,34 @@
 </script>
 
 <form id={formId} method="POST" class="stack" use:enhance>
-	<label>
-		Nom
-		<input
-			name="name"
-			value={values.name ?? ''}
-			minlength="2"
-			maxlength="100"
-			required
-			aria-invalid={errors.name ? 'true' : undefined}
-			aria-describedby={errors.name ? `${formId}-name` : undefined}
-		/>
-		{#if errors.name}<span id="{formId}-name" class="error">{errors.name}</span>{/if}
-	</label>
-	<label>
-		Adresse
-		<input
-			name="address"
-			value={values.address ?? ''}
-			maxlength="200"
-			placeholder="Rue, numéro, NPA localité"
-			aria-invalid={errors.address ? 'true' : undefined}
-			aria-describedby={errors.address ? `${formId}-address` : undefined}
-		/>
-		{#if errors.address}<span id="{formId}-address" class="error">{errors.address}</span>{/if}
-	</label>
-	<label>
-		Site web
-		<input
-			name="website"
-			inputmode="url"
-			value={values.website ?? ''}
-			placeholder="www.exemple.ch"
-			aria-invalid={errors.website ? 'true' : undefined}
-			aria-describedby={errors.website ? `${formId}-website` : undefined}
-		/>
-		{#if errors.website}<span id="{formId}-website" class="error">{errors.website}</span>{/if}
-	</label>
-	<button class="wide-only">{submitLabel}</button>
+	<Field label="Nom" error={errors.name}>
+		{#snippet children(a)}
+			<input name="name" value={values.name ?? ''} minlength="2" maxlength="100" required {...a} />
+		{/snippet}
+	</Field>
+	<Field label="Adresse" error={errors.address}>
+		{#snippet children(a)}
+			<input
+				name="address"
+				value={values.address ?? ''}
+				maxlength="200"
+				placeholder="Rue, numéro, NPA localité"
+				{...a}
+			/>
+		{/snippet}
+	</Field>
+	<Field label="Site web" error={errors.website}>
+		{#snippet children(a)}
+			<input
+				name="website"
+				inputmode="url"
+				value={values.website ?? ''}
+				placeholder="www.exemple.ch"
+				{...a}
+			/>
+		{/snippet}
+	</Field>
+	<Button class="wide-only">{submitLabel}</Button>
 </form>
 
-<ActionBar><button form={formId}>{submitLabel}</button></ActionBar>
+<ActionBar><Button form={formId}>{submitLabel}</Button></ActionBar>

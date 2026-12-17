@@ -3,6 +3,8 @@
 	import ActionBar from './ActionBar.svelte';
 	import { page } from '$app/state';
 	import ChoiceGroup from './ChoiceGroup.svelte';
+	import Button from './ui/Button.svelte';
+	import Field from './ui/Field.svelte';
 	import { dipSauces, fishSauces, preparations, sides, starters } from '#lib/enums.js';
 	import {
 		countryName,
@@ -33,71 +35,64 @@
 
 	const v = (key: string) => (values[key] as string | undefined) ?? '';
 	const list = (key: string) => (values[key] as string[] | undefined) ?? [];
-	// aria attributes linking a field to its error message
-	const invalid = (key: string) => ({
-		'aria-invalid': errors[key] ? ('true' as const) : undefined,
-		'aria-describedby': errors[key] ? `${formId}-${key}` : undefined
-	});
 	const other = (key: string) => ({ name: key, value: v(key), error: errors[key] });
 </script>
-
-{#snippet err(key: string)}
-	{#if errors[key]}<span id="{formId}-{key}" class="error">{errors[key]}</span>{/if}
-{/snippet}
 
 <form id={formId} method="POST" class="stack" use:enhance>
 	<fieldset>
 		<legend>Où et quand</legend>
-		<label>
-			Restaurant
-			<select name="restaurantId" value={v('restaurantId')} required {...invalid('restaurantId')}>
-				<option value="" disabled>Choisir…</option>
-				{#each restaurants as r (r.id)}
-					<option value={String(r.id)}>{r.name}</option>
-				{/each}
-			</select>
-			{@render err('restaurantId')}
-			<span class="hint">
-				Absent de la liste ? <a href="/restaurants/new?next={page.url.pathname}">
-					Ajouter un restaurant
-				</a>
-			</span>
-		</label>
-		<label>
-			Date
-			<input
-				name="date"
-				{...invalid('date')}
-				value={v('date')}
-				inputmode="numeric"
-				placeholder="JJ MM AAAA"
-				autocomplete="off"
-				required
-				onchange={(e) => (e.currentTarget.value = formatDayInput(e.currentTarget.value))}
-				onkeydown={(e) => {
-					// Enter formats the date instead of submitting the whole form.
-					if (e.key === 'Enter') {
-						e.preventDefault();
-						e.currentTarget.value = formatDayInput(e.currentTarget.value);
-					}
-				}}
-			/>
-			{@render err('date')}
-		</label>
-		<label>
-			Prix du menu (CHF)
-			<input
-				name="priceChf"
-				{...invalid('priceChf')}
-				type="number"
-				min="5"
-				max="200"
-				step="0.05"
-				inputmode="decimal"
-				value={v('priceChf')}
-			/>
-			{@render err('priceChf')}
-		</label>
+		<Field label="Restaurant" error={errors.restaurantId}>
+			{#snippet children(a)}
+				<select name="restaurantId" value={v('restaurantId')} required {...a}>
+					<option value="" disabled>Choisir…</option>
+					{#each restaurants as r (r.id)}
+						<option value={String(r.id)}>{r.name}</option>
+					{/each}
+				</select>
+			{/snippet}
+			{#snippet after()}
+				<span class="hint">
+					Absent de la liste ? <a href="/restaurants/new?next={page.url.pathname}">
+						Ajouter un restaurant
+					</a>
+				</span>
+			{/snippet}
+		</Field>
+		<Field label="Date" error={errors.date}>
+			{#snippet children(a)}
+				<input
+					name="date"
+					{...a}
+					value={v('date')}
+					inputmode="numeric"
+					placeholder="JJ MM AAAA"
+					autocomplete="off"
+					required
+					onchange={(e) => (e.currentTarget.value = formatDayInput(e.currentTarget.value))}
+					onkeydown={(e) => {
+						// Enter formats the date instead of submitting the whole form.
+						if (e.key === 'Enter') {
+							e.preventDefault();
+							e.currentTarget.value = formatDayInput(e.currentTarget.value);
+						}
+					}}
+				/>
+			{/snippet}
+		</Field>
+		<Field label="Prix du menu (CHF)" error={errors.priceChf}>
+			{#snippet children(a)}
+				<input
+					name="priceChf"
+					{...a}
+					type="number"
+					min="5"
+					max="200"
+					step="0.05"
+					inputmode="decimal"
+					value={v('priceChf')}
+				/>
+			{/snippet}
+		</Field>
 		<ChoiceGroup
 			type="checkbox"
 			name="attendees"
@@ -112,16 +107,16 @@
 
 	<fieldset>
 		<legend>Le plat</legend>
-		<label>
-			Origine des perches
-			<select name="perchOrigin" value={v('perchOrigin')} {...invalid('perchOrigin')}>
-				<option value="">On ne sait pas</option>
-				{#each perchOrigins as code (code)}
-					<option value={code}>{countryName(code)}</option>
-				{/each}
-			</select>
-			{@render err('perchOrigin')}
-		</label>
+		<Field label="Origine des perches" error={errors.perchOrigin}>
+			{#snippet children(a)}
+				<select name="perchOrigin" value={v('perchOrigin')} {...a}>
+					<option value="">On ne sait pas</option>
+					{#each perchOrigins as code (code)}
+						<option value={code}>{countryName(code)}</option>
+					{/each}
+				</select>
+			{/snippet}
+		</Field>
 		<ChoiceGroup
 			type="radio"
 			name="preparation"
@@ -180,7 +175,7 @@
 		/>
 	</fieldset>
 
-	<button class="wide-only">{submitLabel}</button>
+	<Button class="wide-only">{submitLabel}</Button>
 </form>
 
-<ActionBar><button form={formId}>{submitLabel}</button></ActionBar>
+<ActionBar><Button form={formId}>{submitLabel}</Button></ActionBar>

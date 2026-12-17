@@ -2,6 +2,10 @@
 	import { enhance } from '$app/forms';
 	import ConfirmIconButton from './ConfirmIconButton.svelte';
 	import Icon from './Icon.svelte';
+	import Button from './ui/Button.svelte';
+	import Card from './ui/Card.svelte';
+	import CardList from './ui/CardList.svelte';
+	import Field from './ui/Field.svelte';
 
 	// The visit manager's panel: invite a guest by nickname, then send them their link.
 	let {
@@ -35,22 +39,22 @@
 	<h2>Invités</h2>
 
 	{#if link && linkFor}
-		<div class="card link" role="status">
+		<Card class="link" role="status">
 			<strong>Lien pour {linkFor.nickname}</strong>
-			<button type="button" class="secondary copy" onclick={() => copy(link.url)}>
+			<Button variant="secondary" type="button" class="copy" onclick={() => copy(link.url)}>
 				<span class="url" bind:this={urlText}>{link.url}</span>
 				<Icon name={copied ? 'check' : 'copy'} />
 				<span class="sr-only">{copied ? 'Lien copié' : 'Copier le lien'}</span>
-			</button>
+			</Button>
 			{#if copied}<p class="hint">Lien copié.</p>{/if}
 			<p class="hint">Affiché une seule fois. Besoin plus tard&nbsp;? Crée un nouveau lien.</p>
-		</div>
+		</Card>
 	{/if}
 
-	{#if invited.length}
-		<ul class="cards">
-			{#each invited as g (g.id)}
-				<li class="card guest">
+	<div class="guests">
+		<CardList items={invited} key={(g) => g.id}>
+			{#snippet card(g)}
+				<Card class="guest">
 					<span>
 						<strong>{g.nickname}</strong>
 						<span class="hint">{g.rated ? 'avis donné' : 'en attente'}</span>
@@ -64,7 +68,7 @@
 						}}
 					>
 						<input type="hidden" name="guestId" value={g.id} />
-						<button class="secondary">Nouveau lien</button>
+						<Button variant="secondary">Nouveau lien</Button>
 					</form>
 					{#if !g.rated}
 						<ConfirmIconButton
@@ -78,10 +82,10 @@
 							danger
 						/>
 					{/if}
-				</li>
-			{/each}
-		</ul>
-	{/if}
+				</Card>
+			{/snippet}
+		</CardList>
+	</div>
 
 	<form
 		class="stack"
@@ -92,44 +96,43 @@
 			return ({ update }) => update();
 		}}
 	>
-		<label>
-			Surnom de l’invité
-			<input
-				name="nickname"
-				list="past-guests"
-				required
-				minlength="2"
-				maxlength="30"
-				autocomplete="off"
-				aria-invalid={error ? 'true' : undefined}
-				aria-describedby="guest-error"
-			/>
-		</label>
+		<Field label="Surnom de l’invité" {error}>
+			{#snippet children(a)}
+				<input
+					name="nickname"
+					list="past-guests"
+					required
+					minlength="2"
+					maxlength="30"
+					autocomplete="off"
+					{...a}
+				/>
+			{/snippet}
+		</Field>
 		<datalist id="past-guests">
 			{#each known as nickname (nickname)}<option value={nickname}></option>{/each}
 		</datalist>
-		{#if error}<p id="guest-error" class="error">{error}</p>{/if}
-		<button class="secondary">Inviter</button>
+		<Button variant="secondary">Inviter</Button>
 	</form>
 </section>
 
 <style>
-	.link {
+	:global(.card.link) {
 		border-color: var(--accent);
 	}
-	ul {
+	.guests :global(ul) {
 		grid-template-columns: 1fr; /* one guest per row, full width */
 	}
-	.guest {
+	.guests :global(.guest) {
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
 	}
-	.guest > span {
+	.guests :global(.guest > span) {
 		flex: 1;
 		display: grid;
 	}
-	.copy {
+	:global(.button.copy) {
 		justify-self: stretch;
 		display: flex;
 		align-items: center;
@@ -144,7 +147,8 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	button {
+	.guests :global(.button),
+	form > :global(.button) {
 		justify-self: start;
 		white-space: nowrap;
 	}

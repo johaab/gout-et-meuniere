@@ -2,6 +2,8 @@
 	import { enhance } from '$app/forms';
 	import type { ComponentProps } from 'svelte';
 	import Icon from './Icon.svelte';
+	import Button from './ui/Button.svelte';
+	import IconButton from './ui/IconButton.svelte';
 
 	// Icon button that asks for confirmation in a dialog, then posts `fields` to `action`.
 	let {
@@ -30,14 +32,7 @@
 	let dialog: HTMLDialogElement;
 </script>
 
-<button
-	class={['icon-button', danger && 'danger-hover']}
-	aria-label={label}
-	title={label}
-	onclick={() => dialog.showModal()}
->
-	<Icon name={icon} />{#if text}<span>{text}</span>{/if}
-</button>
+<IconButton {icon} {label} {text} {danger} onclick={() => dialog.showModal()} />
 
 <dialog bind:this={dialog} aria-labelledby="q-{uid}">
 	<p id="q-{uid}">{question}</p>
@@ -55,8 +50,8 @@
 			<input type="hidden" {name} {value} />
 		{/each}
 		<div class="actions">
-			<button class={danger ? 'danger' : undefined}>{confirmLabel}</button>
-			<button class="secondary" type="button" onclick={() => dialog.close()}>Annuler</button>
+			<Button variant={danger ? 'danger' : 'primary'}>{confirmLabel}</Button>
+			<Button variant="secondary" type="button" onclick={() => dialog.close()}>Annuler</Button>
 		</div>
 	</form>
 </dialog>

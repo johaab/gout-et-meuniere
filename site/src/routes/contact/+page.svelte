@@ -1,11 +1,14 @@
+<script lang="ts">
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
+</script>
+
 <main class="page">
-	<header class="page-header">
-		<h1>Contact</h1>
+	<PageHeader title="Contact">
 		<p>
 			Une question, une remarque ou une demande&nbsp;? Écris-nous à
 			<a class="email" href="mailto:contact@goutetmeuniere.ch">contact@goutetmeuniere.ch</a>.
 		</p>
-	</header>
+	</PageHeader>
 
 	<div class="columns">
 		<section>

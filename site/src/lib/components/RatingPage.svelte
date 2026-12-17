@@ -5,6 +5,10 @@
 	import { onMount, tick, type Snippet } from 'svelte';
 	import ActionBar from './ActionBar.svelte';
 	import RatingFields from './RatingFields.svelte';
+	import Alert from './ui/Alert.svelte';
+	import Button from './ui/Button.svelte';
+	import Facts from './ui/Facts.svelte';
+	import PageHeader from './ui/PageHeader.svelte';
 	import { formatDate, scoreLabels } from '../labels.js';
 
 	// The « Mon avis » page, for members and for guests with their personal link.
@@ -126,30 +130,30 @@
 {/snippet}
 
 <main class="page narrow">
-	<header class="page-header">
-		<h1>Mon avis</h1>
-		<p class="meta">
-			<strong>{restaurant}</strong>
-			<span class="sep" aria-hidden="true">·</span>
-			<span>{formatDate(date)}</span>
-			{#if price != null}<span class="sep" aria-hidden="true">·</span><span>CHF {price}</span>{/if}
-		</p>
+	<PageHeader title="Mon avis">
+		<Facts
+			facts={[
+				{ text: restaurant, strong: true },
+				{ text: formatDate(date) },
+				price != null && { text: `CHF ${price}` }
+			]}
+		/>
 		{#if guest}<p class="hint">
 				Bienvenue à la table de Goût&amp;Meunière. Tu donnes ton avis sous le surnom {guest}, le
 				seul nom visible sur le site.
 			</p>{/if}
-	</header>
+	</PageHeader>
 
 	{#if blocked}
-		<p class="alert" role="alert">{blocked}</p>
+		<Alert>{blocked}</Alert>
 	{:else}
 		{@render notice?.()}
 		{#if errorCount}
-			<p class="alert" role="alert">
+			<Alert>
 				{errorCount === 1
 					? 'Une réponse manquante, elle est marquée en rouge.'
 					: `${errorCount} réponses manquantes, elles sont marquées en rouge.`}
-			</p>
+			</Alert>
 		{/if}
 		<form
 			id="rating-form"
@@ -162,21 +166,21 @@
 		>
 			<RatingFields {values} errors={shown} {destinyAnswers} {friesApply} />
 			<div class="wide-only save">
-				<button>Enregistrer mon avis</button>
+				<Button>Enregistrer mon avis</Button>
 				{#if remaining}<p class="hint">{@render left()}</p>{/if}
 			</div>
 		</form>
 		<ActionBar>
-			<button form="rating-form" class="save">
+			<Button form="rating-form" class="save">
 				Enregistrer mon avis
 				{#if remaining}<small>{@render left()}</small>{/if}
-			</button>
+			</Button>
 		</ActionBar>
 	{/if}
 </main>
 
 <style>
-	button.save {
+	:global(button.save) {
 		flex-direction: column;
 		gap: 0;
 		line-height: 1.2;
