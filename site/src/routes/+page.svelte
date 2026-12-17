@@ -65,10 +65,8 @@
 				<li>
 					<a href="/rankings">
 						<span class="label">En tête du Perchomètre</span>
-						<span class="value">
-							{data.leader.name}
-							<span class="score">{formatScore(data.leader.score)} sur 5</span>
-						</span>
+						<span class="value">{data.leader.name}</span>
+						<span class="score">{formatScore(data.leader.score)} sur 5</span>
 					</a>
 				</li>
 			{/if}
@@ -76,9 +74,8 @@
 				<li>
 					<a href="/visits">
 						<span class="label">Dernière visite</span>
-						<span class="value">
-							{data.last.name} <span class="score">{dayMonth(data.last.date)}</span>
-						</span>
+						<span class="value">{data.last.name}</span>
+						<span class="score">{dayMonth(data.last.date)}</span>
 					</a>
 				</li>
 			{/if}
@@ -205,7 +202,7 @@
 	}
 	.proof a {
 		display: grid;
-		gap: var(--space-1);
+		gap: 0.125rem; /* label, name and detail read as one block */
 		padding: var(--space-2) var(--space-3);
 		border-radius: var(--radius-lg);
 		transition: background-color 0.15s;
@@ -223,8 +220,6 @@
 	}
 	.score {
 		color: var(--muted);
-		font-weight: 400;
-		margin-left: var(--space-1);
 	}
 
 	/* Phones: a bigger fish, head in view, the tail leaving the screen. */
