@@ -93,13 +93,8 @@
 	};
 </script>
 
-{#snippet save()}
-	<span class="save">
-		Enregistrer mon avis
-		{#if remaining}<small>
-				encore {remaining} réponse{remaining > 1 ? 's' : ''}
-			</small>{/if}
-	</span>
+{#snippet left()}
+	{remaining} réponse{remaining > 1 ? 's' : ''} manquante{remaining > 1 ? 's' : ''}
 {/snippet}
 
 <main class="page">
@@ -134,18 +129,32 @@
 			use:enhance={guard}
 		>
 			<RatingFields {values} errors={shown} {destinyAnswers} {friesApply} />
-			<button class="wide-only">{@render save()}</button>
+			<div class="wide-only save">
+				<button>Enregistrer mon avis</button>
+				{#if remaining}<p class="hint">{@render left()}</p>{/if}
+			</div>
 		</form>
-		<ActionBar><button form="rating-form">{@render save()}</button></ActionBar>
+		<!-- Phones: what is left to answer, under the label of the bar's button. -->
+		<ActionBar>
+			<button form="rating-form" class="save">
+				Enregistrer mon avis
+				{#if remaining}<small>{@render left()}</small>{/if}
+			</button>
+		</ActionBar>
 	{/if}
 </main>
 
 <style>
-	/* The save button also shows what is left to answer, on a second, smaller line. */
-	.save {
-		display: grid;
-		justify-items: center;
+	/* What is left to answer: inside the phone bar's button, under the button on laptops. */
+	button.save {
+		flex-direction: column;
+		gap: 0;
 		line-height: 1.2;
+	}
+	div.save {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-1);
 	}
 	small {
 		font-size: var(--text-sm);
