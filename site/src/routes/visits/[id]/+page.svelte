@@ -3,7 +3,7 @@
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import { enhance } from '$app/forms';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
@@ -40,7 +40,7 @@
 		saved = true;
 		const url = new URL(page.url.href);
 		url.searchParams.delete('avis');
-		replaceState(url, page.state);
+		goto(url, { state: page.state, shallow: true, replace: true });
 	});
 </script>
 

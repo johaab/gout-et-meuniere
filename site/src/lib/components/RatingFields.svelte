@@ -41,8 +41,10 @@
 <fieldset class="fields" disabled={readonly}>
 	<section>
 		<h2>Les indiscutables</h2>
-		<label>
-			<span class={errors.filletCount && 'invalid'}>Nombre de filets dans l’assiette</span>
+		<div class="field">
+			<label for="{uid}-count" class={errors.filletCount && 'invalid'}>
+				Nombre de filets dans l’assiette
+			</label>
 			<span class="stepper">
 				{#if !readonly}<button
 						type="button"
@@ -53,6 +55,7 @@
 						<Icon name="minus" />
 					</button>{/if}
 				<input
+					id="{uid}-count"
 					name="filletCount"
 					aria-invalid={errors.filletCount ? 'true' : undefined}
 					aria-describedby={errors.filletCount ? `${uid}-fillets` : undefined}
@@ -75,7 +78,7 @@
 			{#if errors.filletCount}<span id="{uid}-fillets" class="error">
 					{errors.filletCount}
 				</span>{/if}
-		</label>
+		</div>
 	</section>
 
 	<section>
@@ -196,6 +199,10 @@
 	.rungs label {
 		position: relative;
 		padding-block: var(--space-1);
+	}
+	.field {
+		display: grid;
+		gap: var(--space-1);
 	}
 	.invalid {
 		color: var(--danger);
