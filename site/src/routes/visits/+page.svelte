@@ -18,7 +18,7 @@
 </script>
 
 <main class="page">
-	<PageHeader title="Nos Visites">
+	<PageHeader title="Nos visites">
 		{#snippet actions()}
 			<IconButton icon="plus" href="/visits/new" label="Ajouter une visite" />
 		{/snippet}

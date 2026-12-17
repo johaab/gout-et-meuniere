@@ -12,7 +12,7 @@ import type {
 export const statusLabels: Record<VisitStatus, string> = {
 	draft: 'Brouillon',
 	open: 'Ouverte',
-	closed: 'Fermée'
+	closed: 'Terminée'
 };
 export const preparationLabels: Record<(typeof preparations)[number], string> = {
 	meuniere: 'Meunière (farinés et poêlés au beurre)',
@@ -100,21 +100,28 @@ export const perchOrigins = [
 const regionNames = new Intl.DisplayNames(['fr'], { type: 'region' });
 export const countryName = (code: string) => regionNames.of(code) ?? code;
 
+/** "vendredi 4 décembre 2026", without the comma Intl puts after the weekday. */
 export const formatDate = (isoDate: string) =>
-	new Date(`${isoDate}T12:00:00`).toLocaleDateString('fr-CH', {
-		weekday: 'long',
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric'
-	});
+	new Date(`${isoDate}T12:00:00`)
+		.toLocaleDateString('fr-CH', {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric'
+		})
+		.replace(',', '');
 
-/** Ratings expected: attendees plus invited guests, or 0 (unknown) when no attendees are listed. */
-export const expectedRatings = (v: { attendees: unknown[]; guests: unknown[] }) =>
-	v.attendees.length ? v.attendees.length + v.guests.length : 0;
+type Who = { memberId: number };
+/** Ratings expected: attendees, invited guests and anyone else who rated,
+ * or 0 (unknown) when no attendees are listed. */
+export const expectedRatings = (v: { attendees: Who[]; guests: Who[]; ratings: Who[] }) =>
+	v.attendees.length
+		? new Set([...v.attendees, ...v.guests, ...v.ratings].map((w) => w.memberId)).size
+		: 0;
 
-/** "2 avis", or "2 / 5 avis" when attendees are known. */
+/** "2 avis", or "2 avis sur 5" when attendees are known. */
 export const ratingCount = (ratings: number, expected: number) =>
-	expected ? `${ratings} / ${expected} avis` : `${ratings} avis`;
+	expected ? `${ratings} avis sur ${expected}` : `${ratings} avis`;
 
 /** "Frites, Autre" → "Frites, polenta": the "other" entry shows its free text. */
 export const describe = <T extends string>(
