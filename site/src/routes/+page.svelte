@@ -60,25 +60,29 @@
 	</div>
 
 	{#if data.leader || data.last}
-		<dl class="proof">
+		<ul class="proof">
 			{#if data.leader}
-				<div>
-					<dt>En tête du Perchomètre</dt>
-					<dd>
-						{#if data.loggedIn}<a href="/restaurants/{data.leader.id}">
-								{data.leader.name}
-							</a>{:else}{data.leader.name}{/if}
-						<span class="score">{formatScore(data.leader.score)} sur 5</span>
-					</dd>
-				</div>
+				<li>
+					<a href="/rankings">
+						<span class="label">En tête du Perchomètre</span>
+						<span class="value">
+							{data.leader.name}
+							<span class="score">{formatScore(data.leader.score)} sur 5</span>
+						</span>
+					</a>
+				</li>
 			{/if}
 			{#if data.last}
-				<div>
-					<dt>Dernière visite</dt>
-					<dd>{data.last.name} <span class="score">{dayMonth(data.last.date)}</span></dd>
-				</div>
+				<li>
+					<a href="/visits">
+						<span class="label">Dernière visite</span>
+						<span class="value">
+							{data.last.name} <span class="score">{dayMonth(data.last.date)}</span>
+						</span>
+					</a>
+				</li>
 			{/if}
-		</dl>
+		</ul>
 	{/if}
 </main>
 
@@ -194,23 +198,28 @@
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: var(--space-3) var(--space-5);
+		gap: var(--space-2) var(--space-4);
 		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
-	.proof div {
+	.proof a {
 		display: grid;
 		gap: var(--space-1);
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius-lg);
+		transition: background-color 0.15s;
 	}
-	dt {
+	.proof a:hover {
+		background: var(--panel);
+		color: inherit;
+	}
+	.label {
 		color: var(--muted);
 		font-size: var(--text-sm);
 	}
-	dd {
-		margin: 0;
+	.value {
 		font-weight: 600;
-	}
-	.proof a {
-		color: var(--accent);
 	}
 	.score {
 		color: var(--muted);
@@ -239,7 +248,7 @@
 	/* Texts in the perch's colours inside the lens. The gradient is fixed to the screen,
 	   so every text shares one circle. iOS ignores fixed backgrounds: pointer screens only. */
 	@media (hover: hover) {
-		.home :is(h1, .tagline, dt, dd, a, .score) {
+		.home :is(h1, .tagline, .label, .value, .score) {
 			--base: var(--ink);
 			background: radial-gradient(
 					circle var(--lens-tr) at var(--lens-cx) var(--lens-cy),
@@ -253,11 +262,8 @@
 			background-clip: text;
 			color: transparent;
 		}
-		.home :is(.tagline, dt, .score) {
+		.home :is(.tagline, .label, .score) {
 			--base: var(--muted);
-		}
-		.home a {
-			--base: var(--accent);
 		}
 	}
 </style>

@@ -17,7 +17,7 @@ export const load: PageServerLoad = async () => {
 	]);
 	const leader = ranked[0];
 	return {
-		leader: leader && { id: leader.id, name: leader.name, score: leader.score },
+		leader: leader && { name: leader.name, score: leader.score },
 		last: last && { name: last.restaurant.name, date: last.date }
 	};
 };
