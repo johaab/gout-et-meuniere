@@ -244,10 +244,12 @@
 	}
 	table {
 		width: 100%;
-		border-collapse: collapse;
+		border-collapse: separate; /* collapsed borders ignore the radius */
+		border-spacing: 0;
+		overflow: hidden;
 		background: var(--surface);
 		border: 1px solid var(--line);
-		border-radius: var(--radius);
+		border-radius: var(--radius-lg);
 	}
 	th,
 	td {
@@ -260,6 +262,11 @@
 		font-size: var(--text-sm);
 		color: var(--muted);
 		font-weight: 600;
+		background: var(--panel);
+	}
+	th:first-child,
+	td:first-child {
+		padding-left: var(--space-3);
 	}
 	tbody tr:last-child td {
 		border-bottom: 0;

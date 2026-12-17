@@ -1,107 +1,331 @@
 <script lang="ts">
-	import ActionBar from '#lib/components/ActionBar.svelte';
-	import Button from '#lib/components/ui/Button.svelte';
 	import FishPlate from '#lib/components/ui/FishPlate.svelte';
+	import { fishes } from '#lib/fish.js';
+	import { formatScore } from '#lib/labels.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+	const perch = fishes[0];
+	const dayMonth = (d: string) =>
+		new Date(`${d}T12:00:00`).toLocaleDateString('fr-CH', { day: 'numeric', month: 'long' });
+
+	// The perch is shown in black and white, its colour plate on top behind a round mask:
+	// the lens opens on the eye, then follows the pointer anywhere on the page and colours
+	// the texts it passes over too (the site header excepted).
+	let home = $state<HTMLElement>();
+	let lens = $state<HTMLElement>();
+	let pointer: { x: number; y: number } | undefined;
+	function place() {
+		if (!home || !lens || !pointer) return;
+		const box = lens.getBoundingClientRect();
+		lens.style.setProperty('--lens-x', `${pointer.x - box.left}px`);
+		lens.style.setProperty('--lens-y', `${pointer.y - box.top}px`);
+		home.style.setProperty('--lens-cx', `${pointer.x}px`);
+		home.style.setProperty('--lens-cy', `${pointer.y}px`);
+		home.classList.add('open');
+	}
+	function follow(e: PointerEvent) {
+		pointer = { x: e.clientX, y: e.clientY };
+		place();
+	}
 </script>
 
-{#snippet perch(cls: string)}
-	<!-- The race's perch, cropped by its box: only its head or its tail shows. -->
-	<div class={['peek', cls]} aria-hidden="true">
-		<FishPlate name="perch" ratio={640 / 240} sizes="24rem" />
-	</div>
-{/snippet}
+<svelte:window onpointermove={follow} onpointerdown={follow} onscroll={place} />
 
-<main class="centered-page home">
-	<!-- A perch swims behind the title: its head comes in on the left, its tail leaves on the right. -->
-	<div class="hero">
-		{@render perch('head')}
-		<div class="titles">
-			<h1>Goût&amp;Meunière</h1>
-			<p class="tagline">Des amis et des filets de perche autour de Lausanne</p>
+<main class="home" bind:this={home}>
+	<header class="titles">
+		<h1>Goût&amp;Meunière</h1>
+		<p class="tagline">Des amis et des filets de perche autour de Lausanne</p>
+	</header>
+
+	<div class="stage">
+		<div
+			class="fish"
+			bind:this={lens}
+			style:--eye-x="{perch.eyeX * 100}%"
+			style:--eye-y="{perch.eyeY * 100}%"
+			aria-hidden="true"
+		>
+			<FishPlate
+				name="perch"
+				ratio={perch.ratio}
+				sizes="(min-width: 48rem) 64rem, 130vw"
+				class="bw"
+			/>
+			<FishPlate
+				name="perch"
+				ratio={perch.ratio}
+				sizes="(min-width: 48rem) 64rem, 130vw"
+				class="colour"
+			/>
 		</div>
-		{@render perch('tail')}
 	</div>
-	<Button class="wide-only" href="/visits">Donner mon avis</Button>
-	<ActionBar><Button href="/visits">Donner mon avis</Button></ActionBar>
+
+	{#if data.leader || data.last}
+		<ul class="proof">
+			{#if data.leader}
+				<li>
+					<a href="/rankings">
+						<span class="label">En tête du Perchomètre</span>
+						<span class="value">{data.leader.name}</span>
+						<span class="score">{formatScore(data.leader.score)} sur 5</span>
+					</a>
+				</li>
+			{/if}
+			{#if data.last}
+				<li>
+					<a href="/visits">
+						<span class="label">Dernière visite</span>
+						<span class="value">{data.last.name}</span>
+						<span class="score">{dayMonth(data.last.date)}</span>
+					</a>
+				</li>
+			{/if}
+		</ul>
+	{/if}
 </main>
 
 <style>
-	.home {
-		grid-template-columns: minmax(0, 1fr);
-		justify-content: stretch; /* a full-width column, so the hero can reach the edges */
+	@property --lens-r {
+		syntax: '<length>';
+		inherits: true;
+		initial-value: 0px;
 	}
-	h1 {
-		font-size: var(--text-2xl);
+	@property --lens-x {
+		syntax: '<length-percentage>';
+		inherits: true;
+		initial-value: 0px;
+	}
+	@property --lens-y {
+		syntax: '<length-percentage>';
+		inherits: true;
+		initial-value: 0px;
+	}
+	@property --lens-cx {
+		syntax: '<length>';
+		inherits: true;
+		initial-value: 0px;
+	}
+	@property --lens-cy {
+		syntax: '<length>';
+		inherits: true;
+		initial-value: 0px;
+	}
+	@property --lens-tr {
+		syntax: '<length>';
+		inherits: true;
+		initial-value: 0px;
+	}
+
+	.home {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr); /* the fish may bleed, never widen the page */
+		justify-items: center;
+		gap: var(--space-4);
+		padding: var(--space-5) var(--space-3);
+		overflow-x: clip; /* the fish bleeds past the screen on phones */
+		text-align: center;
+		--lens-tr: 0px; /* the texts' lens, closed until the pointer moves */
+		transition:
+			--lens-cx 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+			--lens-cy 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+			--lens-tr 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.home:global(.open) {
+		--lens-tr: clamp(5rem, 14vw, 10rem);
 	}
 	.titles {
 		display: grid;
-		gap: var(--space-3);
-		padding-inline: var(--space-3); /* the page's padding, which the hero cancels for the fish */
+		gap: var(--space-2);
+	}
+	h1 {
+		font-size: var(--text-2xl);
+		letter-spacing: -0.035em;
 	}
 	.tagline {
-		margin: 0;
 		color: var(--muted);
 		font-size: var(--text-lg);
 	}
-	.home > :global(.button) {
-		justify-self: center;
-		margin-top: var(--space-4);
+
+	/* The two plates stacked: black and white below, colour above inside the lens. */
+	.fish {
+		--lens-r: 0px;
+		--lens-x: var(--eye-x);
+		--lens-y: var(--eye-y);
+		display: grid;
+		width: min(64rem, 100%);
+		transition:
+			--lens-x 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+			--lens-y 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+			--lens-r 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+		animation: open-eye 1.2s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+	}
+	.home:global(.open) .fish {
+		--lens-r: clamp(5rem, 14vw, 10rem);
+		animation: none;
+	}
+	@keyframes open-eye {
+		from {
+			--lens-r: 0px;
+		}
+		to {
+			--lens-r: clamp(3rem, 7vw, 5rem);
+		}
+	}
+	.fish > :global(picture) {
+		grid-area: 1 / 1;
+	}
+	.fish :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+		user-select: none;
+		-webkit-user-drag: none;
+	}
+	.fish :global(.bw) {
+		filter: grayscale(1) contrast(1.1);
+	}
+	.fish :global(.colour) {
+		mask: radial-gradient(
+			circle var(--lens-r) at var(--lens-x) var(--lens-y),
+			#000 calc(100% - 1.5rem),
+			transparent
+		);
 	}
 
-	/* Phones: the hero fills the screen's height, the title in the middle row, the head and the
-	   tail each centred in the space above and below it, flush with the screen's edges. */
+	.proof {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--space-2) var(--space-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.proof a {
+		display: grid;
+		gap: 0.125rem; /* label, name and detail read as one block */
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius-lg);
+		transition: background-color 0.15s;
+	}
+	.proof a:hover {
+		background: var(--panel);
+		color: inherit;
+	}
+	.label {
+		color: var(--muted);
+		font-size: var(--text-sm);
+	}
+	.value {
+		font-weight: 600;
+	}
+	/* Touch screens, no hover: each link is a tile with its name in link colour. */
+	@media (hover: none) {
+		.proof a {
+			background: var(--panel);
+			min-width: 16rem;
+		}
+		.value {
+			color: var(--accent);
+		}
+	}
+	.score {
+		color: var(--muted);
+	}
+
+	.stage {
+		display: grid;
+		justify-items: center;
+		width: 100%;
+	}
+	/* Laptops: the fish shrinks on short screens so the page never scrolls
+	   (24.5rem: header, titles, links and spacing). */
+	@media (min-width: 48rem) {
+		.fish {
+			width: min(64rem, 100%, (100dvh - 24.5rem) * 2.667);
+		}
+	}
+
+	/* Phones: the perch stands upright, its head poking up from the bottom of the first screen.
+	   Scrolling brings it up and colours it from head to tail (a scroll-driven animation). */
+	@property --fill {
+		syntax: '<percentage>';
+		inherits: true;
+		initial-value: 0%;
+	}
 	@media (max-width: 47.99rem) {
 		.home {
-			place-content: stretch;
-			grid-template-rows: 1fr; /* the hero's row takes the height, the action bar's spacer follows */
+			--fish-len: min(130vw, 34rem);
+			padding-top: var(--space-4);
 		}
-		.hero {
-			grid-template-rows: 1fr auto 1fr;
-			align-items: center;
+		.titles {
+			/* the screen below the header, minus the head that shows */
+			min-height: calc(100svh - 3.8rem - var(--space-4) * 2 - 6rem);
+			align-content: center;
+		}
+		.stage {
+			position: relative;
+			height: var(--fish-len);
+		}
+		.fish {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: var(--fish-len);
+			transform: translate(-50%, -50%) rotate(-90deg); /* head up */
+		}
+		.fish :global(.colour) {
+			/* from the head (right edge before turning) towards the tail */
+			mask: linear-gradient(to left, #000 calc(var(--fill) - 15%), transparent var(--fill));
+		}
+		@supports (animation-timeline: view()) {
+			.stage {
+				animation: fill linear both;
+				animation-timeline: view();
+				animation-range: entry 10% cover 60%;
+			}
+		}
+		@supports not (animation-timeline: view()) {
+			.stage {
+				--fill: 115%;
+			}
 		}
 	}
-	.hero {
-		--fish-h: min(8rem, 15dvh); /* smaller on short screens, so the page never scrolls */
-		--fish-w: calc(var(--fish-h) * 2.667); /* the perch's width / height */
-		display: grid;
-		justify-self: stretch; /* the page centres its items, the hero spans the column */
-		justify-items: center;
-		gap: var(--space-4);
-		margin-inline: calc(-1 * var(--space-3)); /* through the page's side padding */
+	@keyframes fill {
+		from {
+			--fill: 0%;
+		}
+		to {
+			--fill: 115%;
+		}
 	}
-	.peek {
-		position: relative;
-		height: var(--fish-h);
-		overflow: hidden;
-		filter: grayscale(1);
+	@media (prefers-reduced-motion: reduce) {
+		.fish {
+			transition: none;
+			animation: none;
+			--lens-r: clamp(3rem, 7vw, 5rem);
+		}
 	}
-	.peek :global(img) {
-		position: absolute;
-		top: 0;
-		width: var(--fish-w);
-		height: var(--fish-h);
-	}
-	.head {
-		justify-self: start;
-		width: calc(var(--fish-w) * 0.38); /* from the gills to the nose */
-	}
-	.head :global(img) {
-		right: 0;
-	}
-	.tail {
-		justify-self: end;
-		width: calc(var(--fish-w) * 0.24); /* the tail fin */
-	}
-	.tail :global(img) {
-		left: 0;
-	}
-
-	/* Laptops: one row, the title between the head and the tail. */
-	@media (min-width: 48rem) {
-		.hero {
-			--fish-h: 11rem;
-			grid-template-columns: 1fr auto 1fr;
-			align-items: center;
+	/* Texts in the perch's colours inside the lens. The gradient is fixed to the screen,
+	   so every text shares one circle. iOS ignores fixed backgrounds: pointer screens only. */
+	@media (hover: hover) {
+		.home :is(h1, .tagline, .label, .value, .score) {
+			--base: var(--ink);
+			background: radial-gradient(
+					circle var(--lens-tr) at var(--lens-cx) var(--lens-cy),
+					#c8642a,
+					#c9a227 45%,
+					#7d8a2e calc(100% - 1.5rem),
+					var(--base)
+				)
+				fixed;
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;
+		}
+		.home :is(.tagline, .label, .score) {
+			--base: var(--muted);
 		}
 	}
 </style>

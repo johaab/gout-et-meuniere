@@ -130,7 +130,7 @@
 	svg {
 		width: 2rem;
 		height: 2rem;
-		fill: var(--line);
+		fill: var(--line-strong);
 		transition: fill 0.15s;
 	}
 	.eye {
@@ -143,7 +143,7 @@
 	}
 	/* Hover previews the score, overriding the selection (not when read only). */
 	.fishes:not(:has(:disabled)):hover label svg {
-		fill: var(--line);
+		fill: var(--line-strong);
 	}
 	.fishes:not(:has(:disabled)):hover label:hover svg,
 	.fishes:not(:has(:disabled)):hover label:has(~ label:hover) svg {
