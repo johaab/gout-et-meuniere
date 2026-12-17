@@ -239,6 +239,13 @@
 		justify-items: center;
 		width: 100%;
 	}
+	/* Laptops: the fish shrinks on short screens so the page never scrolls
+	   (24.5rem: header, titles, links and spacing). */
+	@media (min-width: 48rem) {
+		.fish {
+			width: min(64rem, 100%, (100dvh - 24.5rem) * 2.667);
+		}
+	}
 
 	/* Phones: the perch stands upright, its head poking up from the bottom of the first screen.
 	   Scrolling brings it up and colours it from head to tail (a scroll-driven animation). */
