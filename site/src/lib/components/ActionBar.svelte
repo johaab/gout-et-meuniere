@@ -2,11 +2,12 @@
 	import type { Snippet } from 'svelte';
 
 	// Phones only: page actions in a bar fixed at the bottom, within thumb reach.
-	let { children }: { children: Snippet } = $props();
+	// quiet: a lone rare action (e.g. reopen) stays an icon, not a teal bar.
+	let { children, quiet = false }: { children: Snippet; quiet?: boolean } = $props();
 </script>
 
 <div class="spacer" aria-hidden="true"></div>
-<div class="action-bar">{@render children()}</div>
+<div class={['action-bar', quiet && 'quiet']}>{@render children()}</div>
 
 <style>
 	.spacer,
@@ -54,12 +55,12 @@
 		}
 
 		/* A single action (dialogs don't count): the whole bar is that action, in teal. */
-		.action-bar:not(:has(> :not(dialog) ~ :not(dialog))) {
+		.action-bar:not(.quiet, :has(> :not(dialog) ~ :not(dialog))) {
 			padding: 0 0 env(safe-area-inset-bottom, 0px);
 			background: var(--accent);
 			border-top: 0;
 		}
-		.action-bar:not(:has(> :not(dialog) ~ :not(dialog))) > :global(:not(dialog)) {
+		.action-bar:not(.quiet, :has(> :not(dialog) ~ :not(dialog))) > :global(:not(dialog)) {
 			flex: 1;
 			display: flex;
 			align-items: center;

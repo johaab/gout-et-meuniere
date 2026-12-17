@@ -29,7 +29,8 @@
 		ratingCount,
 		starterLabels,
 		wouldReturnLabels,
-		scoreLabels
+		scoreLabels,
+		scoreWords
 	} from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
@@ -50,7 +51,10 @@
 		(
 			[
 				['Prix', v.priceChf === null ? unset : `CHF ${v.priceChf}`],
-				['Origine des perches', v.perchOrigin ? countryName(v.perchOrigin) : 'On ne sait pas'],
+				[
+					'Origine des perches',
+					v.perchOrigin ? countryName(v.perchOrigin) : v.result ? unset : 'On ne sait pas'
+				],
 				['Préparation', describe(v.preparation, preparationLabels, v.preparationOther)],
 				['Sauce sur les filets', describe(v.fishSauce, fishSauceLabels, v.fishSauceOther)],
 				['Sauces à part', describe(v.dipSauces, dipSauceLabels, v.dipSaucesOther)],
@@ -124,10 +128,15 @@
 		<p>{formatDate(v.date)}</p>
 		<p class="hint">Créée par {v.creator}</p>
 		<StatusBadge status={v.status} />
-		{#if v.result}<p>
-				<a class="restaurant-link" href="/restaurants/{v.restaurant.id}">Voir le restaurant</a>
-			</p>{/if}
+		{#if v.result}
+			{#if v.restaurant.address}<Address address={v.restaurant.address} muted />{/if}
+			<p><a class="restaurant-link" href="/restaurants/{v.restaurant.id}">Voir le restaurant</a></p>
+		{/if}
 	</PageHeader>
+
+	{#if v.result?.destiny}
+		<p class="destiny"><span class="hint">Destinée des perches</span> {v.result.destiny}</p>
+	{/if}
 
 	{#if saved}
 		<Card as="p" role="status">
@@ -154,15 +163,35 @@
 		<section class="verdict">
 			<h2>Le verdict</h2>
 			<Card>
-				<p class="overall"><strong>{formatScore(r.score)}</strong> sur 5</p>
+				<p class="overall">
+					<strong>{formatScore(r.score)}</strong> sur 5 · {scoreWords[Math.round(r.score) - 1]}
+				</p>
+				<p class="hint">
+					{r.count} avis
+					{#if r.rank}
+						·
+						<a class="restaurant-link" href="/rankings">
+							{r.rank === 1 ? '1er' : `${r.rank}e`} au Perchomètre
+						</a>
+					{/if}
+				</p>
 				<dl class="criteria">
 					{#each r.criteria as c (c.key)}
-						<dt>{scoreLabels[c.key].label}</dt>
-						<dd><span class="bar" style:--share={c.average / 5}></span></dd>
-						<dd class="value">{formatScore(c.average)}</dd>
+						<div class="criterion">
+							<dt>{scoreLabels[c.key].label}</dt>
+							<dd class="bar" style:--share={c.average / 5} aria-hidden="true"></dd>
+							<dd class="value">{formatScore(c.average)}</dd>
+						</div>
 					{/each}
 				</dl>
-				<p>Y retourner : {majority(r.wouldReturn)}</p>
+				<p class="return">Y retourner&nbsp;: {majority(r.wouldReturn)}</p>
+				{#if r.mine}
+					<p class="hint">
+						Ta note&nbsp;: {formatScore(r.mine.average)} · Y retourner&nbsp;: {wouldReturnLabels[
+							r.mine.wouldReturn
+						]}
+					</p>
+				{/if}
 			</Card>
 		</section>
 		{#if r.comments.length}
@@ -255,7 +284,7 @@
 			</div>
 		</div>
 	{/if}
-	<ActionBar>
+	<ActionBar quiet={v.status === 'closed'}>
 		{@render pageActions(true)}
 		{#if data.canRate && !myRating}{@render rate()}{/if}
 	</ActionBar>
@@ -274,10 +303,33 @@
 		line-height: 1;
 		color: var(--ink);
 	}
-	.verdict dl.criteria {
+	.destiny {
+		box-sizing: border-box;
 		display: grid;
-		grid-template-columns: max-content minmax(3rem, 1fr) 3ch; /* gauges of one length */
-		gap: var(--space-1) var(--space-3);
+		gap: 0.125rem;
+		max-width: 40rem;
+		padding: var(--space-3) 1.25rem;
+		border-radius: var(--radius-lg);
+		background: var(--accent-soft);
+		color: var(--accent-strong);
+		font-size: var(--text-lg);
+		font-weight: 600;
+	}
+	.destiny .hint {
+		font-size: var(--text-sm);
+		font-weight: 400;
+	}
+	/* Label, gauge, value; on phones the gauge gets its own full-width row. */
+	.criteria {
+		display: grid;
+		grid-template-columns: max-content 1fr 3ch;
+		gap: var(--space-2) var(--space-3);
+		margin-block: var(--space-2);
+	}
+	.criterion {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
 		align-items: center;
 	}
 	.criteria dd {
@@ -288,10 +340,30 @@
 		font-variant-numeric: tabular-nums;
 	}
 	.bar {
-		display: block;
 		height: 0.375rem;
 		border-radius: 1rem;
-		background: linear-gradient(to right, var(--accent) calc(var(--share) * 100%), var(--line) 0);
+		background: linear-gradient(
+			to right,
+			var(--accent) calc(var(--share) * 100%),
+			var(--line-strong) 0
+		);
+	}
+	@media (max-width: 30rem) {
+		.criteria {
+			grid-template-columns: 1fr 3ch;
+			row-gap: var(--space-3);
+		}
+		.criterion {
+			row-gap: var(--space-1);
+		}
+		.criterion .bar {
+			grid-row: 2;
+			grid-column: 1 / -1;
+		}
+	}
+	.return {
+		padding-top: var(--space-2);
+		border-top: 1px solid var(--line);
 	}
 	.comments :global(ul.cards) {
 		grid-template-columns: 1fr; /* one column, read top to bottom */
