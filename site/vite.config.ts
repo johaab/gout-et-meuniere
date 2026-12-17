@@ -3,6 +3,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	// Dev: a pre-bundled copy of SvelteKit breaks `fail` and `redirect`.
+	ssr: { optimizeDeps: { exclude: ['@sveltejs/kit'] } },
 	plugins: [
 		sveltekit({
 			compilerOptions: {
