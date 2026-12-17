@@ -246,6 +246,8 @@
 	.backdrop {
 		position: fixed;
 		inset: 0;
+		width: 100%; /* a button does not stretch with inset alone */
+		height: 100%;
 		z-index: 10;
 		padding: 0;
 		border: 0;
