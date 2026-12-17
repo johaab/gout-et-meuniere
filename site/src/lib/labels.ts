@@ -68,6 +68,15 @@ export const scoreLabels = {
 	service: { label: 'Service et ambiance', points: ['Accueil', 'Rapidité', 'Cadre'] }
 } as const;
 
+// What each score means, 1 to 5, shown after the fish: everyone calibrates the same way.
+export const scoreWords = [
+	'À rejeter à l’eau',
+	'Petite prise',
+	'Belle prise',
+	'Très belle prise',
+	'Prise du siècle'
+] as const;
+
 // Common perch origins first; ISO 3166 codes, names from the browser/runtime.
 export const perchOrigins = [
 	'CH',
