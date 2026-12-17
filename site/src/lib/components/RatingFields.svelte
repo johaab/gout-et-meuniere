@@ -211,7 +211,7 @@
 		left: calc(0.75rem - 0.5px);
 		top: calc(var(--tap) / 2);
 		bottom: calc(var(--tap) / 2);
-		border-left: 1px solid var(--line);
+		border-left: 1px solid var(--line-strong);
 	}
 	.rungs label {
 		position: relative;

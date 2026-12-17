@@ -1,17 +1,22 @@
 /* Design tokens. Rules: inner spacing < outer spacing; one main + one accent colour;
    one primary (accent) action per screen; tap targets ≥ 44px. */
 :root {
-	--ink: #23201b; /* main colour: text, secondary buttons */
+	--ink: #1b1f20; /* main colour: text, secondary buttons */
 	--accent: #1d6b73; /* Léman teal: primary action, focus, links on hover */
+	--accent-strong: #155359; /* primary hover */
+	--accent-soft: #e6f0f1; /* accent badges, selection */
 	--accent-ink: #fff;
-	--bg: #f5f1e8;
-	--surface: #fffdf8;
-	--muted: #6b6457;
-	--line: #d8d0bf;
+	--bg: #fff;
+	--surface: #fff; /* cards, header, action bar */
+	--panel: #f4f6f6; /* light grey areas: table heads, neutral badges, hovers */
+	--muted: #5d6567;
+	--line: #e1e5e6; /* card and section borders */
+	--line-strong: #c5cdcf; /* field and secondary button borders */
 	--danger: #a3001b;
-	--field: var(--surface); /* form fields share the header bar colour */
-	--backdrop: #0004; /* behind dialogs and the drawer */
-	--shadow: #0002;
+	--danger-soft: #fbeef0;
+	--field: #fff;
+	--backdrop: #0f1a1c66; /* behind dialogs and the drawer */
+	--shadow: #0f1a1c1f;
 
 	--space-1: 0.25rem; /* inside a field: label → input */
 	--space-2: 0.5rem; /* between related small items */
@@ -19,13 +24,14 @@
 	--space-4: 1.5rem; /* between groups */
 	--space-5: 2.5rem; /* between sections */
 
-	--radius: 0.5rem;
+	--radius: 0.5rem; /* buttons, fields, badges */
+	--radius-lg: 0.875rem; /* cards, boxes, dialogs */
 	--tap: 2.75rem; /* 44px */
 
 	--text-sm: 0.875rem;
 	--text-base: 1rem;
 	--text-lg: 1.25rem;
-	--text-xl: 1.75rem;
+	--text-xl: clamp(1.75rem, 1.45rem + 1.2vw, 2.25rem);
 	--text-2xl: clamp(2rem, 7vw, 3.5rem);
 }
 
@@ -47,6 +53,11 @@ body {
 	line-height: 1.5;
 	background: var(--bg);
 	color: var(--ink);
+	caret-color: var(--accent);
+	-webkit-font-smoothing: antialiased;
+}
+::selection {
+	background: var(--accent-soft);
 }
 
 /* Responsive: one column on phones; wider pages, card grids and two columns
@@ -80,6 +91,8 @@ h1,
 h2 {
 	line-height: 1.2;
 	margin: 0;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
 }
 h1 {
 	font-size: var(--text-xl);
@@ -137,7 +150,7 @@ fieldset {
 	display: grid;
 	gap: var(--space-3);
 	border: 1px solid var(--line);
-	border-radius: var(--radius);
+	border-radius: var(--radius-lg);
 	padding: var(--space-3);
 	margin: 0;
 }
@@ -180,10 +193,14 @@ textarea {
 	min-height: var(--tap);
 	box-sizing: border-box;
 	padding: var(--space-2);
-	border: 1px solid var(--line);
+	border: 1px solid var(--line-strong);
 	border-radius: var(--radius);
 	background: var(--field);
 	color: var(--ink);
+	transition: border-color 0.15s;
+}
+:is(input, select, textarea):hover {
+	border-color: var(--muted);
 }
 /* Select: our own thin chevron instead of the browser's arrow. */
 select {
@@ -205,7 +222,7 @@ input[type='radio'] {
 	min-height: 0;
 	margin: 0;
 	padding: 0;
-	border: 1.5px solid var(--line);
+	border: 1.5px solid var(--line-strong);
 	border-radius: 0.375rem;
 	background: var(--field) no-repeat center / 80%;
 	cursor: pointer;
@@ -260,19 +277,30 @@ button,
 	color: var(--accent-ink);
 	cursor: pointer;
 	justify-self: start;
+	transition:
+		background-color 0.15s,
+		border-color 0.15s;
 }
-.button:hover {
+.button:not(.secondary, .danger):hover {
+	background: var(--accent-strong);
+	border-color: var(--accent-strong);
 	color: var(--accent-ink);
 }
 button.secondary,
 .button.secondary {
-	background: transparent;
-	border-color: var(--ink);
+	background: var(--surface);
+	border-color: var(--line-strong);
 	color: var(--ink);
 }
-button.danger {
+.button.secondary:hover {
+	background: var(--panel);
+	border-color: var(--muted);
+	color: var(--ink);
+}
+.button.danger {
 	background: var(--danger);
 	border-color: var(--danger);
+	color: var(--accent-ink);
 }
 .actions {
 	display: flex;
@@ -288,23 +316,29 @@ button.danger {
 	gap: var(--space-1);
 	background: var(--surface);
 	border: 1px solid var(--line);
-	border-radius: var(--radius);
-	padding: var(--space-3);
-}
-a.card {
+	border-radius: var(--radius-lg);
+	padding: var(--space-3) 1.25rem;
+	transition:
+		box-shadow 0.2s,
+		border-color 0.2s;
 }
 a.card:hover {
-	border-color: var(--accent);
+	border-color: var(--line-strong);
+	box-shadow: 0 4px 16px var(--shadow);
 	color: inherit;
 }
 .badge {
 	justify-self: start;
 	font-size: var(--text-sm);
-	padding: 0 var(--space-2);
-	border-radius: var(--radius);
-	border: 1px solid currentColor;
+	font-weight: 500;
+	line-height: 1.6;
+	padding: 0 0.625rem;
+	border-radius: 999px;
+	background: var(--panel);
+	color: var(--muted);
 }
 .badge.accent {
+	background: var(--accent-soft);
 	color: var(--accent);
 }
 ul.cards {
@@ -346,8 +380,12 @@ a.icon-button {
 	border-radius: var(--radius);
 	background: transparent;
 	color: var(--muted);
+	transition:
+		background-color 0.15s,
+		color 0.15s;
 }
 .icon-button:hover {
+	background: var(--panel);
 	color: var(--accent);
 }
 .icon-button.danger-hover:hover {
@@ -416,16 +454,17 @@ fieldset:disabled label {
 /* Page-level message (not tied to one field): a box, so it can't be missed. */
 .alert {
 	padding: var(--space-3);
-	border: 1px solid var(--danger);
-	border-radius: var(--radius);
-	background: color-mix(in srgb, var(--danger) 6%, var(--bg)); /* cream with a hint of red */
+	border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--bg));
+	border-radius: var(--radius-lg);
+	background: var(--danger-soft);
 	color: var(--danger);
 }
 
 /* Dialogs (confirmations, small forms): a card over a dimmed page. */
 dialog {
 	border: 1px solid var(--line);
-	border-radius: var(--radius);
+	border-radius: var(--radius-lg);
+	box-shadow: 0 16px 48px var(--shadow);
 	padding: var(--space-4);
 	max-width: min(24rem, 90vw);
 	margin: auto; /* centred, whatever page spacing applies to its place */
