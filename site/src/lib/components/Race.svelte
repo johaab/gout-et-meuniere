@@ -344,7 +344,7 @@
 		width: var(--w);
 		aspect-ratio: 2; /* stretched wider than the drawing */
 		height: auto;
-		animation: land 0.8s calc(var(--arrive) + 0.4s) cubic-bezier(0.3, 1.4, 0.6, 1) both;
+		animation: land 0.8s calc(var(--arrive) + 0.4s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
 	}
 	/* The other half of the crown, on the far side of the head: behind the fish, a little
 	   lower. */
