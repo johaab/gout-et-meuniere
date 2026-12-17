@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Address from '#lib/components/Address.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import { enhance } from '$app/forms';
@@ -11,7 +10,6 @@
 	import EditLink from '#lib/components/EditLink.svelte';
 	import GuestInvites from '#lib/components/GuestInvites.svelte';
 	import Alert from '#lib/components/ui/Alert.svelte';
-	import Badge from '#lib/components/ui/Badge.svelte';
 	import Facts from '#lib/components/ui/Facts.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
@@ -123,25 +121,16 @@
 {/snippet}
 
 <main class="page">
-	<PageHeader
-		title={v.restaurant.name}
-		href={v.result ? `/restaurants/${v.restaurant.id}` : undefined}
-	>
+	<PageHeader title={v.restaurant.name} href="/restaurants/{v.restaurant.id}">
 		{#snippet actions()}{@render pageActions(false)}{/snippet}
-		{#if v.result}
-			<!-- Finished: one quiet line, the verdict below says it is over. -->
-			<Facts
-				facts={[
-					{ text: formatDate(v.date) },
-					!!v.restaurant.address && { text: v.restaurant.address.split('\n').join(', ') },
-					{ text: `Créée par ${v.creator}` }
-				]}
-			/>
-		{:else}
-			<p>{formatDate(v.date)}</p>
-			<p class="hint">Créée par {v.creator}</p>
-			<StatusBadge status={v.status} />
-		{/if}
+		<Facts
+			facts={[
+				{ text: formatDate(v.date) },
+				!!v.restaurant.address && { text: v.restaurant.address.split('\n').join(', ') },
+				{ text: `Créée par ${v.creator}` }
+			]}
+		/>
+		{#if !v.result}<StatusBadge status={v.status} />{/if}
 	</PageHeader>
 
 	{#if v.result?.destiny}
@@ -227,72 +216,55 @@
 			</Card>
 		</section>
 	{:else}
-		<div class="columns">
-			<div class="column">
-				<section>
-					<h2>Le menu</h2>
-					<Card as="dl">
-						{#each menu as [label, value] (label)}
-							<dt>{label}</dt>
-							<dd>{value}</dd>
+		<!-- Drafts: no avis yet, « Ouvrir aux avis » above says what comes next. -->
+		{#if v.status !== 'draft'}
+			<section class="lean">
+				<h2>Avis</h2>
+				{#if people.length}
+					<Card as="ul" class="people">
+						{#each people as { key, rating: r, nickname } (key)}
+							<li>
+								{#if r?.mine}
+									<span><strong>Toi</strong></span>
+									<span class="hint">
+										{formatScore(r.average!)} sur 5 · Y retourner&nbsp;: {wouldReturnLabels[
+											r.wouldReturn!
+										]}
+									</span>
+								{:else}
+									<span>{nickname}</span>
+									<span class="hint">{r ? 'avis donné' : 'en attente'}</span>
+								{/if}
+							</li>
 						{/each}
 					</Card>
-				</section>
-
-				{#if data.guests}
-					<GuestInvites
-						invited={data.guests.invited}
-						known={data.guests.known}
-						link={form && 'link' in form ? form.link : undefined}
-						error={form && 'guestError' in form ? form.guestError : undefined}
-					/>
+					<p class="hint">{filled}</p>
+				{:else}
+					<EmptyState>Aucun avis pour l’instant.</EmptyState>
 				{/if}
-			</div>
+			</section>
+		{/if}
 
-			<div class="column">
-				<section>
-					<h2>Le restaurant</h2>
-					<Card href="/restaurants/{v.restaurant.id}">
-						<strong>{v.restaurant.name}</strong>
-						{#if v.restaurant.address}<Address address={v.restaurant.address} muted />{/if}
-					</Card>
-				</section>
+		<section class="lean">
+			<h2>Le menu</h2>
+			<Card as="dl">
+				{#each menu as [label, value] (label)}
+					<dt>{label}</dt>
+					<dd>{value}</dd>
+				{/each}
+			</Card>
+		</section>
 
-				<section>
-					<h2>Avis</h2>
-					{#if people.length}
-						<CardList items={people} key={(p) => p.key}>
-							{#snippet card({ rating: r, nickname })}
-								{#if r?.mine}
-									<Card href={v.status === 'open' ? `/visits/${v.id}/rating` : undefined}>
-										<strong>Mon avis</strong>
-										<span>
-											Moyenne {formatScore(r.average!)} sur 5 · Y retourner : {wouldReturnLabels[
-												r.wouldReturn!
-											]}
-										</span>
-										{#if v.status === 'open'}<Badge tone="accent">Modifiable</Badge>{/if}
-									</Card>
-								{:else if r}
-									<Card>{nickname}</Card>
-								{:else}
-									<Card class="waiting">{nickname} <span class="hint">en attente</span></Card>
-								{/if}
-							{/snippet}
-						</CardList>
-					{:else if v.status === 'draft'}
-						<EmptyState>Les avis seront possibles une fois la visite ouverte.</EmptyState>
-					{:else}
-						<EmptyState>Aucun avis pour l’instant.</EmptyState>
-					{/if}
-					{#if v.ratings.length || v.expected}
-						<p class="hint">
-							{filled}
-						</p>
-					{/if}
-				</section>
+		{#if data.guests}
+			<div class="lean">
+				<GuestInvites
+					invited={data.guests.invited}
+					known={data.guests.known}
+					link={form && 'link' in form ? form.link : undefined}
+					error={form && 'guestError' in form ? form.guestError : undefined}
+				/>
 			</div>
-		</div>
+		{/if}
 	{/if}
 	<ActionBar quiet={v.status === 'closed'}>
 		{@render pageActions(true)}
@@ -372,8 +344,26 @@
 	}
 	.verdict,
 	.comments,
-	.closed-menu {
+	.closed-menu,
+	.lean {
 		max-width: 40rem;
+	}
+	/* Who rated: one compact list, name left, state right. */
+	.lean :global(.people) {
+		margin: 0;
+		padding: var(--space-1) 1.25rem;
+		list-style: none;
+		gap: 0;
+	}
+	.lean :global(.people li) {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0 var(--space-2);
+		padding-block: var(--space-2);
+	}
+	.lean :global(.people li + li) {
+		border-top: 1px solid var(--line);
 	}
 	blockquote {
 		margin: 0;
@@ -386,15 +376,7 @@
 		gap: var(--space-2) var(--space-3);
 		margin: 0;
 	}
-	.column {
-		display: grid;
-		gap: var(--space-5);
-	}
 	dt {
-		color: var(--muted);
-	}
-	section :global(.waiting) {
-		border-style: dashed;
 		color: var(--muted);
 	}
 	dd {
