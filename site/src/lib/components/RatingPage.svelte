@@ -147,8 +147,8 @@
 		{#if errorCount}
 			<p class="alert" role="alert">
 				{errorCount === 1
-					? 'Une réponse manque, elle est marquée en rouge.'
-					: `${errorCount} réponses manquent, elles sont marquées en rouge.`}
+					? 'Une réponse manquante, elle est marquée en rouge.'
+					: `${errorCount} réponses manquantes, elles sont marquées en rouge.`}
 			</p>
 		{/if}
 		<form
