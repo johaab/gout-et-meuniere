@@ -98,6 +98,7 @@
 		</div>
 	</section>
 
+	<!-- Both questions are ordered scales: their answers stack on one thin line, a ladder. -->
 	<section>
 		<h2>Le verdict</h2>
 		<fieldset
@@ -106,7 +107,7 @@
 			aria-describedby={errors.wouldReturn ? `${uid}-return` : undefined}
 		>
 			<legend>Est-ce que tu y retournerais pour des filets de perche&nbsp;?</legend>
-			<div class="actions">
+			<div class="rungs">
 				{#each wouldReturnAnswers as a (a)}
 					<label class="inline">
 						<input
@@ -125,27 +126,28 @@
 				</span>{/if}
 		</fieldset>
 
-		<!-- The answers go from the saddest to the most glorious end: a ladder. -->
 		<fieldset
-			class="group ladder"
+			class="group"
 			data-invalid={errors.destinyId ? '' : undefined}
 			aria-describedby={errors.destinyId ? `${uid}-destiny` : undefined}
 		>
 			<legend>
 				À l’issue de cette dégustation, estimes-tu que ces perches ont accompli leur destinée&nbsp;?
 			</legend>
-			{#each destinyAnswers as answer (answer.id)}
-				<label class="inline">
-					<input
-						type="radio"
-						name="destinyId"
-						value={answer.id}
-						checked={values.destinyId === String(answer.id)}
-						required
-					/>
-					{answer.label}
-				</label>
-			{/each}
+			<div class="rungs">
+				{#each destinyAnswers as answer (answer.id)}
+					<label class="inline">
+						<input
+							type="radio"
+							name="destinyId"
+							value={answer.id}
+							checked={values.destinyId === String(answer.id)}
+							required
+						/>
+						{answer.label}
+					</label>
+				{/each}
+			</div>
 			{#if errors.destinyId}<span id="{uid}-destiny" class="error">{errors.destinyId}</span>{/if}
 		</fieldset>
 	</section>
@@ -182,17 +184,23 @@
 	section {
 		gap: var(--space-4);
 	}
-	/* The destiny answers, saddest to most glorious, hang on one thin rope. */
-	.ladder label {
+	/* The verdict's answers, in order, hang on one thin rope from the first circle to the last,
+	   behind the circles (their fill hides it), whatever the answers' heights. */
+	.rungs {
 		position: relative;
+		display: grid;
+		gap: var(--space-1); /* as between the options of any choice group */
 	}
-	.ladder label + label::before {
+	.rungs::before {
 		content: '';
 		position: absolute;
 		left: calc(0.75rem - 0.5px);
-		bottom: calc(50% + 0.75rem);
-		height: calc(100% - 1.5rem);
+		top: calc(var(--tap) / 2);
+		bottom: calc(var(--tap) / 2);
 		border-left: 1px solid var(--line);
+	}
+	.rungs label {
+		position: relative; /* above the rope */
 	}
 	.stepper {
 		display: flex;

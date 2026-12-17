@@ -49,7 +49,7 @@ export const starterLabels: Record<(typeof starters)[number], string> = {
 };
 export const wouldReturnLabels: Record<(typeof wouldReturnAnswers)[number], string> = {
 	yes: 'Oui',
-	maybe: 'Peut-être',
+	maybe: 'Mouais',
 	no: 'Non'
 };
 // What MEMBER_EMAILS still needs for a member.
