@@ -48,13 +48,13 @@
 		<FishPlate
 			name="perch"
 			ratio={perch.ratio}
-			sizes="(min-width: 48rem) 64rem, 150vw"
+			sizes="(min-width: 48rem) 64rem, 100vw"
 			class="bw"
 		/>
 		<FishPlate
 			name="perch"
 			ratio={perch.ratio}
-			sizes="(min-width: 48rem) 64rem, 150vw"
+			sizes="(min-width: 48rem) 64rem, 100vw"
 			class="colour"
 		/>
 	</div>
@@ -222,15 +222,14 @@
 		color: var(--muted);
 	}
 
-	/* Phones: a bigger fish, head in view, the tail leaving the screen. */
+	/* Phones: the fish spans the screen's width. */
 	@media (max-width: 47.99rem) {
 		.home {
 			padding-top: var(--space-4);
 		}
 		.fish {
-			width: 150vw;
-			justify-self: end; /* head in view, the tail leaves the screen on the left */
-			margin-right: calc(-1 * var(--space-3));
+			width: calc(100% + 2 * var(--space-3)); /* the whole fish, edge to edge */
+			margin-inline: calc(-1 * var(--space-3));
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
