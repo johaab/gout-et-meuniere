@@ -94,7 +94,7 @@
 		<div class="fishes">
 			{#each fishes as f (f.name)}
 				<figure>
-					<FishPlate name={f.name} ratio={f.ratio} sizes="12rem" />
+					<FishPlate name={f.name} ratio={f.ratio} sizes="12rem" framed />
 					<figcaption class="hint">{f.name}</figcaption>
 				</figure>
 			{/each}
@@ -115,9 +115,6 @@
 		margin: 0;
 		display: grid;
 		gap: var(--space-1);
-	}
-	.fishes :global(img) {
-		width: 100%;
-		height: auto;
+		justify-items: center;
 	}
 </style>
