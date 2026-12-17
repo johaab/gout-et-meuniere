@@ -10,7 +10,12 @@ export async function getVisit(id: string) {
 		with: {
 			restaurant: true,
 			creator: { columns: { nickname: true } },
-			ratings: { with: { member: { columns: { nickname: true, kind: true } } } },
+			ratings: {
+				with: {
+					member: { columns: { nickname: true, kind: true } },
+					destiny: { columns: { position: true, label: true } }
+				}
+			},
 			attendees: { columns: { memberId: true }, with: { member: { columns: { nickname: true } } } },
 			guests: { columns: { memberId: true }, with: { member: { columns: { nickname: true } } } }
 		}

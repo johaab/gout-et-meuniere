@@ -9,7 +9,9 @@ import { displayName, expectedRatings } from '#lib/labels.js';
 import { findOrCreateGuest, listGuests, removeInvite, renewInvite } from '#lib/server/guests.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
-import { ratingAverage } from '#lib/scores.js';
+import { ratingAverage, visitResult } from '#lib/scores.js';
+import { verdict } from '#lib/ranking.js';
+import { race } from '#lib/server/rankings.js';
 
 // A draft by its manager, or any visit without ratings by an admin.
 const canDelete = (v: Awaited<ReturnType<typeof getVisit>>, locals: App.Locals) =>
@@ -23,6 +25,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const v = await getVisit(params.id);
 	assertVisible(v, locals);
 	const me = currentMember(locals).id;
+	const closed = v.status === 'closed' && v.ratings.length > 0;
+	const mine = v.ratings.find((r) => r.memberId === me);
+	const rank = closed ? (await race()).find((r) => r.id === v.restaurant.id)?.rank : undefined;
 	const invited = v.guests.map((g) => ({
 		id: g.memberId,
 		nickname: g.member.nickname!, // guests always have one
@@ -65,6 +70,23 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 				)
 				.sort((a, b) => Number(b.mine) - Number(a.mine)),
 			expected: expectedRatings(v),
+			// Revealed once the visit is closed: the ratings are blind until then.
+			result: closed
+				? {
+						...visitResult(v.ratings),
+						count: v.ratings.length,
+						rank,
+						destiny: verdict(v.ratings.map((r) => r.destiny))?.label,
+						mine: mine && { average: ratingAverage(mine), wouldReturn: mine.wouldReturn },
+						comments: v.ratings
+							.filter((r) => r.comment?.trim())
+							.map((r) => ({
+								id: r.id,
+								nickname: displayName(r.member.nickname, r.member.kind),
+								text: r.comment!.trim()
+							}))
+					}
+				: null,
 			// Attendees and guests who haven't rated yet
 			waiting: [
 				...v.attendees

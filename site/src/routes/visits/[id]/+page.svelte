@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Address from '#lib/components/Address.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import { enhance } from '$app/forms';
@@ -11,7 +10,7 @@
 	import EditLink from '#lib/components/EditLink.svelte';
 	import GuestInvites from '#lib/components/GuestInvites.svelte';
 	import Alert from '#lib/components/ui/Alert.svelte';
-	import Badge from '#lib/components/ui/Badge.svelte';
+	import Facts from '#lib/components/ui/Facts.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import CardList from '#lib/components/ui/CardList.svelte';
@@ -28,12 +27,40 @@
 		formatDate,
 		ratingCount,
 		starterLabels,
-		wouldReturnLabels
+		wouldReturnLabels,
+		scoreLabels,
+		scoreWords
 	} from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	let v = $derived(data.visit);
+	// "Oui, 3 avis sur 5", ties together: "Mouais ou Non, 2 avis sur 4 chacun".
+	function majority(counts: Record<keyof typeof wouldReturnLabels, number>) {
+		const total = counts.yes + counts.maybe + counts.no;
+		const top = Math.max(counts.yes, counts.maybe, counts.no);
+		const answers = (['yes', 'maybe', 'no'] as const).filter((a) => counts[a] === top);
+		const names = answers.map((a) => wouldReturnLabels[a]).join(' ou ');
+		return `${names}, ${top} avis sur ${total}${answers.length > 1 ? ' chacun' : ''}`;
+	}
+	// Unknown rows read « Non renseigné », and are left out once the visit is over.
+	const unset = 'Non renseigné';
+	let menu = $derived(
+		(
+			[
+				['Prix', v.priceChf === null ? unset : `CHF ${v.priceChf}`],
+				[
+					'Origine des perches',
+					v.perchOrigin ? countryName(v.perchOrigin) : v.result ? unset : 'On ne sait pas'
+				],
+				['Préparation', describe(v.preparation, preparationLabels, v.preparationOther)],
+				['Sauce sur les filets', describe(v.fishSauce, fishSauceLabels, v.fishSauceOther)],
+				['Sauces à part', describe(v.dipSauces, dipSauceLabels, v.dipSaucesOther)],
+				['Accompagnements', describe(v.sides, sideLabels, v.sidesOther)],
+				['Entrée', describe(v.starter, starterLabels, v.starterOther)]
+			] as const
+		).filter(([, value]) => v.status !== 'closed' || value !== unset)
+	);
 	let filled = $derived(ratingCount(v.ratings.length, v.expected));
 	let myRating = $derived(v.ratings.some((r) => r.mine));
 	// Ratings first, then the attendees still expected.
@@ -94,12 +121,21 @@
 {/snippet}
 
 <main class="page">
-	<PageHeader title={v.restaurant.name}>
+	<PageHeader title={v.restaurant.name} href="/restaurants/{v.restaurant.id}">
 		{#snippet actions()}{@render pageActions(false)}{/snippet}
-		<p>{formatDate(v.date)}</p>
-		<StatusBadge status={v.status} />
-		<p class="hint">Créée par {v.creator}</p>
+		<Facts
+			facts={[
+				{ text: formatDate(v.date) },
+				!!v.restaurant.address && { text: v.restaurant.address.split('\n').join(', ') },
+				{ text: `Créée par ${v.creator}` }
+			]}
+		/>
+		{#if !v.result}<StatusBadge status={v.status} />{/if}
 	</PageHeader>
+
+	{#if v.result?.destiny}
+		<p class="destiny"><span>Destinée&nbsp;:</span> {v.result.destiny}</p>
+	{/if}
 
 	{#if saved}
 		<Card as="p" role="status">
@@ -121,89 +157,217 @@
 	</div>
 	{#if form && 'error' in form}<Alert>{form.error}</Alert>{/if}
 
-	<div class="columns">
-		<div class="column">
-			<section>
-				<h2>Le menu</h2>
-				<Card as="dl">
-					<dt>Prix</dt>
-					<dd>{v.priceChf === null ? 'Non renseigné' : `CHF ${v.priceChf}`}</dd>
-					<dt>Origine des perches</dt>
-					<dd>{v.perchOrigin ? countryName(v.perchOrigin) : 'On ne sait pas'}</dd>
-					<dt>Préparation</dt>
-					<dd>{describe(v.preparation, preparationLabels, v.preparationOther)}</dd>
-					<dt>Sauce sur les filets</dt>
-					<dd>{describe(v.fishSauce, fishSauceLabels, v.fishSauceOther)}</dd>
-					<dt>Sauces à part</dt>
-					<dd>{describe(v.dipSauces, dipSauceLabels, v.dipSaucesOther)}</dd>
-					<dt>Accompagnements</dt>
-					<dd>{describe(v.sides, sideLabels, v.sidesOther)}</dd>
-					<dt>Entrée</dt>
-					<dd>{describe(v.starter, starterLabels, v.starterOther)}</dd>
-				</Card>
+	{#if v.result}
+		{@const r = v.result}
+		<section class="verdict">
+			<h2>Le verdict</h2>
+			<Card>
+				<p class="overall">
+					<strong>{formatScore(r.score)}</strong> sur 5 · {scoreWords[Math.round(r.score) - 1]}
+				</p>
+				<p class="hint">
+					{r.count} avis
+					{#if r.rank}
+						·
+						<a class="restaurant-link" href="/rankings">
+							{r.rank === 1 ? '1er' : `${r.rank}e`} au Perchomètre
+						</a>
+					{/if}
+				</p>
+				<dl class="criteria">
+					{#each r.criteria as c (c.key)}
+						<div class="criterion">
+							<dt>{scoreLabels[c.key].label}</dt>
+							<dd class="bar" style:--share={c.average / 5} aria-hidden="true"></dd>
+							<dd class="value">{formatScore(c.average)}</dd>
+						</div>
+					{/each}
+				</dl>
+				<p class="return">Y retourner&nbsp;: {majority(r.wouldReturn)}</p>
+				{#if r.mine}
+					<p class="hint">
+						Ta note&nbsp;: {formatScore(r.mine.average)} · Y retourner&nbsp;: {wouldReturnLabels[
+							r.mine.wouldReturn
+						]}
+					</p>
+				{/if}
+			</Card>
+		</section>
+		{#if r.comments.length}
+			<section class="comments">
+				<h2>Commentaires</h2>
+				<CardList items={r.comments} key={(c) => c.id}>
+					{#snippet card(c)}
+						<Card>
+							<blockquote>{c.text}</blockquote>
+							<span class="hint">{c.nickname}</span>
+						</Card>
+					{/snippet}
+				</CardList>
 			</section>
+		{/if}
+		<section class="closed-menu">
+			<h2>Le menu</h2>
+			<Card as="dl">
+				{#each menu as [label, value] (label)}
+					<dt>{label}</dt>
+					<dd>{value}</dd>
+				{/each}
+			</Card>
+		</section>
+	{:else}
+		<!-- Drafts: no avis yet, « Ouvrir aux avis » above says what comes next. -->
+		{#if v.status !== 'draft'}
+			<section class="lean">
+				<h2>Avis</h2>
+				{#if people.length}
+					<Card as="ul" class="people">
+						{#each people as { key, rating: r, nickname } (key)}
+							<li>
+								{#if r?.mine}
+									<span><strong>Toi</strong></span>
+									<span class="hint">
+										{formatScore(r.average!)} sur 5 · Y retourner&nbsp;: {wouldReturnLabels[
+											r.wouldReturn!
+										]}
+									</span>
+								{:else}
+									<span>{nickname}</span>
+									<span class="hint">{r ? 'avis donné' : 'en attente'}</span>
+								{/if}
+							</li>
+						{/each}
+					</Card>
+					<p class="hint">{filled}</p>
+				{:else}
+					<EmptyState>Aucun avis pour l’instant.</EmptyState>
+				{/if}
+			</section>
+		{/if}
 
-			{#if data.guests}
+		<section class="lean">
+			<h2>Le menu</h2>
+			<Card as="dl">
+				{#each menu as [label, value] (label)}
+					<dt>{label}</dt>
+					<dd>{value}</dd>
+				{/each}
+			</Card>
+		</section>
+
+		{#if data.guests}
+			<div class="lean">
 				<GuestInvites
 					invited={data.guests.invited}
 					known={data.guests.known}
 					link={form && 'link' in form ? form.link : undefined}
 					error={form && 'guestError' in form ? form.guestError : undefined}
 				/>
-			{/if}
-		</div>
-
-		<div class="column">
-			<section>
-				<h2>Le restaurant</h2>
-				<Card href="/restaurants/{v.restaurant.id}">
-					<strong>{v.restaurant.name}</strong>
-					{#if v.restaurant.address}<Address address={v.restaurant.address} muted />{/if}
-				</Card>
-			</section>
-
-			<section>
-				<h2>Avis</h2>
-				{#if people.length}
-					<CardList items={people} key={(p) => p.key}>
-						{#snippet card({ rating: r, nickname })}
-							{#if r?.mine}
-								<Card href={v.status === 'open' ? `/visits/${v.id}/rating` : undefined}>
-									<strong>Mon avis</strong>
-									<span>
-										Moyenne {formatScore(r.average!)} sur 5 · Y retourner : {wouldReturnLabels[
-											r.wouldReturn!
-										]}
-									</span>
-									{#if v.status === 'open'}<Badge tone="accent">Modifiable</Badge>{/if}
-								</Card>
-							{:else if r}
-								<Card>{nickname}</Card>
-							{:else}
-								<Card class="waiting">{nickname} <span class="hint">en attente</span></Card>
-							{/if}
-						{/snippet}
-					</CardList>
-				{:else if v.status === 'draft'}
-					<EmptyState>Les avis seront possibles une fois la visite ouverte.</EmptyState>
-				{:else}
-					<EmptyState>Aucun avis pour l’instant.</EmptyState>
-				{/if}
-				{#if v.ratings.length || v.expected}
-					<p class="hint">
-						{filled}
-					</p>
-				{/if}
-			</section>
-		</div>
-	</div>
-	<ActionBar>
+			</div>
+		{/if}
+	{/if}
+	<ActionBar quiet={v.status === 'closed'}>
 		{@render pageActions(true)}
 		{#if data.canRate && !myRating}{@render rate()}{/if}
 	</ActionBar>
 </main>
 
 <style>
+	:global(.restaurant-link) {
+		color: var(--accent);
+		font-weight: 500;
+	}
+	.overall {
+		color: var(--muted);
+	}
+	.overall strong {
+		font-size: var(--text-2xl);
+		line-height: 1;
+		color: var(--ink);
+	}
+	.destiny {
+		font-size: var(--text-lg);
+		font-weight: 600;
+	}
+	.destiny span {
+		color: var(--muted);
+		font-weight: 400;
+	}
+	/* Label, gauge, value; on phones the gauge gets its own full-width row. */
+	.criteria {
+		display: grid;
+		grid-template-columns: max-content 1fr 3ch;
+		gap: var(--space-2) var(--space-3);
+		margin-block: var(--space-2);
+	}
+	.criterion {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+		align-items: center;
+	}
+	.criteria dd {
+		margin: 0;
+	}
+	.criteria .value {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+	.bar {
+		height: 0.375rem;
+		border-radius: 1rem;
+		background: linear-gradient(
+			to right,
+			var(--accent) calc(var(--share) * 100%),
+			var(--line-strong) 0
+		);
+	}
+	@media (max-width: 30rem) {
+		.criteria {
+			grid-template-columns: 1fr 3ch;
+			row-gap: var(--space-3);
+		}
+		.criterion {
+			row-gap: var(--space-1);
+		}
+		.criterion .bar {
+			grid-row: 2;
+			grid-column: 1 / -1;
+		}
+	}
+	.return {
+		padding-top: var(--space-2);
+		border-top: 1px solid var(--line);
+	}
+	.comments :global(ul.cards) {
+		grid-template-columns: 1fr; /* one column, read top to bottom */
+	}
+	.verdict,
+	.comments,
+	.closed-menu,
+	.lean {
+		max-width: 40rem;
+	}
+	/* Who rated: one compact list, name left, state right. */
+	.lean :global(.people) {
+		margin: 0;
+		padding: var(--space-1) 1.25rem;
+		list-style: none;
+		gap: 0;
+	}
+	.lean :global(.people li) {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0 var(--space-2);
+		padding-block: var(--space-2);
+	}
+	.lean :global(.people li + li) {
+		border-top: 1px solid var(--line);
+	}
+	blockquote {
+		margin: 0;
+	}
 	:global(.button.rate) {
 		white-space: nowrap;
 	}
@@ -212,15 +376,7 @@
 		gap: var(--space-2) var(--space-3);
 		margin: 0;
 	}
-	.column {
-		display: grid;
-		gap: var(--space-5);
-	}
 	dt {
-		color: var(--muted);
-	}
-	section :global(.waiting) {
-		border-style: dashed;
 		color: var(--muted);
 	}
 	dd {

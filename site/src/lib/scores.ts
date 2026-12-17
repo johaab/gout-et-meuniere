@@ -39,3 +39,17 @@ export function ratingScore(r: Scores) {
 
 /** The score shown for one avis, one decimal. */
 export const ratingAverage = (r: Scores) => round1(ratingScore(r));
+
+const criteria = ['fish', 'fries', 'sides', 'quantity', 'value', 'service'] as const;
+
+/** A closed visit's result: overall score, each criterion's average, the would return split. */
+export function visitResult(ratings: (Scores & { wouldReturn: 'yes' | 'maybe' | 'no' })[]) {
+	const count = (a: string) => ratings.filter((r) => r.wouldReturn === a).length;
+	return {
+		score: round1(ratings.reduce((a, r) => a + ratingScore(r), 0) / ratings.length),
+		criteria: criteria
+			.map((key) => ({ key, average: average(ratings.map((r) => r[key])) }))
+			.filter((c) => c.average > 0), // fries only when scored
+		wouldReturn: { yes: count('yes'), maybe: count('maybe'), no: count('no') }
+	};
+}

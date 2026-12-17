@@ -69,7 +69,7 @@ export const scoreLabels = {
 } as const;
 
 // A score with a decimal point: 3.6.
-export const formatScore = (n: number) => String(n);
+export const formatScore = (n: number) => n.toFixed(1);
 
 // Score words, 1 to 5.
 export const scoreWords = [

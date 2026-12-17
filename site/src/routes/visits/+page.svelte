@@ -6,7 +6,7 @@
 	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import type { VisitStatus } from '#lib/enums.js';
-	import { formatDate, ratingCount } from '#lib/labels.js';
+	import { formatDate, formatScore, ratingCount } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -30,11 +30,14 @@
 			<h2>{section.title}</h2>
 			<CardList items={visits} key={(v) => v.id} empty={section.empty}>
 				{#snippet card(v)}
-					<Card class={v.status === 'closed' ? 'closed' : undefined} href="/visits/{v.id}">
+					<Card href="/visits/{v.id}">
 						<strong>{v.restaurant}</strong>
 						<span class="hint">{formatDate(v.date)}</span>
 						<span class="hint">
-							{ratingCount(v.ratings, v.expected)}{v.ratedByMe ? ' · dont le tien' : ''}
+							{v.score !== null ? `${formatScore(v.score)} sur 5 · ` : ''}{ratingCount(
+								v.ratings,
+								v.expected
+							)}{v.ratedByMe ? ' · dont le tien' : ''}
 						</span>
 						{#if v.canRate && !v.ratedByMe}
 							<Badge tone="accent">Avis attendu</Badge>
@@ -53,14 +56,3 @@
 		/>
 	</ActionBar>
 </main>
-
-<style>
-	/* Finished visits: still reachable, visually in the background. */
-	section :global(.closed) {
-		opacity: 0.75;
-		filter: grayscale(1);
-	}
-	section :global(.closed:hover) {
-		opacity: 0.8;
-	}
-</style>
