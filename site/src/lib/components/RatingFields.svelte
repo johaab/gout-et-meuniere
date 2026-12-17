@@ -44,7 +44,7 @@
 	<section>
 		<h2>Les indiscutables</h2>
 		<label>
-			<span>Nombre de filets dans l’assiette</span>
+			<span class={errors.filletCount && 'invalid'}>Nombre de filets dans l’assiette</span>
 			<!-- A stepper: no keypad to open at the table. -->
 			<span class="stepper">
 				{#if !readonly}<button
@@ -201,6 +201,11 @@
 	}
 	.rungs label {
 		position: relative; /* above the rope */
+		padding-block: var(--space-1); /* answers on two lines breathe like the others */
+	}
+	/* Like a choice group's question: red when the answer is missing. */
+	.invalid {
+		color: var(--danger);
 	}
 	.stepper {
 		display: flex;
@@ -210,5 +215,11 @@
 	.stepper input {
 		width: 5rem;
 		text-align: center;
+		appearance: textfield; /* the − and + buttons replace the browser's arrows */
+	}
+	.stepper input::-webkit-inner-spin-button,
+	.stepper input::-webkit-outer-spin-button {
+		appearance: none;
+		margin: 0;
 	}
 </style>

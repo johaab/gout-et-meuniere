@@ -415,8 +415,7 @@ fieldset:disabled label {
 /* Page-level message (not tied to one field): a box, so it can't be missed. */
 .alert {
 	padding: var(--space-3);
-	border: 1px solid var(--danger);
-	border-left-width: 4px;
+	border: 1px solid var(--danger); /* even on all sides: the tint already sets it apart */
 	border-radius: var(--radius);
 	background: color-mix(in srgb, var(--danger) 6%, var(--bg)); /* cream with a hint of red */
 	color: var(--danger);
