@@ -22,7 +22,7 @@
 
 	const uid = $props.id();
 
-	// The fillet count: typed, or stepped with − and +, between 1 and 30 (empty = not counted).
+	// The fillet count, counted when the plate arrives: typed, or stepped with − and +, 1 to 30.
 	let fillets = $derived<number | null>(values.filletCount ? Number(values.filletCount) : null);
 	function step(by: number, button: HTMLButtonElement) {
 		fillets = Math.min(30, Math.max(1, (fillets ?? (by > 0 ? 0 : 1)) + by));
@@ -36,13 +36,49 @@
 </script>
 
 <!-- A disabled fieldset disables every control inside it. Three steps, the required ones
-     first: the scores, the verdict, then the optional extras. -->
+     first: the fillet count and the scores, the verdict, then the optional comment. -->
 <fieldset class="fields" disabled={readonly}>
 	<section>
 		<header class="section-header">
 			<h2>Les notes</h2>
 			<p class="hint">Plus il y a de poissons, meilleur c’était</p>
 		</header>
+		<label>
+			<span>Nombre de filets dans l’assiette</span>
+			<!-- A stepper: no keypad to open at the table. -->
+			<span class="stepper">
+				{#if !readonly}<button
+						type="button"
+						class="icon-button"
+						aria-label="Un filet de moins"
+						onclick={(e) => step(-1, e.currentTarget)}
+					>
+						<Icon name="minus" />
+					</button>{/if}
+				<input
+					name="filletCount"
+					aria-invalid={errors.filletCount ? 'true' : undefined}
+					aria-describedby={errors.filletCount ? `${uid}-fillets` : undefined}
+					type="number"
+					min="1"
+					max="30"
+					inputmode="numeric"
+					required
+					bind:value={fillets}
+				/>
+				{#if !readonly}<button
+						type="button"
+						class="icon-button"
+						aria-label="Un filet de plus"
+						onclick={(e) => step(1, e.currentTarget)}
+					>
+						<Icon name="plus" />
+					</button>{/if}
+			</span>
+			{#if errors.filletCount}<span id="{uid}-fillets" class="error">
+					{errors.filletCount}
+				</span>{/if}
+		</label>
 		<div class="scores">
 			{#each scores as key (key)}
 				<ScorePicker
@@ -111,41 +147,6 @@
 
 	<section>
 		<h2>Pour finir</h2>
-		<label>
-			<span>Nombre de filets dans l’assiette&nbsp;<span class="hint">facultatif</span></span>
-			<!-- A stepper: no keypad to open at the table. -->
-			<span class="stepper">
-				{#if !readonly}<button
-						type="button"
-						class="icon-button"
-						aria-label="Un filet de moins"
-						onclick={(e) => step(-1, e.currentTarget)}
-					>
-						<Icon name="minus" />
-					</button>{/if}
-				<input
-					name="filletCount"
-					aria-invalid={errors.filletCount ? 'true' : undefined}
-					aria-describedby={errors.filletCount ? `${uid}-fillets` : undefined}
-					type="number"
-					min="1"
-					max="30"
-					inputmode="numeric"
-					bind:value={fillets}
-				/>
-				{#if !readonly}<button
-						type="button"
-						class="icon-button"
-						aria-label="Un filet de plus"
-						onclick={(e) => step(1, e.currentTarget)}
-					>
-						<Icon name="plus" />
-					</button>{/if}
-			</span>
-			{#if errors.filletCount}<span id="{uid}-fillets" class="error">
-					{errors.filletCount}
-				</span>{/if}
-		</label>
 
 		<TextArea
 			name="comment"

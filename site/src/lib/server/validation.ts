@@ -140,9 +140,10 @@ export const ratingSchema = z.object({
 	quantity: score,
 	value: score,
 	service: score,
-	filletCount: optional(
+	filletCount: z.preprocess(
+		(v) => (v === '' ? undefined : v), // an empty field reads as missing, not as 0
 		z.coerce
-			.number({ error: 'Nombre invalide.' })
+			.number({ error: 'Indique le nombre de filets.' })
 			.int('Nombre entier.')
 			.min(1, 'Au moins 1 filet.')
 			.max(30, 'Au plus 30 filets.')

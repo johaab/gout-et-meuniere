@@ -23,6 +23,7 @@
 <RatingPage
 	restaurant={data.visit.restaurant}
 	date={data.visit.date}
+	price={data.visit.price}
 	guest={data.guest}
 	blocked={data.visit.open ? undefined : 'Cette visite n’est pas ouverte aux avis.'}
 	values={form && 'values' in form ? form.values : data.values}

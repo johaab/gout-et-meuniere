@@ -21,6 +21,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		guest: guest.nickname!,
 		visit: {
 			date: v.date,
+			price: v.priceChf,
 			open: v.status === 'open',
 			friesApply: friesApply(v.sides),
 			restaurant: v.restaurant.name

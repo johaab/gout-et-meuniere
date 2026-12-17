@@ -41,10 +41,17 @@ describe('ratingSchema', () => {
 		quantity: '4',
 		value: '2',
 		service: '4',
+		filletCount: '8',
 		wouldReturn: 'maybe',
 		destinyId: '6'
 	};
 	it('accepts a complete rating', () => expect(ratingSchema.safeParse(rating).success).toBe(true));
+	it('wants the fillet count', () => {
+		expect(errors(ratingSchema.safeParse({ ...rating, filletCount: '' }))).toContain('filletCount');
+		expect(errors(ratingSchema.safeParse({ ...rating, filletCount: undefined }))).toContain(
+			'filletCount'
+		);
+	});
 	it('keeps scores between 1 and 5', () => {
 		expect(errors(ratingSchema.safeParse({ ...rating, fish: '6' }))).toContain('fish');
 		expect(errors(ratingSchema.safeParse({ ...rating, fish: '0' }))).toContain('fish');

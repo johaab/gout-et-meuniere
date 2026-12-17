@@ -10,6 +10,7 @@
 	let {
 		restaurant,
 		date,
+		price,
 		guest,
 		blocked,
 		notice,
@@ -21,6 +22,7 @@
 	}: {
 		restaurant: string;
 		date: string;
+		price?: number | null; // the menu's price, a reminder for the value score
 		guest?: string; // the guest's nickname: they rate under it, it can't be changed
 		blocked?: string; // why this person can't rate: replaces the form
 		notice?: Snippet; // message above the form
@@ -31,9 +33,10 @@
 		submit?: SubmitFunction;
 	} = $props();
 
-	// The answers a review needs: one score per criterion (fries only when served), whether
-	// you would go back, the destiny. Counted live for the progress on the save button.
+	// The answers a review needs: the fillet count, one score per criterion (fries only when
+	// served), whether you would go back, the destiny. Counted live for the progress on the save button.
 	let required = $derived([
+		'filletCount',
 		...Object.keys(scoreLabels).filter((k) => k !== 'fries' || friesApply),
 		'wouldReturn',
 		'destinyId'
@@ -70,15 +73,20 @@
 		});
 	}
 
+	const gapMessage = (n: string) =>
+		n === 'filletCount'
+			? 'Indique le nombre de filets.'
+			: n in scoreLabels
+				? 'Choisis une note.'
+				: 'Choisis une réponse.';
+
 	// Every missing answer is marked at once, in French, instead of the browser's one bubble.
 	const guard: SubmitFunction = (input) => {
 		const done = filled(input.formData);
 		const gaps = required.filter((n) => !done.includes(n));
 		if (gaps.length) {
 			input.cancel();
-			missing = Object.fromEntries(
-				gaps.map((n) => [n, n in scoreLabels ? 'Choisis une note.' : 'Choisis une réponse.'])
-			);
+			missing = Object.fromEntries(gaps.map((n) => [n, gapMessage(n)]));
 			showFirstError();
 			return;
 		}
@@ -105,6 +113,7 @@
 			<strong>{restaurant}</strong>
 			<span class="sep" aria-hidden="true">·</span>
 			<span>{formatDate(date)}</span>
+			{#if price != null}<span class="sep" aria-hidden="true">·</span><span>CHF {price}</span>{/if}
 		</p>
 		{#if guest}<p class="hint">En tant qu’invité, sous le surnom {guest}</p>{/if}
 	</header>
