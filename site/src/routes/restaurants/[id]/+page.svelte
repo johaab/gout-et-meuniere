@@ -3,6 +3,7 @@
 	import ListCount from '#lib/components/ListCount.svelte';
 	import RestaurantLinks from '#lib/components/RestaurantLinks.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
@@ -33,6 +34,9 @@
 			</div>
 		</div>
 	</PageHeader>
+	<div class="actions wide-only">
+		<Button href="/visits/new?restaurant={r.id}">Organiser une visite ici</Button>
+	</div>
 	{#if form?.error}<Alert>{form.error}</Alert>{/if}
 
 	<section>
@@ -53,6 +57,7 @@
 		{#if data.deletable}
 			<DeleteButton action="?/delete" label={r.name} text="Supprimer" />
 		{/if}
+		<Button href="/visits/new?restaurant={r.id}">Nouvelle visite</Button>
 	</ActionBar>
 </main>
 

@@ -4,6 +4,7 @@
 	import Card from '#lib/components/ui/Card.svelte';
 	import CardList from '#lib/components/ui/CardList.svelte';
 	import IconButton from '#lib/components/ui/IconButton.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import type { VisitStatus } from '#lib/enums.js';
 	import { formatDate, formatScore, ratingCount } from '#lib/labels.js';
@@ -20,7 +21,7 @@
 <main class="page">
 	<PageHeader title="Nos visites">
 		{#snippet actions()}
-			<IconButton icon="plus" href="/visits/new" label="Ajouter une visite" />
+			<Button href="/visits/new">Ajouter une visite</Button>
 		{/snippet}
 	</PageHeader>
 

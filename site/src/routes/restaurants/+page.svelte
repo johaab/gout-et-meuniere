@@ -17,7 +17,7 @@
 	<PageHeader title="Les restaurants">
 		{#snippet actions()}
 			{#if data.loggedIn}
-				<IconButton icon="plus" href="/restaurants/new" label="Ajouter un restaurant" />
+				<Button href="/restaurants/new">Ajouter un restaurant</Button>
 			{:else}
 				<Button href="/restaurants/suggest">Suggérer un restaurant</Button>
 			{/if}
