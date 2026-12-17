@@ -36,13 +36,11 @@
 </script>
 
 <!-- A disabled fieldset disables every control inside it. Three steps, the required ones
-     first: the fillet count and the scores, the verdict, then the optional comment. -->
+     first: the facts, the scores, the verdict, then the optional comment. -->
 <fieldset class="fields" disabled={readonly}>
+	<!-- Facts first: what can be counted, not a matter of taste. -->
 	<section>
-		<header class="section-header">
-			<h2>Les notes</h2>
-			<p class="hint">Plus il y a de poissons, meilleur c’était</p>
-		</header>
+		<h2>Les indiscutables</h2>
 		<label>
 			<span>Nombre de filets dans l’assiette</span>
 			<!-- A stepper: no keypad to open at the table. -->
@@ -79,6 +77,13 @@
 					{errors.filletCount}
 				</span>{/if}
 		</label>
+	</section>
+
+	<section>
+		<header class="section-header">
+			<h2>Les notes</h2>
+			<p class="hint">Plus il y a de poissons, meilleur c’était</p>
+		</header>
 		<div class="scores">
 			{#each scores as key (key)}
 				<ScorePicker
