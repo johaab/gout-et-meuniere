@@ -9,7 +9,7 @@ import { displayName, expectedRatings } from '#lib/labels.js';
 import { findOrCreateGuest, listGuests, removeInvite, renewInvite } from '#lib/server/guests.js';
 import type { Actions, PageServerLoad } from './$types';
 import { visitCrumbs } from '#lib/crumbs.js';
-import { ratingAverage } from '#lib/scores.js';
+import { ratingAverage, visitResult } from '#lib/scores.js';
 
 // A draft by its manager, or any visit without ratings by an admin.
 const canDelete = (v: Awaited<ReturnType<typeof getVisit>>, locals: App.Locals) =>
@@ -65,6 +65,20 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 				)
 				.sort((a, b) => Number(b.mine) - Number(a.mine)),
 			expected: expectedRatings(v),
+			// Revealed once the visit is closed: the ratings are blind until then.
+			result:
+				v.status === 'closed' && v.ratings.length
+					? {
+							...visitResult(v.ratings),
+							comments: v.ratings
+								.filter((r) => r.comment?.trim())
+								.map((r) => ({
+									id: r.id,
+									nickname: displayName(r.member.nickname, r.member.kind),
+									text: r.comment!.trim()
+								}))
+						}
+					: null,
 			// Attendees and guests who haven't rated yet
 			waiting: [
 				...v.attendees

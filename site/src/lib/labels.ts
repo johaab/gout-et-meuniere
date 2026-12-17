@@ -160,3 +160,6 @@ export const mapsUrl = (name: string, address: string) =>
 /** Public name of a member, before they picked a nickname. */
 export const displayName = (nickname: string | null, kind = 'member') =>
 	(nickname ?? 'Sans surnom') + (kind === 'guest' ? ' (invité)' : '');
+
+/** 1 → "1er", 2 → "2e". */
+export const ordinal = (n: number) => (n === 1 ? '1er' : `${n}e`);

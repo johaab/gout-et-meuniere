@@ -28,7 +28,8 @@
 		formatDate,
 		ratingCount,
 		starterLabels,
-		wouldReturnLabels
+		wouldReturnLabels,
+		scoreLabels
 	} from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
@@ -121,6 +122,42 @@
 	</div>
 	{#if form && 'error' in form}<Alert>{form.error}</Alert>{/if}
 
+	{#if v.result}
+		{@const r = v.result}
+		<section class="verdict">
+			<h2>Le verdict</h2>
+			<Card>
+				<p class="overall"><strong>{formatScore(r.score)}</strong> sur 5</p>
+				<dl class="criteria">
+					{#each r.criteria as c (c.key)}
+						<dt>{scoreLabels[c.key].label}</dt>
+						<dd>
+							<span class="bar" style:--share={c.average / 5}></span>
+							{formatScore(c.average)}
+						</dd>
+					{/each}
+				</dl>
+				<p>
+					Y retourner : {wouldReturnLabels.yes}
+					{r.wouldReturn.yes} · {wouldReturnLabels.maybe}
+					{r.wouldReturn.maybe} · {wouldReturnLabels.no}
+					{r.wouldReturn.no}
+				</p>
+			</Card>
+			{#if r.comments.length}
+				<h3>Commentaires</h3>
+				<CardList items={r.comments} key={(c) => c.id}>
+					{#snippet card(c)}
+						<Card>
+							<blockquote>{c.text}</blockquote>
+							<span class="hint">{c.nickname}</span>
+						</Card>
+					{/snippet}
+				</CardList>
+			{/if}
+		</section>
+	{/if}
+
 	<div class="columns">
 		<div class="column">
 			<section>
@@ -204,6 +241,40 @@
 </main>
 
 <style>
+	.overall {
+		color: var(--muted);
+	}
+	.overall strong {
+		font-size: var(--text-2xl);
+		line-height: 1;
+		color: var(--ink);
+	}
+	.verdict dl.criteria {
+		display: grid;
+		grid-template-columns: max-content minmax(5rem, 14rem);
+		justify-content: start;
+		gap: var(--space-1) var(--space-3);
+		align-items: center;
+	}
+	.criteria dd {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		margin: 0;
+		font-variant-numeric: tabular-nums;
+	}
+	.bar {
+		flex: 1;
+		height: 0.375rem;
+		border-radius: 1rem;
+		background: linear-gradient(to right, var(--accent) calc(var(--share) * 100%), var(--line) 0);
+	}
+	.verdict h3 {
+		margin: var(--space-3) 0 0;
+	}
+	blockquote {
+		margin: 0;
+	}
 	:global(.button.rate) {
 		white-space: nowrap;
 	}
