@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '$app/forms';
-	import { tick, type Snippet } from 'svelte';
+	import { page } from '$app/state';
+	import { onMount, tick, type Snippet } from 'svelte';
 	import ActionBar from './ActionBar.svelte';
 	import RatingFields from './RatingFields.svelte';
 	import { formatDate, scoreLabels } from '../labels.js';
@@ -41,6 +42,36 @@
 		'wouldReturn',
 		'destinyId'
 	]);
+	// A draft in this browser: the waiter or a locked phone must not cost the answers already
+	// tapped. Kept until the review is sent, per page (member visit or guest link).
+	const draftKey = `avis-brouillon:${page.url.pathname}`;
+	let draft = $state<Record<string, string>>();
+	let shownValues = $derived(draft ?? values);
+	onMount(() => {
+		try {
+			const saved = localStorage.getItem(draftKey);
+			if (saved) draft = JSON.parse(saved);
+		} catch {
+			// no storage (private window): no draft
+		}
+	});
+	function keepDraft() {
+		if (!form) return;
+		const entries = [...new FormData(form)].filter(([, v]) => v !== '');
+		try {
+			localStorage.setItem(draftKey, JSON.stringify(Object.fromEntries(entries)));
+		} catch {
+			// storage full or blocked: carry on without a draft
+		}
+	}
+	function dropDraft() {
+		try {
+			localStorage.removeItem(draftKey);
+		} catch {
+			// nothing to drop
+		}
+	}
+
 	let form = $state<HTMLFormElement>();
 	let answered = $state<string[]>([]);
 	let missing = $state<Record<string, string>>({}); // found by the browser, before sending
@@ -51,14 +82,17 @@
 	const filled = (data: FormData) => required.filter((n) => data.get(n));
 	function refresh() {
 		if (!form) return;
+		keepDraft();
 		answered = filled(new FormData(form));
 		// An answer given clears its « missing » mark at once.
 		missing = Object.fromEntries(Object.entries(missing).filter(([n]) => !answered.includes(n)));
 	}
 	// Answers already saved, or sent back after an error, count from the start.
 	$effect(() => {
-		void values;
-		if (form) answered = filled(new FormData(form));
+		void shownValues;
+		tick().then(() => {
+			if (form) answered = filled(new FormData(form)); // once the fields show them
+		});
 	});
 
 	// Takes the eye, and the keyboard, to the first answer to fix.
@@ -93,6 +127,8 @@
 		missing = {};
 		const after = submit?.(input);
 		return async (opts) => {
+			if (opts.result.type !== 'failure' && opts.result.type !== 'error') dropDraft();
+			draft = undefined; // from now on the server's answers lead
 			const then = await after;
 			if (then) await then(opts);
 			else await opts.update();
@@ -136,9 +172,13 @@
 			novalidate
 			bind:this={form}
 			onchange={refresh}
+			oninput={keepDraft}
 			use:enhance={guard}
 		>
-			<RatingFields {values} errors={shown} {destinyAnswers} {friesApply} />
+			{#if draft}<p class="card" role="status">
+					Brouillon retrouvé&nbsp;: tes réponses pas encore enregistrées sont revenues.
+				</p>{/if}
+			<RatingFields values={shownValues} errors={shown} {destinyAnswers} {friesApply} />
 			<div class="wide-only save">
 				<button>Enregistrer mon avis</button>
 				{#if remaining}<p class="hint">{@render left()}</p>{/if}

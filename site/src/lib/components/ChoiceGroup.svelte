@@ -49,7 +49,7 @@
 	{#if error}<span id="{uid}-error" class="error">{error}</span>{/if}
 	{#if other && otherPicked}
 		<label class="other">
-			Si vous avez répondu autres ci-dessus, veuillez préciser
+			Si tu as répondu « Autre », précise ici
 			<input
 				name={other.name}
 				value={other.value}
