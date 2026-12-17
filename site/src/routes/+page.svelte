@@ -38,25 +38,27 @@
 		<p class="tagline">Des amis et des filets de perche autour de Lausanne</p>
 	</header>
 
-	<div
-		class="fish"
-		bind:this={lens}
-		style:--eye-x="{perch.eyeX * 100}%"
-		style:--eye-y="{perch.eyeY * 100}%"
-		aria-hidden="true"
-	>
-		<FishPlate
-			name="perch"
-			ratio={perch.ratio}
-			sizes="(min-width: 48rem) 64rem, 100vw"
-			class="bw"
-		/>
-		<FishPlate
-			name="perch"
-			ratio={perch.ratio}
-			sizes="(min-width: 48rem) 64rem, 100vw"
-			class="colour"
-		/>
+	<div class="stage">
+		<div
+			class="fish"
+			bind:this={lens}
+			style:--eye-x="{perch.eyeX * 100}%"
+			style:--eye-y="{perch.eyeY * 100}%"
+			aria-hidden="true"
+		>
+			<FishPlate
+				name="perch"
+				ratio={perch.ratio}
+				sizes="(min-width: 48rem) 64rem, 130vw"
+				class="bw"
+			/>
+			<FishPlate
+				name="perch"
+				ratio={perch.ratio}
+				sizes="(min-width: 48rem) 64rem, 130vw"
+				class="colour"
+			/>
+		</div>
 	</div>
 
 	{#if data.leader || data.last}
@@ -222,14 +224,63 @@
 		color: var(--muted);
 	}
 
-	/* Phones: the fish spans the screen's width. */
+	.stage {
+		display: grid;
+		justify-items: center;
+		width: 100%;
+	}
+
+	/* Phones: the perch stands upright, its head poking up from the bottom of the first screen.
+	   Scrolling brings it up and colours it from head to tail (a scroll-driven animation). */
+	@property --fill {
+		syntax: '<percentage>';
+		inherits: true;
+		initial-value: 0%;
+	}
 	@media (max-width: 47.99rem) {
 		.home {
+			--fish-len: min(130vw, 34rem);
 			padding-top: var(--space-4);
 		}
+		.titles {
+			/* the screen below the header, minus the head that shows */
+			min-height: calc(100svh - 3.8rem - var(--space-4) * 2 - 6rem);
+			align-content: center;
+		}
+		.stage {
+			position: relative;
+			height: var(--fish-len);
+		}
 		.fish {
-			width: calc(100% + 2 * var(--space-3)); /* the whole fish, edge to edge */
-			margin-inline: calc(-1 * var(--space-3));
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: var(--fish-len);
+			transform: translate(-50%, -50%) rotate(-90deg); /* head up */
+		}
+		.fish :global(.colour) {
+			/* from the head (right edge before turning) towards the tail */
+			mask: linear-gradient(to left, #000 calc(var(--fill) - 15%), transparent var(--fill));
+		}
+		@supports (animation-timeline: view()) {
+			.stage {
+				animation: fill linear both;
+				animation-timeline: view();
+				animation-range: entry 10% cover 60%;
+			}
+		}
+		@supports not (animation-timeline: view()) {
+			.stage {
+				--fill: 115%;
+			}
+		}
+	}
+	@keyframes fill {
+		from {
+			--fill: 0%;
+		}
+		to {
+			--fill: 115%;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
