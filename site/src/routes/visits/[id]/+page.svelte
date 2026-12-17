@@ -35,6 +35,15 @@
 
 	let { data, form }: PageProps = $props();
 	let v = $derived(data.visit);
+	// "Oui (3/5)", ties listed together: "Mouais (2/4), Non (2/4)".
+	function majority(counts: Record<keyof typeof wouldReturnLabels, number>) {
+		const total = counts.yes + counts.maybe + counts.no;
+		const top = Math.max(counts.yes, counts.maybe, counts.no);
+		return (['yes', 'maybe', 'no'] as const)
+			.filter((a) => counts[a] === top)
+			.map((a) => `${wouldReturnLabels[a]} (${top}/${total})`)
+			.join(', ');
+	}
 	let filled = $derived(ratingCount(v.ratings.length, v.expected));
 	let myRating = $derived(v.ratings.some((r) => r.mine));
 	// Ratings first, then the attendees still expected.
@@ -98,8 +107,8 @@
 	<PageHeader title={v.restaurant.name}>
 		{#snippet actions()}{@render pageActions(false)}{/snippet}
 		<p>{formatDate(v.date)}</p>
-		<StatusBadge status={v.status} />
 		<p class="hint">Créée par {v.creator}</p>
+		<StatusBadge status={v.status} />
 	</PageHeader>
 
 	{#if saved}
@@ -131,18 +140,11 @@
 				<dl class="criteria">
 					{#each r.criteria as c (c.key)}
 						<dt>{scoreLabels[c.key].label}</dt>
-						<dd>
-							<span class="bar" style:--share={c.average / 5}></span>
-							{formatScore(c.average)}
-						</dd>
+						<dd><span class="bar" style:--share={c.average / 5}></span></dd>
+						<dd class="value">{formatScore(c.average)}</dd>
 					{/each}
 				</dl>
-				<p>
-					Y retourner : {wouldReturnLabels.yes}
-					{r.wouldReturn.yes} · {wouldReturnLabels.maybe}
-					{r.wouldReturn.maybe} · {wouldReturnLabels.no}
-					{r.wouldReturn.no}
-				</p>
+				<p>Y retourner : {majority(r.wouldReturn)}</p>
 			</Card>
 			{#if r.comments.length}
 				<h3>Commentaires</h3>
@@ -251,20 +253,22 @@
 	}
 	.verdict dl.criteria {
 		display: grid;
-		grid-template-columns: max-content minmax(5rem, 14rem);
+		grid-template-columns:
+			minmax(0, max-content) minmax(4rem, 8rem)
+			3ch; /* gauges of one length, 5 when full */
 		justify-content: start;
 		gap: var(--space-1) var(--space-3);
 		align-items: center;
 	}
 	.criteria dd {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
 		margin: 0;
+	}
+	.criteria .value {
+		text-align: right;
 		font-variant-numeric: tabular-nums;
 	}
 	.bar {
-		flex: 1;
+		display: block;
 		height: 0.375rem;
 		border-radius: 1rem;
 		background: linear-gradient(to right, var(--accent) calc(var(--share) * 100%), var(--line) 0);

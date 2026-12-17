@@ -6,7 +6,7 @@
 	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import type { VisitStatus } from '#lib/enums.js';
-	import { formatDate, formatScore, ordinal, ratingCount } from '#lib/labels.js';
+	import { formatDate, formatScore, ratingCount } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -33,15 +33,11 @@
 					<Card href="/visits/{v.id}">
 						<strong>{v.restaurant}</strong>
 						<span class="hint">{formatDate(v.date)}</span>
-						{#if v.result}
-							<span>
-								<strong>{formatScore(v.result.score)} sur 5</strong>
-								{v.result.rank ? ` · ${ordinal(v.result.rank)} du Perchomètre` : ''}
-							</span>
-							{#if v.result.destiny}<span class="hint">Destinée : {v.result.destiny}</span>{/if}
-						{/if}
 						<span class="hint">
-							{ratingCount(v.ratings, v.expected)}{v.ratedByMe ? ' · dont le tien' : ''}
+							{v.score !== null ? `${formatScore(v.score)} sur 5 · ` : ''}{ratingCount(
+								v.ratings,
+								v.expected
+							)}{v.ratedByMe ? ' · dont le tien' : ''}
 						</span>
 						{#if v.canRate && !v.ratedByMe}
 							<Badge tone="accent">Avis attendu</Badge>
