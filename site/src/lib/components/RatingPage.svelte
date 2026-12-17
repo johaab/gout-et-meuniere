@@ -97,7 +97,8 @@
 	{remaining} réponse{remaining > 1 ? 's' : ''} manquante{remaining > 1 ? 's' : ''}
 {/snippet}
 
-<main class="page">
+<!-- Narrow: one column, the save button right after the last question. -->
+<main class="page narrow">
 	<header class="page-header">
 		<h1>Mon avis</h1>
 		<p class="meta">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from './Icon.svelte';
 	import ScorePicker from './ScorePicker.svelte';
 	import TextArea from './TextArea.svelte';
 	import { wouldReturnAnswers } from '#lib/enums.js';
@@ -20,6 +21,13 @@
 	} = $props();
 
 	const uid = $props.id();
+
+	// The fillet count: typed, or stepped with − and +, between 1 and 30 (empty = not counted).
+	let fillets = $derived<number | null>(values.filletCount ? Number(values.filletCount) : null);
+	function step(by: number, button: HTMLButtonElement) {
+		fillets = Math.min(30, Math.max(1, (fillets ?? (by > 0 ? 0 : 1)) + by));
+		button.form?.dispatchEvent(new Event('change', { bubbles: true }));
+	}
 	let scores = $derived(
 		(Object.keys(scoreLabels) as (keyof typeof scoreLabels)[]).filter(
 			(k) => k !== 'fries' || friesApply
@@ -27,32 +35,94 @@
 	);
 </script>
 
-<!-- A disabled fieldset disables every control inside it. -->
+<!-- A disabled fieldset disables every control inside it. Three steps, the required ones
+     first: the scores, the verdict, then the optional extras. -->
 <fieldset class="fields" disabled={readonly}>
-	<div class="columns">
-		<section>
-			<header class="section-header">
-				<h2>Les notes</h2>
-				<p class="hint">Plus il y a de poissons, meilleur c’était</p>
-			</header>
-			<div class="scores">
-				{#each scores as key (key)}
-					<ScorePicker
-						name={key}
-						label={scoreLabels[key].label}
-						points={scoreLabels[key].points}
-						value={values[key]}
-						error={errors[key]}
-						note={key === 'fish' ? 'compte double' : undefined}
-					/>
+	<section>
+		<header class="section-header">
+			<h2>Les notes</h2>
+			<p class="hint">Plus il y a de poissons, meilleur c’était</p>
+		</header>
+		<div class="scores">
+			{#each scores as key (key)}
+				<ScorePicker
+					name={key}
+					label={scoreLabels[key].label}
+					points={scoreLabels[key].points}
+					value={values[key]}
+					error={errors[key]}
+					note={key === 'fish' ? 'compte double' : undefined}
+				/>
+			{/each}
+		</div>
+	</section>
+
+	<section>
+		<h2>Le verdict</h2>
+		<fieldset
+			class="group"
+			data-invalid={errors.wouldReturn ? '' : undefined}
+			aria-describedby={errors.wouldReturn ? `${uid}-return` : undefined}
+		>
+			<legend>Est-ce que tu y retournerais pour des filets de perche&nbsp;?</legend>
+			<div class="actions">
+				{#each wouldReturnAnswers as a (a)}
+					<label class="inline">
+						<input
+							type="radio"
+							name="wouldReturn"
+							value={a}
+							checked={values.wouldReturn === a}
+							required
+						/>
+						{wouldReturnLabels[a]}
+					</label>
 				{/each}
 			</div>
-		</section>
+			{#if errors.wouldReturn}<span id="{uid}-return" class="error">
+					{errors.wouldReturn}
+				</span>{/if}
+		</fieldset>
 
-		<section>
-			<h2>Pour finir</h2>
-			<label>
-				Nombre de filets dans l’assiette
+		<!-- The answers go from the saddest to the most glorious end: a ladder. -->
+		<fieldset
+			class="group ladder"
+			data-invalid={errors.destinyId ? '' : undefined}
+			aria-describedby={errors.destinyId ? `${uid}-destiny` : undefined}
+		>
+			<legend>
+				À l’issue de cette dégustation, estimes-tu que ces perches ont accompli leur destinée&nbsp;?
+			</legend>
+			{#each destinyAnswers as answer (answer.id)}
+				<label class="inline">
+					<input
+						type="radio"
+						name="destinyId"
+						value={answer.id}
+						checked={values.destinyId === String(answer.id)}
+						required
+					/>
+					{answer.label}
+				</label>
+			{/each}
+			{#if errors.destinyId}<span id="{uid}-destiny" class="error">{errors.destinyId}</span>{/if}
+		</fieldset>
+	</section>
+
+	<section>
+		<h2>Pour finir</h2>
+		<label>
+			<span>Nombre de filets dans l’assiette&nbsp;<span class="hint">facultatif</span></span>
+			<!-- A stepper: no keypad to open at the table. -->
+			<span class="stepper">
+				{#if !readonly}<button
+						type="button"
+						class="icon-button"
+						aria-label="Un filet de moins"
+						onclick={(e) => step(-1, e.currentTarget)}
+					>
+						<Icon name="minus" />
+					</button>{/if}
 				<input
 					name="filletCount"
 					aria-invalid={errors.filletCount ? 'true' : undefined}
@@ -61,71 +131,32 @@
 					min="1"
 					max="30"
 					inputmode="numeric"
-					value={values.filletCount ?? ''}
+					bind:value={fillets}
 				/>
-				{#if errors.filletCount}<span id="{uid}-fillets" class="error">
-						{errors.filletCount}
-					</span>{/if}
-			</label>
+				{#if !readonly}<button
+						type="button"
+						class="icon-button"
+						aria-label="Un filet de plus"
+						onclick={(e) => step(1, e.currentTarget)}
+					>
+						<Icon name="plus" />
+					</button>{/if}
+			</span>
+			{#if errors.filletCount}<span id="{uid}-fillets" class="error">
+					{errors.filletCount}
+				</span>{/if}
+		</label>
 
-			<fieldset
-				class="group"
-				data-invalid={errors.wouldReturn ? '' : undefined}
-				aria-describedby={errors.wouldReturn ? `${uid}-return` : undefined}
-			>
-				<legend>Est-ce que tu y retournerais pour des filets de perche&nbsp;?</legend>
-				<div class="actions">
-					{#each wouldReturnAnswers as a (a)}
-						<label class="inline">
-							<input
-								type="radio"
-								name="wouldReturn"
-								value={a}
-								checked={values.wouldReturn === a}
-								required
-							/>
-							{wouldReturnLabels[a]}
-						</label>
-					{/each}
-				</div>
-				{#if errors.wouldReturn}<span id="{uid}-return" class="error">
-						{errors.wouldReturn}
-					</span>{/if}
-			</fieldset>
-
-			<TextArea
-				name="comment"
-				label="Commentaire"
-				value={values.comment}
-				maxlength={2000}
-				error={errors.comment}
-				placeholder={readonly ? '' : 'Cuisson, sauce, frites, ambiance… tout ce qui t’a marqué.'}
-			/>
-			<fieldset
-				class="group"
-				data-invalid={errors.destinyId ? '' : undefined}
-				aria-describedby={errors.destinyId ? `${uid}-destiny` : undefined}
-			>
-				<legend>
-					À l’issue de cette dégustation, estimes-tu que ces perches ont accompli leur
-					destinée&nbsp;?
-				</legend>
-				{#each destinyAnswers as answer (answer.id)}
-					<label class="inline">
-						<input
-							type="radio"
-							name="destinyId"
-							value={answer.id}
-							checked={values.destinyId === String(answer.id)}
-							required
-						/>
-						{answer.label}
-					</label>
-				{/each}
-				{#if errors.destinyId}<span id="{uid}-destiny" class="error">{errors.destinyId}</span>{/if}
-			</fieldset>
-		</section>
-	</div>
+		<TextArea
+			name="comment"
+			label="Commentaire"
+			hint="facultatif"
+			value={values.comment}
+			maxlength={2000}
+			error={errors.comment}
+			placeholder={readonly ? '' : 'Cuisson, sauce, frites, ambiance… tout ce qui t’a marqué.'}
+		/>
+	</section>
 </fieldset>
 
 <style>
@@ -133,7 +164,8 @@
 		border: 0;
 		padding: 0;
 		margin: 0;
-		display: block;
+		display: grid;
+		gap: var(--space-5);
 	}
 	/* Scores side by side when the column is wide enough. */
 	.scores {
@@ -143,5 +175,26 @@
 	}
 	section {
 		gap: var(--space-4);
+	}
+	/* The destiny answers, saddest to most glorious, hang on one thin rope. */
+	.ladder label {
+		position: relative;
+	}
+	.ladder label + label::before {
+		content: '';
+		position: absolute;
+		left: calc(0.75rem - 0.5px);
+		bottom: calc(50% + 0.75rem);
+		height: calc(100% - 1.5rem);
+		border-left: 1px solid var(--line);
+	}
+	.stepper {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+	}
+	.stepper input {
+		width: 5rem;
+		text-align: center;
 	}
 </style>

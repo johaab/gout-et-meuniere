@@ -19,11 +19,13 @@
 
 	let text = $derived(value); // writable: follows the prop, editable by the user
 	let nearLimit = $derived(text.length > maxlength * 0.9);
+	let counted = $derived(text.length > maxlength * 0.8); // the count shows only when it matters
 </script>
 
 <label>
-	{label}
-	{#if hint}<span class="hint">{hint}</span>{/if}
+	<span>
+		{label}{#if hint}&nbsp;<span class="hint">{hint}</span>{/if}
+	</span>
 	<textarea
 		{name}
 		{maxlength}
@@ -32,9 +34,9 @@
 		bind:value={text}
 		aria-invalid={error ? 'true' : undefined}></textarea>
 	{#if error}<span class="error">{error}</span>{/if}
-	<span class={['count', nearLimit && 'near']} aria-live="polite">
-		{text.length} / {maxlength}
-	</span>
+	{#if counted}<span class={['count', nearLimit && 'near']} aria-live="polite">
+			{text.length} / {maxlength}
+		</span>{/if}
 </label>
 
 <style>
