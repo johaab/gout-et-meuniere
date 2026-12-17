@@ -117,8 +117,8 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: var(--space-2) var(--space-3);
-		border-bottom: 1px solid var(--line);
-		background: var(--surface);
+		border-bottom: 1px solid var(--panel); /* invisible, keeps the height other pages count on */
+		background: var(--panel);
 	}
 	.right {
 		display: flex;
