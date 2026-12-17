@@ -18,7 +18,6 @@
 	price={data.visit.price}
 	{blocked}
 	values={form?.values ?? data.values}
-	saved={data.values}
 	errors={form?.errors}
 	destinyAnswers={data.destinyAnswers}
 	friesApply={data.visit.friesApply}

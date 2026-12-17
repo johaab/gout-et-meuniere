@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '$app/forms';
-	import { page } from '$app/state';
-	import { onMount, tick, type Snippet } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import ActionBar from './ActionBar.svelte';
 	import RatingFields from './RatingFields.svelte';
 	import { formatDate, scoreLabels } from '../labels.js';
@@ -16,7 +15,6 @@
 		blocked,
 		notice,
 		values,
-		saved,
 		errors,
 		destinyAnswers,
 		friesApply,
@@ -29,7 +27,6 @@
 		blocked?: string; // why this person can't rate: replaces the form
 		notice?: Snippet; // message above the form
 		values?: Record<string, string>;
-		saved?: Record<string, string>; // the review as last sent, to compare and go back to
 		errors?: Record<string, string>;
 		destinyAnswers: { id: number; label: string }[];
 		friesApply: boolean;
@@ -44,50 +41,6 @@
 		'wouldReturn',
 		'destinyId'
 	]);
-	// A draft in this browser: the waiter or a locked phone must not cost the answers already
-	// tapped. Kept until the review is sent, per page (member visit or guest link).
-	const draftKey = `avis-brouillon:${page.url.pathname}`;
-	let draft = $state<Record<string, string>>();
-	let shownValues = $derived(draft ?? values);
-
-	// What differs from the saved review, marked « modifié » next to each question.
-	let current = $state<Record<string, string>>({});
-	function read() {
-		if (form) current = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v)]));
-	}
-	let changed = $derived(
-		saved ? [...required, 'comment'].filter((k) => (current[k] ?? '') !== (saved[k] ?? '')) : []
-	);
-	function backToSaved() {
-		dropDraft();
-		draft = undefined;
-	}
-	onMount(() => {
-		try {
-			const saved = localStorage.getItem(draftKey);
-			if (saved) draft = JSON.parse(saved);
-		} catch {
-			// no storage (private window): no draft
-		}
-	});
-	function keepDraft() {
-		if (!form) return;
-		read();
-		const entries = [...new FormData(form)].filter(([, v]) => v !== '');
-		try {
-			localStorage.setItem(draftKey, JSON.stringify(Object.fromEntries(entries)));
-		} catch {
-			// storage full or blocked: carry on without a draft
-		}
-	}
-	function dropDraft() {
-		try {
-			localStorage.removeItem(draftKey);
-		} catch {
-			// nothing to drop
-		}
-	}
-
 	let form = $state<HTMLFormElement>();
 	let answered = $state<string[]>([]);
 	let missing = $state<Record<string, string>>({}); // found by the browser, before sending
@@ -98,17 +51,15 @@
 	const filled = (data: FormData) => required.filter((n) => data.get(n));
 	function refresh() {
 		if (!form) return;
-		keepDraft();
 		answered = filled(new FormData(form));
 		// An answer given clears its « missing » mark at once.
 		missing = Object.fromEntries(Object.entries(missing).filter(([n]) => !answered.includes(n)));
 	}
 	// Answers already saved, or sent back after an error, count from the start.
 	$effect(() => {
-		void shownValues;
+		void values;
 		tick().then(() => {
 			if (form) answered = filled(new FormData(form)); // once the fields show them
-			read();
 		});
 	});
 
@@ -144,8 +95,6 @@
 		missing = {};
 		const after = submit?.(input);
 		return async (opts) => {
-			if (opts.result.type !== 'failure' && opts.result.type !== 'error') dropDraft();
-			draft = undefined; // from now on the server's answers lead
 			const then = await after;
 			if (then) await then(opts);
 			else await opts.update();
@@ -189,20 +138,9 @@
 			novalidate
 			bind:this={form}
 			onchange={refresh}
-			oninput={keepDraft}
 			use:enhance={guard}
 		>
-			{#if draft}
-				<div class="card draft" role="status">
-					<p>Brouillon retrouvé&nbsp;: tes réponses pas encore enregistrées sont revenues.</p>
-					{#if saved && changed.length}
-						<button type="button" class="secondary" onclick={backToSaved}>
-							Revenir à l’avis enregistré
-						</button>
-					{/if}
-				</div>
-			{/if}
-			<RatingFields values={shownValues} errors={shown} {changed} {destinyAnswers} {friesApply} />
+			<RatingFields {values} errors={shown} {destinyAnswers} {friesApply} />
 			<div class="wide-only save">
 				<button>Enregistrer mon avis</button>
 				{#if remaining}<p class="hint">{@render left()}</p>{/if}
@@ -224,9 +162,6 @@
 		flex-direction: column;
 		gap: 0;
 		line-height: 1.2;
-	}
-	.draft {
-		gap: var(--space-3);
 	}
 	div.save {
 		display: grid;

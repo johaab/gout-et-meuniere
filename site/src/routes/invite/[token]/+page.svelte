@@ -27,7 +27,6 @@
 	guest={data.guest}
 	blocked={data.visit.open ? undefined : 'Cette visite n’est pas ouverte aux avis.'}
 	values={form && 'values' in form ? form.values : data.values}
-	saved={data.values}
 	errors={form && 'errors' in form ? form.errors : undefined}
 	destinyAnswers={data.destinyAnswers}
 	friesApply={data.visit.friesApply}

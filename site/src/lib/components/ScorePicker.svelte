@@ -9,8 +9,7 @@
 		points = [],
 		value,
 		error,
-		note,
-		changed = false
+		note
 	}: {
 		name: string;
 		label: string;
@@ -18,7 +17,6 @@
 		value?: string;
 		error?: string;
 		note?: string; // a short remark next to the title, e.g. « compte double »
-		changed?: boolean; // differs from the saved review
 	} = $props();
 	const uid = $props.id();
 
@@ -42,9 +40,7 @@
 	aria-describedby={error ? `${uid}-error` : undefined}
 >
 	<legend>
-		{label}{#if note}<span class="note">{note}</span>{/if}{#if changed}<span class="note">
-				modifié
-			</span>{/if}
+		{label}{#if note}<span class="note">{note}</span>{/if}
 	</legend>
 	{#if points.length}
 		<ul class="points hint">
