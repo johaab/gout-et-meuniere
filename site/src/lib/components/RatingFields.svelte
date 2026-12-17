@@ -9,12 +9,14 @@
 	let {
 		values = {},
 		errors = {},
+		changed = [],
 		destinyAnswers,
 		friesApply,
 		readonly = false
 	}: {
 		values?: Record<string, string>;
 		errors?: Record<string, string>;
+		changed?: string[]; // the answers that differ from the saved review
 		destinyAnswers: { id: number; label: string }[];
 		friesApply: boolean;
 		readonly?: boolean;
@@ -37,6 +39,10 @@
 	);
 </script>
 
+{#snippet mark(key: string)}
+	{#if changed.includes(key)}&nbsp;<span class="hint">modifié</span>{/if}
+{/snippet}
+
 <!-- A disabled fieldset disables every control inside it. Three steps, the required ones
      first: the facts, the scores, the verdict, then the optional comment. -->
 <fieldset class="fields" disabled={readonly}>
@@ -44,7 +50,7 @@
 	<section>
 		<h2>Les indiscutables</h2>
 		<label>
-			<span>Nombre de filets dans l’assiette</span>
+			<span>Nombre de filets dans l’assiette{@render mark('filletCount')}</span>
 			<!-- A stepper: no keypad to open at the table. -->
 			<span class="stepper">
 				{#if !readonly}<button
@@ -92,6 +98,7 @@
 					value={values[key]}
 					error={errors[key]}
 					note={key === 'fish' ? 'compte double' : undefined}
+					changed={changed.includes(key)}
 				/>
 			{/each}
 		</div>
@@ -106,7 +113,9 @@
 			data-invalid={errors.wouldReturn ? '' : undefined}
 			aria-describedby={errors.wouldReturn ? `${uid}-return` : undefined}
 		>
-			<legend>Est-ce que tu y retournerais pour des filets de perche&nbsp;?</legend>
+			<legend>
+				Est-ce que tu y retournerais pour des filets de perche&nbsp;?{@render mark('wouldReturn')}
+			</legend>
 			<div class="rungs">
 				{#each returnOrder as a (a)}
 					<label class="inline">
@@ -132,7 +141,9 @@
 			aria-describedby={errors.destinyId ? `${uid}-destiny` : undefined}
 		>
 			<legend>
-				À l’issue de cette dégustation, estimes-tu que ces perches ont accompli leur destinée&nbsp;?
+				À l’issue de cette dégustation, estimes-tu que ces perches ont accompli leur destinée&nbsp;?{@render mark(
+					'destinyId'
+				)}
 			</legend>
 			<div class="rungs">
 				{#each destinyAnswers as answer (answer.id)}
@@ -158,7 +169,7 @@
 		<TextArea
 			name="comment"
 			label="Commentaire"
-			hint="facultatif"
+			hint={changed.includes('comment') ? 'facultatif, modifié' : 'facultatif'}
 			value={values.comment}
 			maxlength={2000}
 			error={errors.comment}

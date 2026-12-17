@@ -16,6 +16,7 @@
 		blocked,
 		notice,
 		values,
+		saved,
 		errors,
 		destinyAnswers,
 		friesApply,
@@ -28,6 +29,7 @@
 		blocked?: string; // why this person can't rate: replaces the form
 		notice?: Snippet; // message above the form
 		values?: Record<string, string>;
+		saved?: Record<string, string>; // the review as last sent, to compare and go back to
 		errors?: Record<string, string>;
 		destinyAnswers: { id: number; label: string }[];
 		friesApply: boolean;
@@ -47,6 +49,19 @@
 	const draftKey = `avis-brouillon:${page.url.pathname}`;
 	let draft = $state<Record<string, string>>();
 	let shownValues = $derived(draft ?? values);
+
+	// What differs from the saved review, marked « modifié » next to each question.
+	let current = $state<Record<string, string>>({});
+	function read() {
+		if (form) current = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v)]));
+	}
+	let changed = $derived(
+		saved ? [...required, 'comment'].filter((k) => (current[k] ?? '') !== (saved[k] ?? '')) : []
+	);
+	function backToSaved() {
+		dropDraft();
+		draft = undefined;
+	}
 	onMount(() => {
 		try {
 			const saved = localStorage.getItem(draftKey);
@@ -57,6 +72,7 @@
 	});
 	function keepDraft() {
 		if (!form) return;
+		read();
 		const entries = [...new FormData(form)].filter(([, v]) => v !== '');
 		try {
 			localStorage.setItem(draftKey, JSON.stringify(Object.fromEntries(entries)));
@@ -92,6 +108,7 @@
 		void shownValues;
 		tick().then(() => {
 			if (form) answered = filled(new FormData(form)); // once the fields show them
+			read();
 		});
 	});
 
@@ -175,10 +192,17 @@
 			oninput={keepDraft}
 			use:enhance={guard}
 		>
-			{#if draft}<p class="card" role="status">
-					Brouillon retrouvé&nbsp;: tes réponses pas encore enregistrées sont revenues.
-				</p>{/if}
-			<RatingFields values={shownValues} errors={shown} {destinyAnswers} {friesApply} />
+			{#if draft}
+				<div class="card draft" role="status">
+					<p>Brouillon retrouvé&nbsp;: tes réponses pas encore enregistrées sont revenues.</p>
+					{#if saved && changed.length}
+						<button type="button" class="secondary" onclick={backToSaved}>
+							Revenir à l’avis enregistré
+						</button>
+					{/if}
+				</div>
+			{/if}
+			<RatingFields values={shownValues} errors={shown} {changed} {destinyAnswers} {friesApply} />
 			<div class="wide-only save">
 				<button>Enregistrer mon avis</button>
 				{#if remaining}<p class="hint">{@render left()}</p>{/if}
@@ -200,6 +224,9 @@
 		flex-direction: column;
 		gap: 0;
 		line-height: 1.2;
+	}
+	.draft {
+		gap: var(--space-3);
 	}
 	div.save {
 		display: grid;
