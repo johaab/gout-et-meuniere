@@ -48,7 +48,8 @@ const authenticate: Handle = async ({ event, resolve }) => {
 	const email = dev ? DEV_EMAILS[devRole] : token && (await verifyAccessJwt(token));
 	const allowed = Boolean(email) && (dev || isAllowed(email as string));
 	if (!allowed) {
-		if (isProtected) error(403, 'Accès refusé');
+		if (isProtected)
+			error(403, 'Désolé, ici on ne sert que de la perche. Les silures restent à la porte.');
 		return resolve(event);
 	}
 	event.locals.loggedIn = true;
