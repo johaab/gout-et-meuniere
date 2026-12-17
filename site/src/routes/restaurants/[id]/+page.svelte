@@ -4,6 +4,7 @@
 	import RestaurantLinks from '#lib/components/RestaurantLinks.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
+	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
@@ -57,7 +58,12 @@
 		{#if data.deletable}
 			<DeleteButton action="?/delete" label={r.name} text="Supprimer" />
 		{/if}
-		<Button href="/visits/new?restaurant={r.id}">Nouvelle visite</Button>
+		<IconButton
+			icon="plus"
+			href="/visits/new?restaurant={r.id}"
+			label="Organiser une visite ici"
+			text="Nouvelle visite"
+		/>
 	</ActionBar>
 </main>
 
