@@ -6,6 +6,10 @@
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import CardList from '#lib/components/ui/CardList.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import { formatDate } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
@@ -14,16 +18,13 @@
 </script>
 
 <main class="page">
-	<header class="page-header">
-		<div class="title-row">
-			<h1>{r.name}</h1>
-			<div class="icon-actions wide-only">
-				<EditLink href="/restaurants/{r.id}/edit" label={r.name} />
-				{#if data.deletable}
-					<DeleteButton action="?/delete" label={r.name} />
-				{/if}
-			</div>
-		</div>
+	<PageHeader title={r.name}>
+		{#snippet actions()}
+			<EditLink href="/restaurants/{r.id}/edit" label={r.name} />
+			{#if data.deletable}
+				<DeleteButton action="?/delete" label={r.name} />
+			{/if}
+		{/snippet}
 		<!-- Information: plain address, then links to Maps and the website. -->
 		<div class="place">
 			{#if r.address}<Address address={r.address} />{:else}<span>Adresse non renseignée</span>{/if}
@@ -31,26 +32,20 @@
 				<RestaurantLinks name={r.name} address={r.address} website={r.website} />
 			</div>
 		</div>
-	</header>
-	{#if form?.error}<p class="alert" role="alert">{form.error}</p>{/if}
+	</PageHeader>
+	{#if form?.error}<Alert>{form.error}</Alert>{/if}
 
 	<section>
 		<h2>Visites</h2>
-		{#if data.visits.length}
-			<ul class="cards">
-				{#each data.visits as v (v.id)}
-					<li>
-						<a class="card" href="/visits/{v.id}">
-							<strong>{formatDate(v.date)}</strong>
-							<span class="hint">{v.ratings} avis</span>
-							<StatusBadge status={v.status} />
-						</a>
-					</li>
-				{/each}
-			</ul>
-		{:else}
-			<p class="hint">Pas encore visité.</p>
-		{/if}
+		<CardList items={data.visits} key={(v) => v.id} empty="Pas encore visité.">
+			{#snippet card(v)}
+				<Card href="/visits/{v.id}">
+					<strong>{formatDate(v.date)}</strong>
+					<span class="hint">{v.ratings} avis</span>
+					<StatusBadge status={v.status} />
+				</Card>
+			{/snippet}
+		</CardList>
 		<ListCount count={data.visits.length} one="visite" many="visites" />
 	</section>
 	<ActionBar>

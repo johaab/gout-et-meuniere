@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Button from '#lib/components/ui/Button.svelte';
+	import Field from '#lib/components/ui/Field.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import { enhance } from '$app/forms';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import type { PageProps } from './$types';
@@ -7,23 +10,21 @@
 </script>
 
 <main class="page narrow">
-	<header class="page-header">
-		<h1>Modifier le membre</h1>
-	</header>
+	<PageHeader title="Modifier le membre" />
 	<form id="member-form" method="POST" class="stack" use:enhance>
-		<label>
-			Surnom
-			<input
-				name="nickname"
-				value={form?.nickname ?? data.nickname}
-				required
-				minlength="2"
-				maxlength="30"
-				aria-invalid={form?.error ? 'true' : undefined}
-			/>
-			{#if form?.error}<span class="error">{form.error}</span>{/if}
-		</label>
-		<button class="wide-only">Enregistrer</button>
+		<Field label="Surnom" error={form?.error}>
+			{#snippet children(a)}
+				<input
+					name="nickname"
+					value={form?.nickname ?? data.nickname}
+					required
+					minlength="2"
+					maxlength="30"
+					{...a}
+				/>
+			{/snippet}
+		</Field>
+		<Button class="wide-only">Enregistrer</Button>
 	</form>
-	<ActionBar><button form="member-form">Enregistrer</button></ActionBar>
+	<ActionBar><Button form="member-form">Enregistrer</Button></ActionBar>
 </main>

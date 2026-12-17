@@ -1,6 +1,10 @@
 <script lang="ts">
 	import ListCount from '#lib/components/ListCount.svelte';
 	import VisitCards from '#lib/components/VisitCards.svelte';
+	import Badge from '#lib/components/ui/Badge.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import CardList from '#lib/components/ui/CardList.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import { enhance } from '$app/forms';
 	import { formatScore, formatDate, wouldReturnLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
@@ -9,12 +13,11 @@
 </script>
 
 <main class="page">
-	<header class="page-header">
-		<h1>{data.nickname ? `Bonjour ${data.nickname}` : 'Bienvenue !'}</h1>
+	<PageHeader title={data.nickname ? `Bonjour ${data.nickname}` : 'Bienvenue !'}>
 		{#if !data.nickname}
 			<p>Choisis un surnom : c’est lui qui apparaîtra sur le site, jamais ton e-mail.</p>
 		{/if}
-	</header>
+	</PageHeader>
 
 	<!-- No button: saved on change (leaving the field) or Enter. -->
 	<form
@@ -47,31 +50,22 @@
 		<div class="columns">
 			<section>
 				<h2>Mes avis</h2>
-				{#if data.ratings.length}
-					<ul class="cards">
-						{#each data.ratings as r (r.visitId)}
-							<li>
-								<a
-									class="card"
-									href={r.status === 'open'
-										? `/visits/${r.visitId}/rating`
-										: `/visits/${r.visitId}`}
-								>
-									<strong>{r.restaurant}</strong>
-									<span class="hint">{formatDate(r.date)}</span>
-									<span>
-										Moyenne {formatScore(r.average)} sur 5 · Y retourner : {wouldReturnLabels[
-											r.wouldReturn
-										]}
-									</span>
-									{#if r.status === 'open'}<span class="badge accent">Modifiable</span>{/if}
-								</a>
-							</li>
-						{/each}
-					</ul>
-				{:else}
-					<p class="hint">Pas encore d’avis.</p>
-				{/if}
+				<CardList items={data.ratings} key={(r) => r.visitId} empty="Pas encore d’avis.">
+					{#snippet card(r)}
+						<Card
+							href={r.status === 'open' ? `/visits/${r.visitId}/rating` : `/visits/${r.visitId}`}
+						>
+							<strong>{r.restaurant}</strong>
+							<span class="hint">{formatDate(r.date)}</span>
+							<span>
+								Moyenne {formatScore(r.average)} sur 5 · Y retourner : {wouldReturnLabels[
+									r.wouldReturn
+								]}
+							</span>
+							{#if r.status === 'open'}<Badge tone="accent">Modifiable</Badge>{/if}
+						</Card>
+					{/snippet}
+				</CardList>
 				<ListCount count={data.ratings.length} one="avis" many="avis" />
 			</section>
 

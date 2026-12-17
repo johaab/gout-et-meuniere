@@ -1,12 +1,18 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import Icon from '#lib/components/Icon.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import VisitCards from '#lib/components/VisitCards.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
 	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
+	import Badge from '#lib/components/ui/Badge.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import CardList from '#lib/components/ui/CardList.svelte';
+	import Field from '#lib/components/ui/Field.svelte';
+	import IconButton from '#lib/components/ui/IconButton.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import { accessLabels, formatDate, wouldReturnLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
@@ -16,14 +22,12 @@
 
 {#snippet pageActions(bar: boolean)}
 	{#if data.member.guest}
-		<button
-			class="icon-button"
-			aria-label="Ajouter comme membre"
-			title="Ajouter comme membre"
+		<IconButton
+			icon="user-plus"
+			label="Ajouter comme membre"
+			text={bar ? 'Ajouter comme membre' : undefined}
 			onclick={() => promoteDialog?.showModal()}
-		>
-			<Icon name="user-plus" />{#if bar}<span>Ajouter comme membre</span>{/if}
-		</button>
+		/>
 	{/if}
 	{#if data.member.deactivatable && !data.member.deactivated}
 		<ConfirmIconButton
@@ -58,25 +62,22 @@
 {/snippet}
 
 <main class="page">
-	<header class="page-header">
-		<div class="title-row">
-			<h1>{data.member.name}</h1>
-			<div class="icon-actions wide-only">{@render pageActions(false)}</div>
-		</div>
+	<PageHeader title={data.member.name}>
+		{#snippet actions()}{@render pageActions(false)}{/snippet}
 		<p class="hint">{data.member.email}</p>
 		<p class="hint">Inscrit le {formatDate(data.member.since)}</p>
-		{#if data.member.deactivated}<span class="badge">Désactivé</span>{/if}
-	</header>
+		{#if data.member.deactivated}<Badge>Désactivé</Badge>{/if}
+	</PageHeader>
 
 	{#if form?.promoted}
-		<p class="card" role="status">
+		<Card as="p" role="status">
 			Ajouté comme membre.
 			{form.notAllowedYet ? '' : 'Sa première connexion retrouvera son surnom et ses avis.'}
-		</p>
+		</Card>
 	{/if}
 
 	{#if data.member.access}
-		<div class="card todo">
+		<Card class="todo">
 			<strong>
 				<span class="dot" aria-hidden="true"></span>{accessLabels[data.member.access]}
 			</strong>
@@ -89,28 +90,22 @@
 					Retire {data.member.email} du secret GitHub MEMBER_EMAILS, puis relance les GitHub Actions.
 				{/if}
 			</p>
-		</div>
+		</Card>
 	{/if}
 
 	<section>
 		<h2>Avis</h2>
-		{#if data.ratings.length}
-			<ul class="cards">
-				{#each data.ratings as r (r.visitId)}
-					<li>
-						<a class="card" href="/visits/{r.visitId}">
-							<strong>{r.restaurant}</strong>
-							<span class="hint">{formatDate(r.date)}</span>
-							<span>Filets {r.fish} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn]}</span>
-							{#if r.destiny}<span class="hint">{r.destiny}</span>{/if}
-							{#if r.comment}<span class="comment">« {r.comment} »</span>{/if}
-						</a>
-					</li>
-				{/each}
-			</ul>
-		{:else}
-			<p class="hint">Pas encore d’avis.</p>
-		{/if}
+		<CardList items={data.ratings} key={(r) => r.visitId} empty="Pas encore d’avis.">
+			{#snippet card(r)}
+				<Card href="/visits/{r.visitId}">
+					<strong>{r.restaurant}</strong>
+					<span class="hint">{formatDate(r.date)}</span>
+					<span>Filets {r.fish} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn]}</span>
+					{#if r.destiny}<span class="hint">{r.destiny}</span>{/if}
+					{#if r.comment}<span class="comment">« {r.comment} »</span>{/if}
+				</Card>
+			{/snippet}
+		</CardList>
 		<ListCount count={data.ratings.length} one="avis" many="avis" />
 	</section>
 
@@ -139,24 +134,23 @@
 					<strong>Ajouter {data.member.nickname} comme membre&nbsp;?</strong>
 				</p>
 				<p class="hint">Même surnom, mêmes avis. Il se connectera avec cet e-mail.</p>
-				<label>
-					E-mail
-					<input
-						name="email"
-						type="email"
-						required
-						autocomplete="off"
-						value={form?.email ?? ''}
-						aria-invalid={form?.error ? 'true' : undefined}
-						aria-describedby={form?.error ? 'promote-error' : undefined}
-					/>
-				</label>
-				{#if form?.error}<p id="promote-error" class="error">{form.error}</p>{/if}
+				<Field label="E-mail" error={form?.error}>
+					{#snippet children(a)}
+						<input
+							name="email"
+							type="email"
+							required
+							autocomplete="off"
+							value={form?.email ?? ''}
+							{...a}
+						/>
+					{/snippet}
+				</Field>
 				<div class="actions">
-					<button>Ajouter</button>
-					<button class="secondary" type="button" onclick={() => promoteDialog?.close()}>
+					<Button>Ajouter</Button>
+					<Button variant="secondary" type="button" onclick={() => promoteDialog?.close()}>
 						Annuler
-					</button>
+					</Button>
 				</div>
 			</form>
 		</dialog>
@@ -168,10 +162,10 @@
 	.comment {
 		font-style: italic;
 	}
-	.todo {
+	main > :global(.todo) {
 		border-color: var(--accent);
 	}
-	.todo p {
+	main :global(.todo p) {
 		margin: 0;
 	}
 	.dot {

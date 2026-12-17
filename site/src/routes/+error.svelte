@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ActionBar from '#lib/components/ActionBar.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
 	import { page } from '$app/state';
 </script>
 
@@ -14,8 +15,8 @@
 	{:else}
 		<p class="joke">{page.error?.message}</p>
 	{/if}
-	<a class="button wide-only" href="/">Retour à l’accueil</a>
-	<ActionBar><a class="button" href="/">Retour à l’accueil</a></ActionBar>
+	<Button class="wide-only" href="/">Retour à l’accueil</Button>
+	<ActionBar><Button href="/">Retour à l’accueil</Button></ActionBar>
 </main>
 
 <style>
@@ -29,7 +30,7 @@
 		color: var(--muted);
 		font-size: var(--text-lg);
 	}
-	.button {
+	main > :global(.button) {
 		justify-self: center;
 		margin-top: var(--space-4);
 	}

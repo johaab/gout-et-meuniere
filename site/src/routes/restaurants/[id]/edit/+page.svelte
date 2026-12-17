@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import RestaurantForm from '#lib/components/RestaurantForm.svelte';
 	import type { PageProps } from './$types';
 
@@ -6,9 +7,7 @@
 </script>
 
 <main class="page narrow">
-	<header class="page-header">
-		<h1>Modifier le restaurant</h1>
-	</header>
+	<PageHeader title="Modifier le restaurant" />
 	<RestaurantForm
 		values={form?.values ?? data.values}
 		errors={form?.errors}

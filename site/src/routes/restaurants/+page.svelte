@@ -3,75 +3,74 @@
 	import RestaurantLinks from '#lib/components/RestaurantLinks.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
-	import Icon from '#lib/components/Icon.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import CardList from '#lib/components/ui/CardList.svelte';
+	import IconButton from '#lib/components/ui/IconButton.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 </script>
 
 <main class="page">
-	<header class="page-header">
-		<div class="title-row">
-			<h1>Les Restaurants</h1>
-			{#if data.loggedIn}<a
-					class="icon-button wide-only"
-					href="/restaurants/new"
-					aria-label="Ajouter un restaurant"
-					title="Ajouter un restaurant"
-				>
-					<Icon name="plus" />
-				</a>{:else}<a class="button wide-only" href="/restaurants/suggest">
-					Suggérer un restaurant
-				</a>{/if}
-		</div>
-	</header>
+	<PageHeader title="Les Restaurants">
+		{#snippet actions()}
+			{#if data.loggedIn}
+				<IconButton icon="plus" href="/restaurants/new" label="Ajouter un restaurant" />
+			{:else}
+				<Button href="/restaurants/suggest">Suggérer un restaurant</Button>
+			{/if}
+		{/snippet}
+	</PageHeader>
 
 	<section>
-		<ul class="cards">
-			{#each data.restaurants as r (r.id)}
-				<li>
-					<div class={['card', data.loggedIn && 'linked']}>
-						{#if data.loggedIn}
-							<!-- The whole tile opens the details, except the icons (their own links). -->
-							<a class="stretched" href="/restaurants/{r.id}"><strong>{r.name}</strong></a>
-						{:else}
-							<strong>{r.name}</strong>
-						{/if}
-						<!-- Address left, links right, level with its last line. -->
-						<div class="address-row">
-							{#if r.address}<Address address={r.address} muted />{:else}<span></span>{/if}
-							<div class="icon-actions">
-								<RestaurantLinks name={r.name} address={r.address} website={r.website} />
-							</div>
+		<CardList items={data.restaurants} key={(r) => r.id}>
+			{#snippet card(r)}
+				<Card class={data.loggedIn ? 'linked' : undefined}>
+					{#if data.loggedIn}
+						<!-- The whole tile opens the details, except the icons (their own links). -->
+						<a class="stretched" href="/restaurants/{r.id}"><strong>{r.name}</strong></a>
+					{:else}
+						<strong>{r.name}</strong>
+					{/if}
+					<!-- Address left, links right, level with its last line. -->
+					<div class="address-row">
+						{#if r.address}<Address address={r.address} muted />{:else}<span></span>{/if}
+						<div class="icon-actions">
+							<RestaurantLinks name={r.name} address={r.address} website={r.website} />
 						</div>
-						{#if r.visits !== null}
-							<span class="hint">
-								{r.visits ? `${r.visits} visite${r.visits === 1 ? '' : 's'}` : 'Pas encore visité'}
-							</span>
-						{/if}
 					</div>
-				</li>
-			{/each}
-		</ul>
+					{#if r.visits !== null}
+						<span class="hint">
+							{r.visits ? `${r.visits} visite${r.visits === 1 ? '' : 's'}` : 'Pas encore visité'}
+						</span>
+					{/if}
+				</Card>
+			{/snippet}
+		</CardList>
 		<ListCount count={data.restaurants.length} one="restaurant" many="restaurants" />
 	</section>
 	{#if data.loggedIn}
 		<ActionBar>
-			<a class="icon-button" href="/restaurants/new">
-				<Icon name="plus" /><span>Ajouter un restaurant</span>
-			</a>
+			<IconButton
+				icon="plus"
+				href="/restaurants/new"
+				label="Ajouter un restaurant"
+				text="Ajouter un restaurant"
+			/>
 		</ActionBar>
 	{/if}
 	{#if !data.loggedIn}
-		<ActionBar><a class="button" href="/restaurants/suggest">Suggérer un restaurant</a></ActionBar>
+		<ActionBar><Button href="/restaurants/suggest">Suggérer un restaurant</Button></ActionBar>
 	{/if}
 </main>
 
 <style>
-	.linked {
+	section :global(.linked) {
 		position: relative;
 	}
-	.linked:hover {
+	section :global(.linked:hover) {
 		border-color: var(--accent);
 	}
 	.stretched::after {
@@ -79,7 +78,7 @@
 		position: absolute;
 		inset: 0;
 	}
-	.linked .address-row .icon-actions {
+	section :global(.linked .address-row .icon-actions) {
 		position: relative; /* above the tile's link */
 	}
 	.address-row {

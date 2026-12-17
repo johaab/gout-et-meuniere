@@ -1,25 +1,13 @@
 <script lang="ts">
 	import ActionBar from '#lib/components/ActionBar.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import FishPlate from '#lib/components/ui/FishPlate.svelte';
 </script>
 
 {#snippet perch(cls: string)}
 	<!-- The race's perch, cropped by its box: only its head or its tail shows. -->
 	<div class={['peek', cls]} aria-hidden="true">
-		<picture>
-			<source
-				type="image/avif"
-				srcset="/race/fish/perch-320.avif 320w, /race/fish/perch-640.avif 640w, /race/fish/perch-1280.avif 1280w"
-				sizes="24rem"
-			/>
-			<img
-				src="/race/fish/perch-640.webp"
-				srcset="/race/fish/perch-320.webp 320w, /race/fish/perch-640.webp 640w, /race/fish/perch-1280.webp 1280w"
-				sizes="24rem"
-				width="640"
-				height="240"
-				alt=""
-			/>
-		</picture>
+		<FishPlate name="perch" ratio={640 / 240} sizes="24rem" />
 	</div>
 {/snippet}
 
@@ -33,8 +21,8 @@
 		</div>
 		{@render perch('tail')}
 	</div>
-	<a class="button wide-only" href="/visits">Donner mon avis</a>
-	<ActionBar><a class="button" href="/visits">Donner mon avis</a></ActionBar>
+	<Button class="wide-only" href="/visits">Donner mon avis</Button>
+	<ActionBar><Button href="/visits">Donner mon avis</Button></ActionBar>
 </main>
 
 <style>
@@ -55,7 +43,7 @@
 		color: var(--muted);
 		font-size: var(--text-lg);
 	}
-	.button {
+	.home > :global(.button) {
 		justify-self: center;
 		margin-top: var(--space-4);
 	}
@@ -87,7 +75,7 @@
 		overflow: hidden;
 		filter: grayscale(1);
 	}
-	.peek img {
+	.peek :global(img) {
 		position: absolute;
 		top: 0;
 		width: var(--fish-w);
@@ -97,14 +85,14 @@
 		justify-self: start;
 		width: calc(var(--fish-w) * 0.38); /* from the gills to the nose */
 	}
-	.head img {
+	.head :global(img) {
 		right: 0;
 	}
 	.tail {
 		justify-self: end;
 		width: calc(var(--fish-w) * 0.24); /* the tail fin */
 	}
-	.tail img {
+	.tail :global(img) {
 		left: 0;
 	}
 

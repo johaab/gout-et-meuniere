@@ -1,6 +1,10 @@
 <script lang="ts">
 	import ActionBar from '#lib/components/ActionBar.svelte';
-	import Icon from '#lib/components/Icon.svelte';
+	import Badge from '#lib/components/ui/Badge.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import CardList from '#lib/components/ui/CardList.svelte';
+	import IconButton from '#lib/components/ui/IconButton.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import type { VisitStatus } from '#lib/enums.js';
 	import { formatDate, ratingCount } from '#lib/labels.js';
 	import type { PageProps } from './$types';
@@ -14,60 +18,49 @@
 </script>
 
 <main class="page">
-	<header class="page-header">
-		<div class="title-row">
-			<h1>Nos Visites</h1>
-			<a
-				class="icon-button wide-only"
-				href="/visits/new"
-				aria-label="Ajouter une visite"
-				title="Ajouter une visite"
-			>
-				<Icon name="plus" />
-			</a>
-		</div>
-	</header>
+	<PageHeader title="Nos Visites">
+		{#snippet actions()}
+			<IconButton icon="plus" href="/visits/new" label="Ajouter une visite" />
+		{/snippet}
+	</PageHeader>
 
 	{#each sections as section (section.status)}
 		{@const visits = data.visits.filter((v) => v.status === section.status)}
 		<section>
 			<h2>{section.title}</h2>
-			{#if visits.length === 0}
-				<p class="hint">{section.empty}</p>
-			{:else}
-				<ul class="cards">
-					{#each visits as v (v.id)}
-						<li>
-							<a class={['card', v.status === 'closed' && 'closed']} href="/visits/{v.id}">
-								<strong>{v.restaurant}</strong>
-								<span class="hint">{formatDate(v.date)}</span>
-								<span class="hint">
-									{ratingCount(v.ratings, v.expected)}{v.ratedByMe ? ' · dont le tien' : ''}
-								</span>
-								{#if v.canRate && !v.ratedByMe}
-									<span class="badge accent">Avis attendu</span>
-								{/if}
-							</a>
-						</li>
-					{/each}
-				</ul>
-			{/if}
+			<CardList items={visits} key={(v) => v.id} empty={section.empty}>
+				{#snippet card(v)}
+					<Card class={v.status === 'closed' ? 'closed' : undefined} href="/visits/{v.id}">
+						<strong>{v.restaurant}</strong>
+						<span class="hint">{formatDate(v.date)}</span>
+						<span class="hint">
+							{ratingCount(v.ratings, v.expected)}{v.ratedByMe ? ' · dont le tien' : ''}
+						</span>
+						{#if v.canRate && !v.ratedByMe}
+							<Badge tone="accent">Avis attendu</Badge>
+						{/if}
+					</Card>
+				{/snippet}
+			</CardList>
 		</section>
 	{/each}
 	<ActionBar>
-		<a class="icon-button" href="/visits/new">
-			<Icon name="plus" /><span>Ajouter une visite</span>
-		</a>
+		<IconButton
+			icon="plus"
+			href="/visits/new"
+			label="Ajouter une visite"
+			text="Ajouter une visite"
+		/>
 	</ActionBar>
 </main>
 
 <style>
 	/* Finished visits: still reachable, visually in the background. */
-	.closed {
+	section :global(.closed) {
 		opacity: 0.75;
 		filter: grayscale(1);
 	}
-	.closed:hover {
+	section :global(.closed:hover) {
 		opacity: 0.8;
 	}
 </style>

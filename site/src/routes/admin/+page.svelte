@@ -1,7 +1,9 @@
 <script lang="ts">
 	import Tabs from '#lib/components/Tabs.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
-	import Icon from '#lib/components/Icon.svelte';
+	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import IconButton from '#lib/components/ui/IconButton.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import { formatScore, accessLabels, statusLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
@@ -40,13 +42,11 @@
 </script>
 
 {#snippet open(href: string, label: string)}
-	<a class="icon-button" {href} aria-label="Ouvrir {label}"><Icon name="open" /></a>
+	<IconButton icon="open" {href} label="Ouvrir {label}" title="Ouvrir" />
 {/snippet}
 
 <main class="page">
-	<header class="page-header">
-		<h1>Administration</h1>
-	</header>
+	<PageHeader title="Administration" />
 
 	<Tabs {tabs} current={data.tab} label="Sections" />
 
@@ -101,7 +101,9 @@
 				</table>
 				<ListCount count={data.guests.length} one="invité" many="invités" />
 			{:else}
-				<p class="hint">Aucun invité pour l’instant. On les invite depuis la page d’une visite.</p>
+				<EmptyState>
+					Aucun invité pour l’instant. On les invite depuis la page d’une visite.
+				</EmptyState>
 			{/if}
 		{:else if data.tab === 'restaurants'}
 			<table>

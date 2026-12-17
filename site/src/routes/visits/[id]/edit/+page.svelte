@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import VisitForm from '#lib/components/VisitForm.svelte';
 	import type { PageProps } from './$types';
 
@@ -6,9 +7,7 @@
 </script>
 
 <main class="page narrow">
-	<header class="page-header">
-		<h1>Modifier la visite</h1>
-	</header>
+	<PageHeader title="Modifier la visite" />
 	<VisitForm
 		restaurants={data.restaurants}
 		members={data.members}

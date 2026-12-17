@@ -1,7 +1,10 @@
 <script lang="ts">
-	import Icon from '#lib/components/Icon.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Card from '#lib/components/ui/Card.svelte';
+	import IconButton from '#lib/components/ui/IconButton.svelte';
+	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import { formatDate } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
@@ -23,14 +26,11 @@
 {/snippet}
 
 <main class="page narrow">
-	<header class="page-header">
-		<div class="title-row">
-			<h1>Nouvelle suggestion</h1>
-			<div class="icon-actions wide-only">{@render dismiss(false)}</div>
-		</div>
-	</header>
+	<PageHeader title="Nouvelle suggestion">
+		{#snippet actions()}{@render dismiss(false)}{/snippet}
+	</PageHeader>
 
-	<dl class="card">
+	<Card as="dl">
 		<dt>Nom</dt>
 		<dd>{s.name}</dd>
 		<dt>Adresse</dt>
@@ -43,21 +43,19 @@
 		</dd>
 		<dt>Message</dt>
 		<dd>{s.message ?? 'Aucun'}</dd>
-	</dl>
+	</Card>
 
 	<p class="hint">Suggéré le {formatDate(s.date)}</p>
-	<a class="button wide-only" href={data.createUrl}>Créer la fiche</a>
+	<Button class="wide-only" href={data.createUrl}>Créer la fiche</Button>
 
 	<ActionBar>
-		<a class="icon-button" href={data.createUrl}>
-			<Icon name="check" /><span>Créer la fiche</span>
-		</a>
+		<IconButton icon="check" href={data.createUrl} label="Créer la fiche" text="Créer la fiche" />
 		{@render dismiss(true)}
 	</ActionBar>
 </main>
 
 <style>
-	dl {
+	main > :global(dl) {
 		grid-template-columns: max-content 1fr;
 		gap: var(--space-2) var(--space-3);
 		margin: 0;
