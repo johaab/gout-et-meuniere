@@ -12,6 +12,7 @@
 	import GuestInvites from '#lib/components/GuestInvites.svelte';
 	import Alert from '#lib/components/ui/Alert.svelte';
 	import Badge from '#lib/components/ui/Badge.svelte';
+	import Facts from '#lib/components/ui/Facts.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import CardList from '#lib/components/ui/CardList.svelte';
@@ -36,14 +37,13 @@
 
 	let { data, form }: PageProps = $props();
 	let v = $derived(data.visit);
-	// "Oui (3/5)", ties listed together: "Mouais (2/4), Non (2/4)".
+	// "Oui, 3 avis sur 5", ties together: "Mouais ou Non, 2 avis sur 4 chacun".
 	function majority(counts: Record<keyof typeof wouldReturnLabels, number>) {
 		const total = counts.yes + counts.maybe + counts.no;
 		const top = Math.max(counts.yes, counts.maybe, counts.no);
-		return (['yes', 'maybe', 'no'] as const)
-			.filter((a) => counts[a] === top)
-			.map((a) => `${wouldReturnLabels[a]} (${top}/${total})`)
-			.join(', ');
+		const answers = (['yes', 'maybe', 'no'] as const).filter((a) => counts[a] === top);
+		const names = answers.map((a) => wouldReturnLabels[a]).join(' ou ');
+		return `${names}, ${top} avis sur ${total}${answers.length > 1 ? ' chacun' : ''}`;
 	}
 	// Unknown rows read « Non renseigné », and are left out once the visit is over.
 	const unset = 'Non renseigné';
@@ -125,17 +125,27 @@
 <main class="page">
 	<PageHeader title={v.restaurant.name}>
 		{#snippet actions()}{@render pageActions(false)}{/snippet}
-		<p>{formatDate(v.date)}</p>
-		<p class="hint">Créée par {v.creator}</p>
-		<StatusBadge status={v.status} />
 		{#if v.result}
-			{#if v.restaurant.address}<Address address={v.restaurant.address} muted />{/if}
-			<p><a class="restaurant-link" href="/restaurants/{v.restaurant.id}">Voir le restaurant</a></p>
+			<!-- Finished: one quiet line, the verdict below says it is over. -->
+			<Facts
+				facts={[
+					{ text: formatDate(v.date) },
+					{
+						text: v.restaurant.address?.split('\n').join(', ') || 'Voir le restaurant',
+						href: `/restaurants/${v.restaurant.id}`
+					},
+					{ text: `Créée par ${v.creator}` }
+				]}
+			/>
+		{:else}
+			<p>{formatDate(v.date)}</p>
+			<p class="hint">Créée par {v.creator}</p>
+			<StatusBadge status={v.status} />
 		{/if}
 	</PageHeader>
 
 	{#if v.result?.destiny}
-		<p class="destiny"><span class="hint">Destinée des perches</span> {v.result.destiny}</p>
+		<p class="destiny"><span>Destinée&nbsp;:</span> {v.result.destiny}</p>
 	{/if}
 
 	{#if saved}
@@ -303,20 +313,15 @@
 		line-height: 1;
 		color: var(--ink);
 	}
+	main > :global(header .meta a) {
+		color: var(--accent); /* the address leads to the restaurant */
+	}
 	.destiny {
-		box-sizing: border-box;
-		display: grid;
-		gap: 0.125rem;
-		max-width: 40rem;
-		padding: var(--space-3) 1.25rem;
-		border-radius: var(--radius-lg);
-		background: var(--accent-soft);
-		color: var(--accent-strong);
 		font-size: var(--text-lg);
 		font-weight: 600;
 	}
-	.destiny .hint {
-		font-size: var(--text-sm);
+	.destiny span {
+		color: var(--muted);
 		font-weight: 400;
 	}
 	/* Label, gauge, value; on phones the gauge gets its own full-width row. */
