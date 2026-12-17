@@ -67,7 +67,11 @@
 					</span>{/if}
 			</label>
 
-			<fieldset class="group">
+			<fieldset
+				class="group"
+				data-invalid={errors.wouldReturn ? '' : undefined}
+				aria-describedby={errors.wouldReturn ? `${uid}-return` : undefined}
+			>
 				<legend>Est-ce que tu y retournerais pour des filets de perche&nbsp;?</legend>
 				<div class="actions">
 					{#each wouldReturnAnswers as a (a)}
@@ -83,7 +87,9 @@
 						</label>
 					{/each}
 				</div>
-				{#if errors.wouldReturn}<span class="error">{errors.wouldReturn}</span>{/if}
+				{#if errors.wouldReturn}<span id="{uid}-return" class="error">
+						{errors.wouldReturn}
+					</span>{/if}
 			</fieldset>
 
 			<TextArea
@@ -94,7 +100,11 @@
 				error={errors.comment}
 				placeholder={readonly ? '' : 'Cuisson, sauce, frites, ambiance… tout ce qui t’a marqué.'}
 			/>
-			<fieldset class="group">
+			<fieldset
+				class="group"
+				data-invalid={errors.destinyId ? '' : undefined}
+				aria-describedby={errors.destinyId ? `${uid}-destiny` : undefined}
+			>
 				<legend>
 					À l’issue de cette dégustation, estimes-tu que ces perches ont accompli leur
 					destinée&nbsp;?
@@ -111,7 +121,7 @@
 						{answer.label}
 					</label>
 				{/each}
-				{#if errors.destinyId}<span class="error">{errors.destinyId}</span>{/if}
+				{#if errors.destinyId}<span id="{uid}-destiny" class="error">{errors.destinyId}</span>{/if}
 			</fieldset>
 		</section>
 	</div>

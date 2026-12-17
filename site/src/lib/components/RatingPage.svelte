@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '$app/forms';
-	import type { Snippet } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import ActionBar from './ActionBar.svelte';
 	import RatingFields from './RatingFields.svelte';
-	import { formatDate } from '../labels.js';
+	import { formatDate, scoreLabels } from '../labels.js';
 
 	// The « Mon avis » page, for members and for guests with their personal link.
 	let {
@@ -30,7 +30,77 @@
 		friesApply: boolean;
 		submit?: SubmitFunction;
 	} = $props();
+
+	// The answers a review needs: one score per criterion (fries only when served), whether
+	// you would go back, the destiny. Counted live for the progress on the save button.
+	let required = $derived([
+		...Object.keys(scoreLabels).filter((k) => k !== 'fries' || friesApply),
+		'wouldReturn',
+		'destinyId'
+	]);
+	let form = $state<HTMLFormElement>();
+	let answered = $state<string[]>([]);
+	let missing = $state<Record<string, string>>({}); // found by the browser, before sending
+	let remaining = $derived(required.filter((n) => !answered.includes(n)).length);
+	let shown = $derived({ ...errors, ...missing });
+	let errorCount = $derived(Object.keys(shown).length);
+
+	const filled = (data: FormData) => required.filter((n) => data.get(n));
+	function refresh() {
+		if (!form) return;
+		answered = filled(new FormData(form));
+		// An answer given clears its « missing » mark at once.
+		missing = Object.fromEntries(Object.entries(missing).filter(([n]) => !answered.includes(n)));
+	}
+	// Answers already saved, or sent back after an error, count from the start.
+	$effect(() => {
+		void values;
+		if (form) answered = filled(new FormData(form));
+	});
+
+	// Takes the eye, and the keyboard, to the first answer to fix.
+	async function showFirstError() {
+		await tick();
+		const field = form?.querySelector<HTMLElement>('[data-invalid], [aria-invalid="true"]');
+		if (!field) return;
+		const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+		field.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+		(field.matches('input, textarea') ? field : field.querySelector('input'))?.focus({
+			preventScroll: true
+		});
+	}
+
+	// Every missing answer is marked at once, in French, instead of the browser's one bubble.
+	const guard: SubmitFunction = (input) => {
+		const done = filled(input.formData);
+		const gaps = required.filter((n) => !done.includes(n));
+		if (gaps.length) {
+			input.cancel();
+			missing = Object.fromEntries(
+				gaps.map((n) => [n, n in scoreLabels ? 'Choisis une note.' : 'Choisis une réponse.'])
+			);
+			showFirstError();
+			return;
+		}
+		missing = {};
+		const after = submit?.(input);
+		return async (opts) => {
+			const then = await after;
+			if (then) await then(opts);
+			else await opts.update();
+			if (opts.result.type === 'failure') showFirstError();
+		};
+	};
 </script>
+
+{#snippet save()}
+	<span class="save">
+		Enregistrer mon avis
+		{#if remaining}<small>
+				encore {remaining} réponse{remaining > 1 ? 's' : ''}
+			</small>{/if}
+	</span>
+{/snippet}
 
 <main class="page">
 	<header class="page-header">
@@ -47,10 +117,39 @@
 		<p class="alert" role="alert">{blocked}</p>
 	{:else}
 		{@render notice?.()}
-		<form id="rating-form" method="POST" class="stack" use:enhance={submit}>
-			<RatingFields {values} {errors} {destinyAnswers} {friesApply} />
-			<button class="wide-only">Enregistrer mon avis</button>
+		{#if errorCount}
+			<p class="alert" role="alert">
+				{errorCount === 1
+					? 'Une réponse est à revoir, elle est marquée en rouge.'
+					: `${errorCount} réponses sont à revoir, elles sont marquées en rouge.`}
+			</p>
+		{/if}
+		<form
+			id="rating-form"
+			method="POST"
+			class="stack"
+			novalidate
+			bind:this={form}
+			onchange={refresh}
+			use:enhance={guard}
+		>
+			<RatingFields {values} errors={shown} {destinyAnswers} {friesApply} />
+			<button class="wide-only">{@render save()}</button>
 		</form>
-		<ActionBar><button form="rating-form">Enregistrer mon avis</button></ActionBar>
+		<ActionBar><button form="rating-form">{@render save()}</button></ActionBar>
 	{/if}
 </main>
+
+<style>
+	/* The save button also shows what is left to answer, on a second, smaller line. */
+	.save {
+		display: grid;
+		justify-items: center;
+		line-height: 1.2;
+	}
+	small {
+		font-size: var(--text-sm);
+		font-weight: 400;
+		opacity: 0.85;
+	}
+</style>

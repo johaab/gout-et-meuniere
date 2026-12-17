@@ -16,7 +16,11 @@
 	const uid = $props.id();
 </script>
 
-<fieldset class="group" aria-describedby={error ? `${uid}-error` : undefined}>
+<fieldset
+	class="group"
+	data-invalid={error ? '' : undefined}
+	aria-describedby={error ? `${uid}-error` : undefined}
+>
 	<legend>{label}</legend>
 	{#if points.length}
 		<ul class="points hint">

@@ -35,6 +35,6 @@ export const actions: Actions = {
 
 		const failed = await saveRating(v, currentMember(locals).id, request);
 		if (failed) return failed;
-		redirect(303, `/visits/${v.id}`);
+		redirect(303, `/visits/${v.id}?avis=enregistre`); // the visit page thanks you
 	}
 };

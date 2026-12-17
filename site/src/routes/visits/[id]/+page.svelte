@@ -3,6 +3,9 @@
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import { enhance } from '$app/forms';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
+	import { onMount } from 'svelte';
 	import ConfirmIconButton from '#lib/components/ConfirmIconButton.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
@@ -29,7 +32,21 @@
 			: `${v.ratings.length} avis rempli${v.ratings.length > 1 ? 's' : ''}`
 	);
 	let myRating = $derived(v.ratings.some((r) => r.mine));
+
+	// Back from « Mon avis »: thanks once, then a clean address (a reload doesn't thank again).
+	let saved = $state(false);
+	onMount(() => {
+		if (!page.url.searchParams.has('avis')) return;
+		saved = true;
+		const url = new URL(page.url.href);
+		url.searchParams.delete('avis');
+		replaceState(url, page.state);
+	});
 </script>
+
+{#snippet rate()}
+	<a class="button rate" href="/visits/{v.id}/rating">Donner mon avis</a>
+{/snippet}
 
 {#snippet pageActions(bar: boolean)}
 	{#if data.canManage && v.status !== 'closed'}
@@ -78,10 +95,19 @@
 		<p class="hint">Créée par {v.creator}</p>
 	</header>
 
-	<!-- One primary action, depending on the status. -->
-	<div class="actions">
+	{#if saved}
+		<p class="card" role="status">
+			Merci&nbsp;! Ton avis est enregistré. Tu peux le modifier tant que la visite est ouverte.
+		</p>
+	{/if}
+
+	<!-- One primary action, depending on the status. On phones « Donner mon avis » sits in the
+	     action bar, within thumb reach. -->
+	<div class={['actions', data.canRate && !myRating && 'wide-only']}>
 		{#if data.canRate && !myRating}
-			<a class="button" href="/visits/{v.id}/rating">Donner mon avis</a>
+			{@render rate()}
+		{:else if data.canRate}
+			<a class="button secondary" href="/visits/{v.id}/rating">Modifier mon avis</a>
 		{:else if v.status === 'draft' && data.canManage}
 			<form method="POST" action="?/status" use:enhance>
 				<button name="to" value="open">Ouvrir aux avis</button>
@@ -171,10 +197,17 @@
 			</section>
 		</div>
 	</div>
-	<ActionBar>{@render pageActions(true)}</ActionBar>
+	<ActionBar>
+		{@render pageActions(true)}
+		{#if data.canRate && !myRating}{@render rate()}{/if}
+	</ActionBar>
 </main>
 
 <style>
+	/* Next to the managers' icons in the phone bar: one line. */
+	.rate {
+		white-space: nowrap;
+	}
 	dl {
 		grid-template-columns: max-content 1fr;
 		gap: var(--space-2) var(--space-3);

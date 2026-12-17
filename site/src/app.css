@@ -232,6 +232,10 @@ input[type='radio']:checked {
 	color: var(--danger);
 	font-size: var(--text-sm);
 }
+/* A choice group with a problem: its question turns red too, so it shows from afar. */
+fieldset[data-invalid] > legend {
+	color: var(--danger);
+}
 .hint {
 	color: var(--muted);
 	font-size: var(--text-sm);
