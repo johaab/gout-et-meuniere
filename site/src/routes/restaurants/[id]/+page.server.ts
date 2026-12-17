@@ -25,7 +25,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 export const actions: Actions = {
 	// Admins only, and only a restaurant no visit uses (drafts included).
 	delete: async ({ params, locals }) => {
-		if (!locals.isAdmin) error(403, 'Réservé aux admins.');
+		if (!locals.isAdmin) error(403, 'Réservé aux admins');
 		const id = Number(params.id);
 		const used = await db.query.visit.findFirst({ where: eq(visit.restaurantId, id) });
 		if (used)

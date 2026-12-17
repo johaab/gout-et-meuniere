@@ -32,10 +32,16 @@
 
 <svelte:window onpointermove={follow} onpointerdown={follow} onscroll={place} />
 
-<main class="home" bind:this={home}>
+<main class="home" class:has-pending={data.pending} bind:this={home}>
 	<header class="titles">
 		<h1>Goût&amp;Meunière</h1>
 		<p class="tagline">Des amis et des filets de perche autour de Lausanne</p>
+		{#if data.pending}
+			<a class="pending" href="/visits/{data.pending.id}/rating">
+				<span class="label">Ton avis est attendu</span>
+				<span class="value">{data.pending.name}</span>
+			</a>
+		{/if}
 	</header>
 
 	<div class="stage">
@@ -74,11 +80,14 @@
 			{/if}
 			{#if data.last}
 				<li>
-					<a href="/visits">
+					<svelte:element
+						this={data.loggedIn ? 'a' : 'div'}
+						href={data.loggedIn ? '/visits' : undefined}
+					>
 						<span class="label">Dernière visite</span>
 						<span class="value">{data.last.name}</span>
 						<span class="score">{dayMonth(data.last.date)}</span>
-					</a>
+					</svelte:element>
 				</li>
 			{/if}
 		</ul>
@@ -202,7 +211,7 @@
 		padding: 0;
 		list-style: none;
 	}
-	.proof a {
+	.proof :is(a, div) {
 		display: grid;
 		gap: 0.125rem; /* label, name and detail read as one block */
 		padding: var(--space-2) var(--space-3);
@@ -233,6 +242,24 @@
 	.score {
 		color: var(--muted);
 	}
+	/* A member's awaited avis: the one action the home offers. */
+	.titles .pending {
+		display: grid;
+		gap: 0.125rem;
+		justify-self: center;
+		margin-top: var(--space-3);
+		padding: var(--space-2) var(--space-4);
+		border-radius: var(--radius-lg);
+		background: var(--accent-soft);
+		color: var(--ink);
+	}
+	.titles .pending:hover {
+		background: color-mix(in srgb, var(--accent) 20%, #fff);
+		color: var(--ink);
+	}
+	.pending .value {
+		color: var(--accent-strong);
+	}
 
 	.stage {
 		display: grid;
@@ -243,7 +270,10 @@
 	   (24.5rem: header, titles, links and spacing). */
 	@media (min-width: 48rem) {
 		.fish {
-			width: min(64rem, 100%, (100dvh - 24.5rem) * 2.667);
+			width: min(64rem, 100%, (100dvh - 24.5rem - var(--extra, 0rem)) * 2.667);
+		}
+		.has-pending {
+			--extra: 5.5rem;
 		}
 	}
 
@@ -310,7 +340,7 @@
 	/* Texts in the perch's colours inside the lens. The gradient is fixed to the screen,
 	   so every text shares one circle. iOS ignores fixed backgrounds: pointer screens only. */
 	@media (hover: hover) {
-		.home :is(h1, .tagline, .label, .value, .score) {
+		.home :is(h1, .tagline, .label, .value, .score):not(.pending *) {
 			--base: var(--ink);
 			background: radial-gradient(
 					circle var(--lens-tr) at var(--lens-cx) var(--lens-cy),

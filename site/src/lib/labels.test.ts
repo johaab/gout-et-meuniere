@@ -43,7 +43,7 @@ group('labels', () => {
 	});
 	it('counts ratings, with attendees when known', () => {
 		expect(ratingCount(2, 0)).toBe('2 avis');
-		expect(ratingCount(1, 3)).toBe('1 / 3 avis');
+		expect(ratingCount(1, 3)).toBe('1 avis sur 3');
 	});
 	it('searches Maps for name and address', () => {
 		expect(mapsUrl('Le Cygne', 'Rue du Maupas 2')).toContain(
@@ -53,8 +53,9 @@ group('labels', () => {
 });
 
 it('counts invited guests only when attendees are listed', () => {
-	expect(expectedRatings({ attendees: [1, 2], guests: [3] })).toBe(3);
-	expect(expectedRatings({ attendees: [], guests: [3] })).toBe(0);
+	const who = (...ids: number[]) => ids.map((memberId) => ({ memberId }));
+	expect(expectedRatings({ attendees: who(1, 2), guests: who(3), ratings: who(1, 4) })).toBe(4);
+	expect(expectedRatings({ attendees: [], guests: who(3), ratings: who(3) })).toBe(0);
 });
 
 it('marks guests in names', () => {

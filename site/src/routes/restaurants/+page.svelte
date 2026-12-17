@@ -14,7 +14,7 @@
 </script>
 
 <main class="page">
-	<PageHeader title="Les Restaurants">
+	<PageHeader title="Les restaurants">
 		{#snippet actions()}
 			{#if data.loggedIn}
 				<IconButton icon="plus" href="/restaurants/new" label="Ajouter un restaurant" />
@@ -72,6 +72,13 @@
 	}
 	section :global(.linked:hover) {
 		border-color: var(--accent);
+	}
+	/* A tap shows on the whole tile, not on the name alone. */
+	section :global(.linked:has(.stretched:active)) {
+		background: var(--panel);
+	}
+	.stretched {
+		-webkit-tap-highlight-color: transparent;
 	}
 	.stretched::after {
 		content: '';

@@ -26,6 +26,7 @@
 		sideLabels,
 		countryName,
 		formatDate,
+		ratingCount,
 		starterLabels,
 		wouldReturnLabels
 	} from '#lib/labels.js';
@@ -33,12 +34,7 @@
 
 	let { data, form }: PageProps = $props();
 	let v = $derived(data.visit);
-	// "1/3 avis remplis" when attendees are known, else "2 avis remplis".
-	let filled = $derived(
-		v.expected
-			? `${v.ratings.length}/${v.expected} avis remplis`
-			: `${v.ratings.length} avis rempli${v.ratings.length > 1 ? 's' : ''}`
-	);
+	let filled = $derived(ratingCount(v.ratings.length, v.expected));
 	let myRating = $derived(v.ratings.some((r) => r.mine));
 	// Ratings first, then the attendees still expected.
 	let people = $derived([

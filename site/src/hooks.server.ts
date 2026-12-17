@@ -36,6 +36,7 @@ const authenticate: Handle = async ({ event, resolve }) => {
 	event.locals.member = null;
 	event.locals.isAdmin = false;
 	event.locals.loggedIn = false;
+	event.locals.email = null;
 	const route = event.route.id ?? '';
 	const isProtected = PROTECTED.some((p) => route === p || route.startsWith(`${p}/`));
 
@@ -47,14 +48,16 @@ const authenticate: Handle = async ({ event, resolve }) => {
 	const email = dev ? DEV_EMAILS[devRole] : token && (await verifyAccessJwt(token));
 	const allowed = Boolean(email) && (dev || isAllowed(email as string));
 	if (!allowed) {
-		if (isProtected) error(403, 'Accès refusé');
+		if (isProtected)
+			error(403, 'Désolé, ici on ne sert que de la perche. Les silures restent à la porte.');
 		return resolve(event);
 	}
 	event.locals.loggedIn = true;
+	event.locals.email = email as string;
 	event.locals.isAdmin = dev ? devRole === 'admin' : isAdmin(email as string);
 	if (!isProtected) return resolve(event); // no DB access needed on public pages
 
-	if (route.startsWith('/admin') && !event.locals.isAdmin) error(403, 'Réservé aux admins.');
+	if (route.startsWith('/admin') && !event.locals.isAdmin) error(403, 'Réservé aux admins');
 
 	const member = await getOrCreateMember(email as string);
 	if (!member) error(500, 'Membre introuvable');
@@ -63,7 +66,7 @@ const authenticate: Handle = async ({ event, resolve }) => {
 		member.nickname = 'Membre test';
 	}
 	// At once, whatever the lists say. Never admins: they'd have no way back in.
-	if (member.deactivatedAt && !event.locals.isAdmin) error(403, 'Compte désactivé.');
+	if (member.deactivatedAt && !event.locals.isAdmin) error(403, 'Compte désactivé');
 	event.locals.member = member;
 
 	// A nickname is required before anything else.
