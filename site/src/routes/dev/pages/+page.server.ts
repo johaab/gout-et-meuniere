@@ -29,6 +29,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
 		openVisit && guest?.id ? `/invite/${await renewInvite(openVisit, guest.id)}` : undefined;
 	const pages: { title: string; path: string | undefined }[] = [
 		{ title: 'Accueil', path: '/' },
+		{ title: 'Composants', path: '/dev/components' },
 		{ title: 'Le Perchomètre', path: '/rankings' },
 		{ title: 'Contact', path: '/contact' },
 		{ title: 'Visites', path: '/visits' },
