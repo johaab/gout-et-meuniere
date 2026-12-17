@@ -10,20 +10,29 @@
 		new Date(`${d}T12:00:00`).toLocaleDateString('fr-CH', { day: 'numeric', month: 'long' });
 
 	// The perch is shown in black and white, its colour plate on top behind a round mask:
-	// the lens opens on the eye, then follows the pointer anywhere on the page.
+	// the lens opens on the eye, then follows the pointer anywhere on the page and colours
+	// the texts it passes over too (the site header excepted).
+	let home = $state<HTMLElement>();
 	let lens = $state<HTMLElement>();
-	function follow(e: PointerEvent) {
-		if (!lens) return;
+	let pointer: { x: number; y: number } | undefined;
+	function place() {
+		if (!home || !lens || !pointer) return;
 		const box = lens.getBoundingClientRect();
-		lens.style.setProperty('--lens-x', `${e.clientX - box.left}px`);
-		lens.style.setProperty('--lens-y', `${e.clientY - box.top}px`);
-		lens.classList.add('open');
+		lens.style.setProperty('--lens-x', `${pointer.x - box.left}px`);
+		lens.style.setProperty('--lens-y', `${pointer.y - box.top}px`);
+		home.style.setProperty('--lens-cx', `${pointer.x}px`);
+		home.style.setProperty('--lens-cy', `${pointer.y}px`);
+		home.classList.add('open');
+	}
+	function follow(e: PointerEvent) {
+		pointer = { x: e.clientX, y: e.clientY };
+		place();
 	}
 </script>
 
-<svelte:window onpointermove={follow} onpointerdown={follow} />
+<svelte:window onpointermove={follow} onpointerdown={follow} onscroll={place} />
 
-<main class="home">
+<main class="home" bind:this={home}>
 	<header class="titles">
 		<h1>Goût&amp;Meunière</h1>
 		<p class="tagline">Des amis et des filets de perche autour de Lausanne</p>
@@ -89,6 +98,21 @@
 		inherits: true;
 		initial-value: 0px;
 	}
+	@property --lens-cx {
+		syntax: '<length>';
+		inherits: true;
+		initial-value: 0px;
+	}
+	@property --lens-cy {
+		syntax: '<length>';
+		inherits: true;
+		initial-value: 0px;
+	}
+	@property --lens-tr {
+		syntax: '<length>';
+		inherits: true;
+		initial-value: 0px;
+	}
 
 	.home {
 		display: grid;
@@ -98,6 +122,14 @@
 		padding: var(--space-5) var(--space-3);
 		overflow-x: clip; /* the fish bleeds past the screen on phones */
 		text-align: center;
+		--lens-tr: 0px; /* the texts' lens, closed until the pointer moves */
+		transition:
+			--lens-cx 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+			--lens-cy 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+			--lens-tr 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.home:global(.open) {
+		--lens-tr: clamp(5rem, 14vw, 10rem);
 	}
 	.titles {
 		display: grid;
@@ -125,7 +157,7 @@
 			--lens-r 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 		animation: open-eye 1.2s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 	}
-	.fish:global(.open) {
+	.home:global(.open) .fish {
 		--lens-r: clamp(5rem, 14vw, 10rem);
 		animation: none;
 	}
@@ -202,6 +234,30 @@
 			transition: none;
 			animation: none;
 			--lens-r: clamp(3rem, 7vw, 5rem);
+		}
+	}
+	/* Texts in the perch's colours inside the lens. The gradient is fixed to the screen,
+	   so every text shares one circle. iOS ignores fixed backgrounds: pointer screens only. */
+	@media (hover: hover) {
+		.home :is(h1, .tagline, dt, dd, a, .score) {
+			--base: var(--ink);
+			background: radial-gradient(
+					circle var(--lens-tr) at var(--lens-cx) var(--lens-cy),
+					#c8642a,
+					#c9a227 45%,
+					#7d8a2e calc(100% - 1.5rem),
+					var(--base)
+				)
+				fixed;
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;
+		}
+		.home :is(.tagline, dt, .score) {
+			--base: var(--muted);
+		}
+		.home a {
+			--base: var(--accent);
 		}
 	}
 </style>
