@@ -11,6 +11,7 @@
 	import EditLink from '#lib/components/EditLink.svelte';
 	import GuestInvites from '#lib/components/GuestInvites.svelte';
 	import {
+		formatScore,
 		describe,
 		dipSauceLabels,
 		fishSauceLabels,
@@ -170,7 +171,9 @@
 									>
 										<strong>Mon avis</strong>
 										<span>
-											Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn!]}
+											Moyenne {formatScore(r.average!)} sur 5 · Y retourner : {wouldReturnLabels[
+												r.wouldReturn!
+											]}
 										</span>
 										{#if v.status === 'open'}<span class="badge accent">Modifiable</span>{/if}
 									</svelte:element>

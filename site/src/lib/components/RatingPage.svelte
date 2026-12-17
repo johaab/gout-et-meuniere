@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '$app/forms';
-	import { tick, type Snippet } from 'svelte';
+	import { beforeNavigate } from '$app/navigation';
+	import { onMount, tick, type Snippet } from 'svelte';
 	import ActionBar from './ActionBar.svelte';
 	import RatingFields from './RatingFields.svelte';
 	import { formatDate, scoreLabels } from '../labels.js';
@@ -60,16 +61,33 @@
 		});
 	});
 
-	// Scroll to and focus the first invalid field.
+	// Leaving with unsaved answers asks first (no draft is kept).
+	const snapshot = () => (form ? JSON.stringify([...new FormData(form)]) : '');
+	let initial = '';
+	let sending = false;
+	onMount(() => tick().then(() => (initial = snapshot())));
+	beforeNavigate(({ cancel, willUnload }) => {
+		if (sending || snapshot() === initial) return;
+		if (willUnload)
+			cancel(); // the browser asks with its own dialog
+		else if (!confirm('Quitter sans enregistrer ? Tes réponses seront perdues.')) cancel();
+	});
+
+	// Scroll to and focus the first invalid field. On touch, a typed field's question gets the
+	// focus instead: its keyboard would hide the errors.
 	async function showFirstError() {
 		await tick();
 		const field = form?.querySelector<HTMLElement>('[data-invalid], [aria-invalid="true"]');
 		if (!field) return;
 		const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 		field.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
-		(field.matches('input, textarea') ? field : field.querySelector('input'))?.focus({
-			preventScroll: true
-		});
+		const typed = field.matches('input:not([type=radio]), textarea');
+		let target = typed ? field : field.querySelector('input');
+		if (typed && matchMedia('(pointer: coarse)').matches) {
+			target = field.closest<HTMLElement>('.field, label');
+			target?.setAttribute('tabindex', '-1');
+		}
+		target?.focus({ preventScroll: true });
 	}
 
 	const gapMessage = (n: string) =>
@@ -90,11 +108,14 @@
 			return;
 		}
 		missing = {};
+		sending = true;
 		const after = submit?.(input);
 		return async (opts) => {
 			const then = await after;
 			if (then) await then(opts);
 			else await opts.update();
+			sending = false;
+			if (opts.result.type === 'success') initial = snapshot(); // saved: nothing to lose
 			if (opts.result.type === 'failure') showFirstError();
 		};
 	};
@@ -113,7 +134,10 @@
 			<span>{formatDate(date)}</span>
 			{#if price != null}<span class="sep" aria-hidden="true">·</span><span>CHF {price}</span>{/if}
 		</p>
-		{#if guest}<p class="hint">En tant qu’invité, sous le surnom {guest}</p>{/if}
+		{#if guest}<p class="hint">
+				Bienvenue à la table de Goût&amp;Meunière. Tu donnes ton avis sous le surnom {guest}, le
+				seul nom visible sur le site.
+			</p>{/if}
 	</header>
 
 	{#if blocked}
@@ -123,8 +147,8 @@
 		{#if errorCount}
 			<p class="alert" role="alert">
 				{errorCount === 1
-					? 'Une réponse est à revoir, elle est marquée en rouge.'
-					: `${errorCount} réponses sont à revoir, elles sont marquées en rouge.`}
+					? 'Une réponse manque, elle est marquée en rouge.'
+					: `${errorCount} réponses manquent, elles sont marquées en rouge.`}
 			</p>
 		{/if}
 		<form

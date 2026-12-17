@@ -22,6 +22,18 @@
 	let chosen = $derived<string | undefined>(value);
 	let word = $derived(chosen ? `${chosen} sur 5 · ${scoreWords[Number(chosen) - 1]}` : '');
 
+	// Delete or Backspace clears the score from the keyboard.
+	function clearByKey(event: KeyboardEvent) {
+		const input = event.currentTarget as HTMLInputElement;
+		if ((event.key !== 'Delete' && event.key !== 'Backspace') || !chosen || input.disabled) return;
+		event.preventDefault();
+		chosen = undefined;
+		for (const radio of input.form?.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`) ??
+			[])
+			radio.checked = false;
+		input.form?.dispatchEvent(new Event('change', { bubbles: true }));
+	}
+
 	function clearIfChosen(event: MouseEvent, n: number) {
 		const input = (event.currentTarget as HTMLElement).querySelector('input');
 		if (!input || input.disabled || chosen !== String(n)) return;
@@ -50,7 +62,14 @@
 			{#each [1, 2, 3, 4, 5] as n (n)}
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 				<label title="{n} sur 5 · {scoreWords[n - 1]}" onclick={(e) => clearIfChosen(e, n)}>
-					<input type="radio" {name} value={String(n)} bind:group={chosen} required />
+					<input
+						type="radio"
+						{name}
+						value={String(n)}
+						bind:group={chosen}
+						required
+						onkeydown={clearByKey}
+					/>
 					<svg viewBox="0 0 24 24" aria-hidden="true">
 						<path
 							d="M2 12c2.5-3.6 6-5.2 10-5.2 3.4 0 5.9 1.8 7.4 3.5L22 8.2v7.6l-2.6-2.1C17.9 15.4 15.4 17.2 12 17.2c-4 0-7.5-1.6-10-5.2z"
@@ -61,9 +80,11 @@
 				</label>
 			{/each}
 		</div>
-		<p class="word" aria-live="polite">{word}</p>
+		<!-- The score word beside the fish, or the error in its place. -->
+		<p class="word" aria-live="polite">
+			{#if word}{word}{:else if error}<span id="{uid}-error" class="error">{error}</span>{/if}
+		</p>
 	</div>
-	{#if error}<span id="{uid}-error" class="error">{error}</span>{/if}
 </fieldset>
 
 <style>
@@ -85,8 +106,10 @@
 		font-weight: 400;
 	}
 	.row {
-		display: grid;
-		gap: var(--space-1);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: var(--space-2);
 	}
 	.fishes {
 		display: flex;
@@ -134,7 +157,6 @@
 		outline-offset: 2px;
 	}
 	.word {
-		min-height: 1.5em; /* reserves the line */
 		color: var(--muted);
 		font-size: var(--text-sm);
 	}

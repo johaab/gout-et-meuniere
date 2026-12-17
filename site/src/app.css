@@ -158,6 +158,7 @@ fieldset.group > legend {
 	font-weight: 500;
 }
 label {
+	-webkit-tap-highlight-color: transparent; /* the controls show their own state */
 	display: grid;
 	gap: var(--space-1);
 	font-weight: 500;

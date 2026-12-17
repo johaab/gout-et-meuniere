@@ -2,7 +2,7 @@
 	import ListCount from '#lib/components/ListCount.svelte';
 	import VisitCards from '#lib/components/VisitCards.svelte';
 	import { enhance } from '$app/forms';
-	import { formatDate, wouldReturnLabels } from '#lib/labels.js';
+	import { formatScore, formatDate, wouldReturnLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -60,7 +60,9 @@
 									<strong>{r.restaurant}</strong>
 									<span class="hint">{formatDate(r.date)}</span>
 									<span>
-										Moyenne {r.average} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn]}
+										Moyenne {formatScore(r.average)} sur 5 · Y retourner : {wouldReturnLabels[
+											r.wouldReturn
+										]}
 									</span>
 									{#if r.status === 'open'}<span class="badge accent">Modifiable</span>{/if}
 								</a>

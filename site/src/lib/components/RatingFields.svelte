@@ -30,6 +30,17 @@
 		fillets = Math.min(30, Math.max(1, (fillets ?? (by > 0 ? 0 : 1)) + by));
 		button.form?.dispatchEvent(new Event('change', { bubbles: true }));
 	}
+	// Holding « + » or « − » repeats. The keyboard (click without pointer) steps once.
+	let repeat: ReturnType<typeof setTimeout> | undefined;
+	function press(by: number, button: HTMLButtonElement) {
+		step(by, button);
+		const again = () => {
+			step(by, button);
+			repeat = setTimeout(again, 100);
+		};
+		repeat = setTimeout(again, 400);
+	}
+	const release = () => clearTimeout(repeat);
 	let scores = $derived(
 		(Object.keys(scoreLabels) as (keyof typeof scoreLabels)[]).filter(
 			(k) => k !== 'fries' || friesApply
@@ -50,7 +61,12 @@
 						type="button"
 						class="icon-button"
 						aria-label="Un filet de moins"
-						onclick={(e) => step(-1, e.currentTarget)}
+						onpointerdown={(e) => press(-1, e.currentTarget)}
+						onpointerup={release}
+						onpointerleave={release}
+						onpointercancel={release}
+						oncontextmenu={(e) => e.preventDefault()}
+						onclick={(e) => e.detail === 0 && step(-1, e.currentTarget)}
 					>
 						<Icon name="minus" />
 					</button>{/if}
@@ -70,7 +86,12 @@
 						type="button"
 						class="icon-button"
 						aria-label="Un filet de plus"
-						onclick={(e) => step(1, e.currentTarget)}
+						onpointerdown={(e) => press(1, e.currentTarget)}
+						onpointerup={release}
+						onpointerleave={release}
+						onpointercancel={release}
+						oncontextmenu={(e) => e.preventDefault()}
+						onclick={(e) => e.detail === 0 && step(1, e.currentTarget)}
 					>
 						<Icon name="plus" />
 					</button>{/if}
@@ -208,6 +229,8 @@
 		color: var(--danger);
 	}
 	.stepper {
+		user-select: none; /* a long press must not select text */
+		touch-action: manipulation;
 		display: flex;
 		align-items: center;
 		gap: var(--space-1);

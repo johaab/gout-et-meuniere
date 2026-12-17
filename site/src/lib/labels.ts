@@ -68,6 +68,9 @@ export const scoreLabels = {
 	service: { label: 'Service et ambiance', points: ['Accueil', 'Rapidité', 'Cadre'] }
 } as const;
 
+// A score with a French decimal comma: 3,6.
+export const formatScore = (n: number) => String(n).replace('.', ',');
+
 // Score words, 1 to 5.
 export const scoreWords = [
 	'À rejeter à l’eau',

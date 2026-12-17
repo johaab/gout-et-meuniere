@@ -2,7 +2,7 @@
 	import Tabs from '#lib/components/Tabs.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import { accessLabels, statusLabels } from '#lib/labels.js';
+	import { formatScore, accessLabels, statusLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -188,7 +188,7 @@
 							<td>{shortDate(r.date)}</td>
 							<td class="wide">{r.restaurant}</td>
 							<td>{r.member}</td>
-							<td class="num wide">{r.average}</td>
+							<td class="num wide">{formatScore(r.average)}</td>
 							<td class="row-actions">
 								{@render open(`/admin/ratings/${r.id}`, label)}
 							</td>
