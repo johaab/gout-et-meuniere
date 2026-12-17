@@ -44,6 +44,21 @@
 			.map((a) => `${wouldReturnLabels[a]} (${top}/${total})`)
 			.join(', ');
 	}
+	// Unknown rows read « Non renseigné », and are left out once the visit is over.
+	const unset = 'Non renseigné';
+	let menu = $derived(
+		(
+			[
+				['Prix', v.priceChf === null ? unset : `CHF ${v.priceChf}`],
+				['Origine des perches', v.perchOrigin ? countryName(v.perchOrigin) : 'On ne sait pas'],
+				['Préparation', describe(v.preparation, preparationLabels, v.preparationOther)],
+				['Sauce sur les filets', describe(v.fishSauce, fishSauceLabels, v.fishSauceOther)],
+				['Sauces à part', describe(v.dipSauces, dipSauceLabels, v.dipSaucesOther)],
+				['Accompagnements', describe(v.sides, sideLabels, v.sidesOther)],
+				['Entrée', describe(v.starter, starterLabels, v.starterOther)]
+			] as const
+		).filter(([, value]) => v.status !== 'closed' || value !== unset)
+	);
 	let filled = $derived(ratingCount(v.ratings.length, v.expected));
 	let myRating = $derived(v.ratings.some((r) => r.mine));
 	// Ratings first, then the attendees still expected.
@@ -109,6 +124,9 @@
 		<p>{formatDate(v.date)}</p>
 		<p class="hint">Créée par {v.creator}</p>
 		<StatusBadge status={v.status} />
+		{#if v.result}<p>
+				<a class="restaurant-link" href="/restaurants/{v.restaurant.id}">Voir le restaurant</a>
+			</p>{/if}
 	</PageHeader>
 
 	{#if saved}
@@ -146,8 +164,10 @@
 				</dl>
 				<p>Y retourner : {majority(r.wouldReturn)}</p>
 			</Card>
-			{#if r.comments.length}
-				<h3>Commentaires</h3>
+		</section>
+		{#if r.comments.length}
+			<section class="comments">
+				<h2>Commentaires</h2>
 				<CardList items={r.comments} key={(c) => c.id}>
 					{#snippet card(c)}
 						<Card>
@@ -156,86 +176,85 @@
 						</Card>
 					{/snippet}
 				</CardList>
-			{/if}
+			</section>
+		{/if}
+		<section class="closed-menu">
+			<h2>Le menu</h2>
+			<Card as="dl">
+				{#each menu as [label, value] (label)}
+					<dt>{label}</dt>
+					<dd>{value}</dd>
+				{/each}
+			</Card>
 		</section>
+	{:else}
+		<div class="columns">
+			<div class="column">
+				<section>
+					<h2>Le menu</h2>
+					<Card as="dl">
+						{#each menu as [label, value] (label)}
+							<dt>{label}</dt>
+							<dd>{value}</dd>
+						{/each}
+					</Card>
+				</section>
+
+				{#if data.guests}
+					<GuestInvites
+						invited={data.guests.invited}
+						known={data.guests.known}
+						link={form && 'link' in form ? form.link : undefined}
+						error={form && 'guestError' in form ? form.guestError : undefined}
+					/>
+				{/if}
+			</div>
+
+			<div class="column">
+				<section>
+					<h2>Le restaurant</h2>
+					<Card href="/restaurants/{v.restaurant.id}">
+						<strong>{v.restaurant.name}</strong>
+						{#if v.restaurant.address}<Address address={v.restaurant.address} muted />{/if}
+					</Card>
+				</section>
+
+				<section>
+					<h2>Avis</h2>
+					{#if people.length}
+						<CardList items={people} key={(p) => p.key}>
+							{#snippet card({ rating: r, nickname })}
+								{#if r?.mine}
+									<Card href={v.status === 'open' ? `/visits/${v.id}/rating` : undefined}>
+										<strong>Mon avis</strong>
+										<span>
+											Moyenne {formatScore(r.average!)} sur 5 · Y retourner : {wouldReturnLabels[
+												r.wouldReturn!
+											]}
+										</span>
+										{#if v.status === 'open'}<Badge tone="accent">Modifiable</Badge>{/if}
+									</Card>
+								{:else if r}
+									<Card>{nickname}</Card>
+								{:else}
+									<Card class="waiting">{nickname} <span class="hint">en attente</span></Card>
+								{/if}
+							{/snippet}
+						</CardList>
+					{:else if v.status === 'draft'}
+						<EmptyState>Les avis seront possibles une fois la visite ouverte.</EmptyState>
+					{:else}
+						<EmptyState>Aucun avis pour l’instant.</EmptyState>
+					{/if}
+					{#if v.ratings.length || v.expected}
+						<p class="hint">
+							{filled}
+						</p>
+					{/if}
+				</section>
+			</div>
+		</div>
 	{/if}
-
-	<div class="columns">
-		<div class="column">
-			<section>
-				<h2>Le menu</h2>
-				<Card as="dl">
-					<dt>Prix</dt>
-					<dd>{v.priceChf === null ? 'Non renseigné' : `CHF ${v.priceChf}`}</dd>
-					<dt>Origine des perches</dt>
-					<dd>{v.perchOrigin ? countryName(v.perchOrigin) : 'On ne sait pas'}</dd>
-					<dt>Préparation</dt>
-					<dd>{describe(v.preparation, preparationLabels, v.preparationOther)}</dd>
-					<dt>Sauce sur les filets</dt>
-					<dd>{describe(v.fishSauce, fishSauceLabels, v.fishSauceOther)}</dd>
-					<dt>Sauces à part</dt>
-					<dd>{describe(v.dipSauces, dipSauceLabels, v.dipSaucesOther)}</dd>
-					<dt>Accompagnements</dt>
-					<dd>{describe(v.sides, sideLabels, v.sidesOther)}</dd>
-					<dt>Entrée</dt>
-					<dd>{describe(v.starter, starterLabels, v.starterOther)}</dd>
-				</Card>
-			</section>
-
-			{#if data.guests}
-				<GuestInvites
-					invited={data.guests.invited}
-					known={data.guests.known}
-					link={form && 'link' in form ? form.link : undefined}
-					error={form && 'guestError' in form ? form.guestError : undefined}
-				/>
-			{/if}
-		</div>
-
-		<div class="column">
-			<section>
-				<h2>Le restaurant</h2>
-				<Card href="/restaurants/{v.restaurant.id}">
-					<strong>{v.restaurant.name}</strong>
-					{#if v.restaurant.address}<Address address={v.restaurant.address} muted />{/if}
-				</Card>
-			</section>
-
-			<section>
-				<h2>Avis</h2>
-				{#if people.length}
-					<CardList items={people} key={(p) => p.key}>
-						{#snippet card({ rating: r, nickname })}
-							{#if r?.mine}
-								<Card href={v.status === 'open' ? `/visits/${v.id}/rating` : undefined}>
-									<strong>Mon avis</strong>
-									<span>
-										Moyenne {formatScore(r.average!)} sur 5 · Y retourner : {wouldReturnLabels[
-											r.wouldReturn!
-										]}
-									</span>
-									{#if v.status === 'open'}<Badge tone="accent">Modifiable</Badge>{/if}
-								</Card>
-							{:else if r}
-								<Card>{nickname}</Card>
-							{:else}
-								<Card class="waiting">{nickname} <span class="hint">en attente</span></Card>
-							{/if}
-						{/snippet}
-					</CardList>
-				{:else if v.status === 'draft'}
-					<EmptyState>Les avis seront possibles une fois la visite ouverte.</EmptyState>
-				{:else}
-					<EmptyState>Aucun avis pour l’instant.</EmptyState>
-				{/if}
-				{#if v.ratings.length || v.expected}
-					<p class="hint">
-						{filled}
-					</p>
-				{/if}
-			</section>
-		</div>
-	</div>
 	<ActionBar>
 		{@render pageActions(true)}
 		{#if data.canRate && !myRating}{@render rate()}{/if}
@@ -243,6 +262,10 @@
 </main>
 
 <style>
+	:global(.restaurant-link) {
+		color: var(--accent);
+		font-weight: 500;
+	}
 	.overall {
 		color: var(--muted);
 	}
@@ -253,10 +276,7 @@
 	}
 	.verdict dl.criteria {
 		display: grid;
-		grid-template-columns:
-			minmax(0, max-content) minmax(4rem, 8rem)
-			3ch; /* gauges of one length, 5 when full */
-		justify-content: start;
+		grid-template-columns: max-content minmax(3rem, 1fr) 3ch; /* gauges of one length */
 		gap: var(--space-1) var(--space-3);
 		align-items: center;
 	}
@@ -273,8 +293,13 @@
 		border-radius: 1rem;
 		background: linear-gradient(to right, var(--accent) calc(var(--share) * 100%), var(--line) 0);
 	}
-	.verdict h3 {
-		margin: var(--space-3) 0 0;
+	.comments :global(ul.cards) {
+		grid-template-columns: 1fr; /* one column, read top to bottom */
+	}
+	.verdict,
+	.comments,
+	.closed-menu {
+		max-width: 40rem;
 	}
 	blockquote {
 		margin: 0;
