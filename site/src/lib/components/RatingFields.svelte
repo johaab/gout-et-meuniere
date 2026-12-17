@@ -82,10 +82,7 @@
 	</section>
 
 	<section>
-		<header class="section-header">
-			<h2>Les notes</h2>
-			<p class="hint">Plus il y a de poissons, meilleur c’était</p>
-		</header>
+		<h2>Les notes</h2>
 		<div class="scores">
 			{#each scores as key (key)}
 				<ScorePicker
