@@ -21,6 +21,8 @@
 	} = $props();
 
 	const uid = $props.id();
+	// Like the destiny: the worst outcome first, the best last.
+	const returnOrder = [...wouldReturnAnswers].reverse();
 
 	// The fillet count, counted when the plate arrives: typed, or stepped with − and +, 1 to 30.
 	let fillets = $derived<number | null>(values.filletCount ? Number(values.filletCount) : null);
@@ -98,7 +100,8 @@
 		</div>
 	</section>
 
-	<!-- Both questions are ordered scales: their answers stack on one thin line, a ladder. -->
+	<!-- Both questions are ordered scales, worst outcome first: their answers stack on one thin
+	     line, a ladder. -->
 	<section>
 		<h2>Le verdict</h2>
 		<fieldset
@@ -108,7 +111,7 @@
 		>
 			<legend>Est-ce que tu y retournerais pour des filets de perche&nbsp;?</legend>
 			<div class="rungs">
-				{#each wouldReturnAnswers as a (a)}
+				{#each returnOrder as a (a)}
 					<label class="inline">
 						<input
 							type="radio"
