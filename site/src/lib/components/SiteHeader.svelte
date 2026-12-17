@@ -10,7 +10,6 @@
 	}: { isAdmin: boolean; loggedIn: boolean; todo?: number } = $props(); // todo: items waiting for an admin
 
 	const publicLinks = [
-		{ href: '/', label: 'Accueil' },
 		{ href: '/rankings', label: 'Perchomètre' },
 		{ href: '/restaurants', label: 'Restaurants' }
 	];
