@@ -57,6 +57,8 @@ export const accessLabels = { add: 'Accès à ajouter', remove: 'Accès à retir
 
 // Each score: a short title and the points it covers.
 // Scored by the site from the visit, not by the tasters.
+export const returnLabel = 'Y retourner';
+
 export const factLabels = { price: 'Prix', origin: 'Provenance des perches' };
 
 export const scoreLabels = {

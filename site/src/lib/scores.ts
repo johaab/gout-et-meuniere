@@ -12,7 +12,11 @@ export type Scores = {
 	sides: number;
 	quantity: number;
 	service: number;
+	wouldReturn: 'yes' | 'maybe' | 'no';
 };
+
+/** Y retourner: no 1, mouais 3, yes 5. */
+export const returnScore = { no: 1, maybe: 3, yes: 5 } as const;
 
 /** What the site scores itself, from the visit: the plate's price and the perch's origin. */
 export type VisitFacts = { priceChf: number | null; perchOrigin: string | null };
@@ -37,11 +41,25 @@ export const originScore = (code: string | null) =>
 
 // It's a filet de perche ranking: the fillets count double, the origin half. Fries only when
 // served. Price and origin always count, at the lowest when unknown.
-const WEIGHTS = { fish: 2, fries: 1, sides: 1, quantity: 1, service: 1, price: 1, origin: 0.5 };
+const WEIGHTS = {
+	fish: 2,
+	fries: 1,
+	sides: 1,
+	quantity: 1,
+	service: 1,
+	return: 1,
+	price: 1,
+	origin: 0.5
+};
 type Criterion = keyof typeof WEIGHTS;
 
 const criteriaOf = (r: Scores, facts?: VisitFacts): Record<Criterion, number | null> => ({
-	...r,
+	fish: r.fish,
+	fries: r.fries,
+	sides: r.sides,
+	quantity: r.quantity,
+	service: r.service,
+	return: returnScore[r.wouldReturn],
 	price: facts ? priceScore(facts.priceChf) : null,
 	origin: facts ? originScore(facts.perchOrigin) : null
 });
@@ -64,10 +82,7 @@ export function ratingScore(r: Scores, facts?: VisitFacts) {
 export const ratingAverage = (r: Scores) => round1(ratingScore(r));
 
 /** A closed visit's result: overall score, each criterion's average, the would return split. */
-export function visitResult(
-	ratings: (Scores & { wouldReturn: 'yes' | 'maybe' | 'no' })[],
-	facts: VisitFacts
-) {
+export function visitResult(ratings: Scores[], facts: VisitFacts) {
 	const count = (a: string) => ratings.filter((r) => r.wouldReturn === a).length;
 	return {
 		score: round1(ratings.reduce((a, r) => a + ratingScore(r, facts), 0) / ratings.length),

@@ -7,11 +7,12 @@ it('averages to one decimal, ignoring missing scores', () => {
 	expect(average([])).toBe(0);
 });
 
-const base = { fish: 4, sides: 3, quantity: 4, service: 4 };
+const base = { fish: 4, sides: 3, quantity: 4, service: 4, wouldReturn: 'maybe' as const };
 
-it('counts the fish double and fries only when scored', () => {
-	expect(ratingAverage({ ...base, fries: null })).toBe(3.8); // 19 / 5
-	expect(ratingAverage({ ...base, fries: 5 })).toBe(4); // 24 / 6
+it('counts the fish double, fries only when scored, and Y retourner', () => {
+	expect(ratingAverage({ ...base, fries: null })).toBe(3.7); // 22 / 6
+	expect(ratingAverage({ ...base, fries: 5 })).toBe(3.9); // 27 / 7
+	expect(ratingAverage({ ...base, fries: null, wouldReturn: 'yes' })).toBe(4); // 24 / 6
 });
 
 it('scores the price in bands', () => {
@@ -28,6 +29,6 @@ it('scores the origin by distance', () => {
 
 it('adds the price, and the origin at half weight, the lowest when unknown', () => {
 	const r = { ...base, fries: null };
-	expect(ratingScore(r, { priceChf: 22, perchOrigin: 'CH' })).toBeCloseTo(26.5 / 6.5); // +5, +2.5
-	expect(ratingScore(r, { priceChf: null, perchOrigin: null })).toBeCloseTo(20.5 / 6.5); // +1, +0.5
+	expect(ratingScore(r, { priceChf: 22, perchOrigin: 'CH' })).toBeCloseTo(29.5 / 7.5); // +5, +2.5
+	expect(ratingScore(r, { priceChf: null, perchOrigin: null })).toBeCloseTo(23.5 / 7.5); // +1, +0.5
 });

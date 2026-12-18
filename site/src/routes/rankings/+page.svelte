@@ -16,6 +16,7 @@
 			<ul>
 				<li>Nos critiques répondent à une série de questions et attribuent des notes sur 5.</li>
 				<li>Les filets de perche comptent double.</li>
+				<li>Vouloir y retourner compte aussi : oui vaut 5, mouais 3 et non 1.</li>
 				<li>
 					Le prix et la provenance des perches comptent aussi : un plat bon marché et des perches
 					d’ici font monter la note, un prix ou une provenance inconnus la font baisser.

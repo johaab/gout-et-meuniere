@@ -16,7 +16,8 @@ export async function race() {
 					fries: true,
 					sides: true,
 					quantity: true,
-					service: true
+					service: true,
+					wouldReturn: true
 				},
 				with: { destiny: { columns: { position: true, label: true } } }
 			}
