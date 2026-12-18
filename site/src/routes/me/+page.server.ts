@@ -30,8 +30,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 				restaurant: r.visit.restaurant.name,
 				date: r.visit.date,
 				status: r.visit.status,
-				average: ratingAverage(r),
-				wouldReturn: r.wouldReturn
+				average: ratingAverage(r)
 			}))
 			.sort((a, b) => b.date.localeCompare(a.date)),
 		visits: visits.map((v) => ({

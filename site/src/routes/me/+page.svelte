@@ -6,7 +6,7 @@
 	import CardList from '#lib/components/ui/CardList.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import { enhance } from '$app/forms';
-	import { formatScore, formatDate, wouldReturnLabels } from '#lib/labels.js';
+	import { formatScore, formatDate } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -58,9 +58,7 @@
 							<strong>{r.restaurant}</strong>
 							<span class="hint">{formatDate(r.date)}</span>
 							<span>
-								Moyenne {formatScore(r.average)} sur 5 · Y retourner : {wouldReturnLabels[
-									r.wouldReturn
-								]}
+								Ta note : {formatScore(r.average)} sur 5
 							</span>
 							{#if r.status === 'open'}<Badge tone="accent">Modifiable</Badge>{/if}
 						</Card>

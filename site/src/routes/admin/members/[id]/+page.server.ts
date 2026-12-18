@@ -7,6 +7,7 @@ import { db } from '#lib/server/db/index.js';
 import { member, rating, visit, visitAttendee } from '#lib/server/db/schema.js';
 import { displayName } from '#lib/labels.js';
 import { adminCrumb } from '#lib/crumbs.js';
+import { ratingAverage } from '#lib/scores.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
@@ -52,8 +53,7 @@ export const load: PageServerLoad = async ({ params }) => {
 				visitId: r.visitId,
 				restaurant: r.visit.restaurant.name,
 				date: r.visit.date,
-				fish: r.fish,
-				wouldReturn: r.wouldReturn,
+				average: ratingAverage(r),
 				destiny: r.destiny?.label ?? null,
 				comment: r.comment
 			}))
