@@ -56,6 +56,9 @@ export const wouldReturnLabels: Record<(typeof wouldReturnAnswers)[number], stri
 export const accessLabels = { add: 'Accès à ajouter', remove: 'Accès à retirer' };
 
 // Each score: a short title and the points it covers.
+// Scored by the site from the visit, not by the tasters.
+export const factLabels = { price: 'Prix', origin: 'Origine des perches' };
+
 export const scoreLabels = {
 	fish: { label: 'Filets de perche', points: ['Fraîcheur', 'Cuisson', 'Texture', 'Goût'] },
 	fries: { label: 'Frites', points: ['Cuisson', 'Croustillant', 'Assaisonnement'] },
@@ -64,7 +67,6 @@ export const scoreLabels = {
 		points: ['Sauce', 'Légumes', 'Équilibre de l’assiette']
 	},
 	quantity: { label: 'Quantité', points: ['Portion', 'Satiété'] },
-	value: { label: 'Rapport qualité-prix', points: ['Le repas vaut-il son prix ?'] },
 	service: { label: 'Service et ambiance', points: ['Accueil', 'Rapidité', 'Cadre'] }
 } as const;
 

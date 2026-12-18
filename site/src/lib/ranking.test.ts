@@ -6,7 +6,6 @@ const avis = (all: number) => ({
 	fries: null,
 	sides: all,
 	quantity: all,
-	value: all,
 	service: all
 });
 const visit = (id: number, ...scores: number[]) => ({

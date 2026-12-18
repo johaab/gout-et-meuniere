@@ -19,7 +19,6 @@ export const toRatingValues = (r: typeof rating.$inferSelect) => ({
 	fries: asText(r.fries),
 	sides: asText(r.sides),
 	quantity: asText(r.quantity),
-	value: asText(r.value),
 	service: asText(r.service),
 	filletCount: asText(r.filletCount),
 	wouldReturn: r.wouldReturn,

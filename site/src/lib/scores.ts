@@ -11,45 +11,69 @@ export type Scores = {
 	fries: number | null;
 	sides: number;
 	quantity: number;
-	value: number;
 	service: number;
 };
 
-// It's a filet de perche ranking: the fillets count double. Fries only when scored.
-const WEIGHTS: Record<keyof Scores, number> = {
-	fish: 2,
-	fries: 1,
-	sides: 1,
-	quantity: 1,
-	value: 1,
-	service: 1
-};
+/** What the site scores itself, from the visit: the plate's price and the perch's origin. */
+export type VisitFacts = { priceChf: number | null; perchOrigin: string | null };
 
-/** Weighted score of one avis, unrounded (for further averaging). */
-export function ratingScore(r: Scores) {
+/** CHF 22 or less: 5, then 4, 3, 2, and 1 from CHF 40. */
+export const priceScore = (chf: number | null) =>
+	chf === null ? null : chf <= 22 ? 5 : chf <= 27 ? 4 : chf <= 32 ? 3 : chf <= 39 ? 2 : 1;
+
+const NEIGHBOURS = ['DE', 'FR', 'IT', 'AT', 'LI'];
+const EUROPE = ['EE', 'PL', 'FI', 'LT', 'LV', 'SE', 'IE', 'NL', 'BE', 'DK', 'NO', 'CZ', 'HU'];
+/** Swiss perch: 5, neighbours: 4, rest of Europe: 3, farther: 1. Unknown: not scored. */
+export const originScore = (code: string | null) =>
+	code === null
+		? null
+		: code === 'CH'
+			? 5
+			: NEIGHBOURS.includes(code)
+				? 4
+				: EUROPE.includes(code)
+					? 3
+					: 1;
+
+// It's a filet de perche ranking: the fillets count double, the origin half. Fries, price and
+// origin only when known.
+const WEIGHTS = { fish: 2, fries: 1, sides: 1, quantity: 1, service: 1, price: 1, origin: 0.5 };
+type Criterion = keyof typeof WEIGHTS;
+
+const criteriaOf = (r: Scores, facts?: VisitFacts): Record<Criterion, number | null> => ({
+	...r,
+	price: facts ? priceScore(facts.priceChf) : null,
+	origin: facts ? originScore(facts.perchOrigin) : null
+});
+
+/** Weighted score of one avis, with the visit's price and origin when given. Unrounded. */
+export function ratingScore(r: Scores, facts?: VisitFacts) {
+	const all = criteriaOf(r, facts);
 	let sum = 0;
 	let weight = 0;
-	for (const [key, w] of Object.entries(WEIGHTS) as [keyof Scores, number][]) {
-		if (r[key] === null) continue;
-		sum += r[key] * w;
+	for (const [key, w] of Object.entries(WEIGHTS) as [Criterion, number][]) {
+		const v = all[key];
+		if (v === null) continue;
+		sum += v * w;
 		weight += w;
 	}
 	return sum / weight;
 }
 
-/** The score shown for one avis, one decimal. */
+/** A taster's own score: their notes only, one decimal. */
 export const ratingAverage = (r: Scores) => round1(ratingScore(r));
 
-const criteria = ['fish', 'fries', 'sides', 'quantity', 'value', 'service'] as const;
-
 /** A closed visit's result: overall score, each criterion's average, the would return split. */
-export function visitResult(ratings: (Scores & { wouldReturn: 'yes' | 'maybe' | 'no' })[]) {
+export function visitResult(
+	ratings: (Scores & { wouldReturn: 'yes' | 'maybe' | 'no' })[],
+	facts: VisitFacts
+) {
 	const count = (a: string) => ratings.filter((r) => r.wouldReturn === a).length;
 	return {
-		score: round1(ratings.reduce((a, r) => a + ratingScore(r), 0) / ratings.length),
-		criteria: criteria
-			.map((key) => ({ key, average: average(ratings.map((r) => r[key])) }))
-			.filter((c) => c.average > 0), // fries only when scored
+		score: round1(ratings.reduce((a, r) => a + ratingScore(r, facts), 0) / ratings.length),
+		criteria: (Object.keys(WEIGHTS) as Criterion[])
+			.map((key) => ({ key, average: average(ratings.map((r) => criteriaOf(r, facts)[key])) }))
+			.filter((c) => c.average > 0), // fries, price and origin only when known
 		wouldReturn: { yes: count('yes'), maybe: count('maybe'), no: count('no') }
 	};
 }

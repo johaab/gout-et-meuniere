@@ -50,6 +50,13 @@
       "when": 1797530385814,
       "tag": "0006_fix_destiny_apostrophe",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797610935263,
+      "tag": "0007_drop_rating_value",
+      "breakpoints": true
     }
   ]
 }

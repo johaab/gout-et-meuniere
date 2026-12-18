@@ -32,7 +32,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			ratedByMe: v.ratings.some((r) => r.memberId === me),
 			canRate: canRate(v, me),
 			// Finished visits: their overall score.
-			score: v.status === 'closed' && v.ratings.length ? visitResult(v.ratings).score : null
+			score: v.status === 'closed' && v.ratings.length ? visitResult(v.ratings, v).score : null
 		}))
 	};
 };

@@ -29,6 +29,7 @@
 		starterLabels,
 		wouldReturnLabels,
 		scoreLabels,
+		factLabels,
 		scoreWords
 	} from '#lib/labels.js';
 	import type { PageProps } from './$types';
@@ -177,7 +178,11 @@
 				<dl class="criteria">
 					{#each r.criteria as c (c.key)}
 						<div class="criterion">
-							<dt>{scoreLabels[c.key].label}</dt>
+							<dt>
+								{c.key === 'price' || c.key === 'origin'
+									? factLabels[c.key]
+									: scoreLabels[c.key].label}
+							</dt>
 							<dd class="bar" style:--share={c.average / 5} aria-hidden="true"></dd>
 							<dd class="value">{formatScore(c.average)}</dd>
 						</div>
