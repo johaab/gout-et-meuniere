@@ -3,7 +3,8 @@
 	import ScorePicker from './ScorePicker.svelte';
 	import TextArea from './TextArea.svelte';
 	import { wouldReturnAnswers } from '#lib/enums.js';
-	import { scoreLabels, wouldReturnLabels } from '#lib/labels.js';
+	import { countryName, pointsHint, scoreLabels, wouldReturnLabels } from '#lib/labels.js';
+	import { originScore, priceScore } from '#lib/scores.js';
 
 	// The rating form's fields, editable (Mon avis) or read only (admin).
 	let {
@@ -11,12 +12,14 @@
 		errors = {},
 		destinyAnswers,
 		friesApply,
+		visit,
 		readonly = false
 	}: {
 		values?: Record<string, string>;
 		errors?: Record<string, string>;
 		destinyAnswers: { id: number; label: string }[];
 		friesApply: boolean;
+		visit?: { price: number | null; origin: string | null }; // shown, not editable
 		readonly?: boolean;
 	} = $props();
 
@@ -96,6 +99,29 @@
 					{errors.filletCount}
 				</span>{/if}
 		</div>
+		{#if visit}
+			<dl class="given">
+				<div class="field">
+					<dt>Prix du menu</dt>
+					<dd class="value">{visit.price === null ? 'Inconnu' : `CHF ${visit.price}`}</dd>
+					<dd class="hint">
+						{pointsHint(priceScore(visit.price), visit.price !== null, 'Ce prix', 'Prix inconnu')}
+					</dd>
+				</div>
+				<div class="field">
+					<dt>Provenance des perches</dt>
+					<dd class="value">{visit.origin ? countryName(visit.origin) : 'Inconnue'}</dd>
+					<dd class="hint">
+						{pointsHint(
+							originScore(visit.origin),
+							!!visit.origin,
+							'Cette provenance',
+							'Provenance inconnue'
+						)}
+					</dd>
+				</div>
+			</dl>
+		{/if}
 	</section>
 
 	<section>
@@ -223,6 +249,26 @@
 	}
 	.invalid {
 		color: var(--danger);
+	}
+	/* Set with the visit: read only, like a locked field. */
+	.given {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+		gap: var(--space-4) var(--space-3);
+		margin: 0;
+	}
+	.given dd {
+		margin: 0;
+	}
+	.given .value {
+		min-height: var(--tap);
+		display: flex;
+		align-items: center;
+		padding-inline: 0.75rem;
+		border: 1px dashed var(--line-strong);
+		border-radius: var(--radius);
+		background: var(--panel);
+		color: var(--muted);
 	}
 	.stepper {
 		user-select: none; /* a long press must not select text */
