@@ -260,6 +260,12 @@
 	.given dd {
 		margin: 0;
 	}
+	/* Label, box and hint share rows, so the two fields line up side by side. */
+	.given .field {
+		grid-row: span 3;
+		grid-template-rows: subgrid;
+		align-items: start;
+	}
 	.given .value {
 		min-height: var(--tap);
 		display: flex;
