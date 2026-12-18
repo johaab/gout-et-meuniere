@@ -63,8 +63,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 								id: r.id,
 								nickname: r.member.nickname,
 								mine: true,
-								average: ratingAverage(r),
-								wouldReturn: r.wouldReturn
+								average: ratingAverage(r)
 							}
 						: { id: r.id, nickname: displayName(r.member.nickname, r.member.kind), mine: false }
 				)
@@ -77,7 +76,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 						count: v.ratings.length,
 						rank,
 						destiny: verdict(v.ratings.map((r) => r.destiny))?.label,
-						mine: mine && { average: ratingAverage(mine), wouldReturn: mine.wouldReturn },
+						mine: mine && { average: ratingAverage(mine) },
 						comments: v.ratings
 							.filter((r) => r.comment?.trim())
 							.map((r) => ({

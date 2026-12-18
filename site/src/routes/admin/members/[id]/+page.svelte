@@ -13,7 +13,7 @@
 	import Field from '#lib/components/ui/Field.svelte';
 	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
-	import { accessLabels, formatDate, wouldReturnLabels } from '#lib/labels.js';
+	import { accessLabels, formatDate, formatScore } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -100,7 +100,7 @@
 				<Card href="/visits/{r.visitId}">
 					<strong>{r.restaurant}</strong>
 					<span class="hint">{formatDate(r.date)}</span>
-					<span>Filets {r.fish} sur 5 · Y retourner : {wouldReturnLabels[r.wouldReturn]}</span>
+					<span>Note : {formatScore(r.average)} sur 5</span>
 					{#if r.destiny}<span class="hint">{r.destiny}</span>{/if}
 					{#if r.comment}<span class="comment">« {r.comment} »</span>{/if}
 				</Card>

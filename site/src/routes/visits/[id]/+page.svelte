@@ -28,7 +28,6 @@
 		formatDate,
 		ratingCount,
 		starterLabels,
-		wouldReturnLabels,
 		scoreWords
 	} from '#lib/labels.js';
 	import type { PageProps } from './$types';
@@ -169,9 +168,7 @@
 				<Gauges criteria={r.criteria} />
 				{#if r.mine}
 					<p class="hint mine">
-						Ta note&nbsp;: {formatScore(r.mine.average)} · Y retourner&nbsp;: {wouldReturnLabels[
-							r.mine.wouldReturn
-						]}
+						Ta note&nbsp;: {formatScore(r.mine.average)}
 					</p>
 				{/if}
 			</Card>
@@ -210,9 +207,7 @@
 								{#if r?.mine}
 									<span><strong>Toi</strong></span>
 									<span class="hint">
-										{formatScore(r.average!)} sur 5 · Y retourner&nbsp;: {wouldReturnLabels[
-											r.wouldReturn!
-										]}
+										{formatScore(r.average!)} sur 5
 									</span>
 								{:else}
 									<span>{nickname}</span>
