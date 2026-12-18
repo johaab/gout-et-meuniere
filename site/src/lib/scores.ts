@@ -81,14 +81,12 @@ export function ratingScore(r: Scores, facts?: VisitFacts) {
 /** A taster's own score: their notes only, one decimal. */
 export const ratingAverage = (r: Scores) => round1(ratingScore(r));
 
-/** A closed visit's result: overall score, each criterion's average, the would return split. */
+/** A closed visit's result: overall score and each criterion's average. */
 export function visitResult(ratings: Scores[], facts: VisitFacts) {
-	const count = (a: string) => ratings.filter((r) => r.wouldReturn === a).length;
 	return {
 		score: round1(ratings.reduce((a, r) => a + ratingScore(r, facts), 0) / ratings.length),
 		criteria: (Object.keys(WEIGHTS) as Criterion[])
 			.map((key) => ({ key, average: average(ratings.map((r) => criteriaOf(r, facts)[key])) }))
-			.filter((c) => c.average > 0), // fries only when scored
-		wouldReturn: { yes: count('yes'), maybe: count('maybe'), no: count('no') }
+			.filter((c) => c.average > 0) // fries only when scored
 	};
 }

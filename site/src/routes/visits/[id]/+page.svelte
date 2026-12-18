@@ -37,14 +37,6 @@
 
 	let { data, form }: PageProps = $props();
 	let v = $derived(data.visit);
-	// "Oui, 3 avis sur 5", ties together: "Mouais ou Non, 2 avis sur 4 chacun".
-	function majority(counts: Record<keyof typeof wouldReturnLabels, number>) {
-		const total = counts.yes + counts.maybe + counts.no;
-		const top = Math.max(counts.yes, counts.maybe, counts.no);
-		const answers = (['yes', 'maybe', 'no'] as const).filter((a) => counts[a] === top);
-		const names = answers.map((a) => wouldReturnLabels[a]).join(' ou ');
-		return `${names}, ${top} avis sur ${total}${answers.length > 1 ? ' chacun' : ''}`;
-	}
 	// Unknown rows read « Non renseigné », and are left out once the visit is over.
 	const unset = 'Non renseigné';
 	let menu = $derived(
@@ -191,9 +183,8 @@
 						</div>
 					{/each}
 				</dl>
-				<p class="return">Y retourner&nbsp;: {majority(r.wouldReturn)}</p>
 				{#if r.mine}
-					<p class="hint">
+					<p class="hint mine">
 						Ta note&nbsp;: {formatScore(r.mine.average)} · Y retourner&nbsp;: {wouldReturnLabels[
 							r.mine.wouldReturn
 						]}
@@ -348,7 +339,7 @@
 			grid-column: 1 / -1;
 		}
 	}
-	.return {
+	.mine {
 		padding-top: var(--space-2);
 		border-top: 1px solid var(--line);
 	}
