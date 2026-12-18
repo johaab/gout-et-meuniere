@@ -17,6 +17,7 @@
 	restaurant={data.visit.restaurant}
 	date={data.visit.date}
 	price={data.visit.price}
+	origin={data.visit.origin}
 	{blocked}
 	values={form?.values ?? data.values}
 	errors={form?.errors}

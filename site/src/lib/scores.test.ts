@@ -18,17 +18,16 @@ it('scores the price in bands', () => {
 	expect([18, 22, 23, 27, 28, 32, 33, 39, 40, 48].map(priceScore)).toEqual([
 		5, 5, 4, 4, 3, 3, 2, 2, 1, 1
 	]);
-	expect(priceScore(null)).toBeNull();
+	expect(priceScore(null)).toBe(1);
 });
 
 it('scores the origin by distance', () => {
 	expect(['CH', 'FR', 'PL', 'KZ'].map(originScore)).toEqual([5, 4, 3, 1]);
-	expect(originScore(null)).toBeNull();
+	expect(originScore(null)).toBe(1);
 });
 
-it('adds the price, and the origin at half weight, when known', () => {
+it('adds the price, and the origin at half weight, the lowest when unknown', () => {
 	const r = { ...base, fries: null };
 	expect(ratingScore(r, { priceChf: 22, perchOrigin: 'CH' })).toBeCloseTo(26.5 / 6.5); // +5, +2.5
-	expect(ratingScore(r, { priceChf: 48, perchOrigin: null })).toBeCloseTo(20 / 6); // +1
-	expect(ratingScore(r, { priceChf: null, perchOrigin: null })).toBe(ratingScore(r));
+	expect(ratingScore(r, { priceChf: null, perchOrigin: null })).toBeCloseTo(20.5 / 6.5); // +1, +0.5
 });

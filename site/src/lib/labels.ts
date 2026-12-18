@@ -162,3 +162,9 @@ export const mapsUrl = (name: string, address: string) =>
 /** Public name of a member, before they picked a nickname. */
 export const displayName = (nickname: string | null, kind = 'member') =>
 	(nickname ?? 'Sans surnom') + (kind === 'guest' ? ' (invité)' : '');
+
+/** "Ce prix rapporte 4 points sur 5.", or "Prix inconnu : 1 point sur 5." */
+export const pointsHint = (points: number, known: boolean, subject: string, unknown: string) => {
+	const n = `${points} point${points > 1 ? 's' : ''} sur 5`;
+	return known ? `${subject} rapporte ${n}.` : `${unknown}\u00a0: ${n}.`;
+};

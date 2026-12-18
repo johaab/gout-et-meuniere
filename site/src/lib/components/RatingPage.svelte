@@ -9,13 +9,14 @@
 	import Button from './ui/Button.svelte';
 	import Facts from './ui/Facts.svelte';
 	import PageHeader from './ui/PageHeader.svelte';
-	import { formatDate, scoreLabels } from '../labels.js';
+	import { countryName, formatDate, scoreLabels } from '../labels.js';
 
 	// The « Mon avis » page, for members and for guests with their personal link.
 	let {
 		restaurant,
 		date,
 		price,
+		origin,
 		guest,
 		blocked,
 		notice,
@@ -28,6 +29,7 @@
 		restaurant: string;
 		date: string;
 		price?: number | null;
+		origin?: string | null;
 		guest?: string; // the guest's nickname: they rate under it, it can't be changed
 		blocked?: string; // why this person can't rate: replaces the form
 		notice?: Snippet; // message above the form
@@ -135,7 +137,8 @@
 			facts={[
 				{ text: restaurant, strong: true },
 				{ text: formatDate(date) },
-				price != null && { text: `CHF ${price}` }
+				price != null && { text: `CHF ${price}` },
+				!!origin && { text: `Perches : ${countryName(origin)}` }
 			]}
 		/>
 		{#if guest}<p class="hint">

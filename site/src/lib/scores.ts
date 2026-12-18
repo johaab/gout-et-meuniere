@@ -17,16 +17,16 @@ export type Scores = {
 /** What the site scores itself, from the visit: the plate's price and the perch's origin. */
 export type VisitFacts = { priceChf: number | null; perchOrigin: string | null };
 
-/** CHF 22 or less: 5, then 4, 3, 2, and 1 from CHF 40. */
+/** CHF 22 or less: 5, then 4, 3, 2, and 1 from CHF 40 or when unknown. */
 export const priceScore = (chf: number | null) =>
-	chf === null ? null : chf <= 22 ? 5 : chf <= 27 ? 4 : chf <= 32 ? 3 : chf <= 39 ? 2 : 1;
+	chf === null ? 1 : chf <= 22 ? 5 : chf <= 27 ? 4 : chf <= 32 ? 3 : chf <= 39 ? 2 : 1;
 
 const NEIGHBOURS = ['DE', 'FR', 'IT', 'AT', 'LI'];
 const EUROPE = ['EE', 'PL', 'FI', 'LT', 'LV', 'SE', 'IE', 'NL', 'BE', 'DK', 'NO', 'CZ', 'HU'];
-/** Swiss perch: 5, neighbours: 4, rest of Europe: 3, farther: 1. Unknown: not scored. */
+/** Swiss perch: 5, neighbours: 4, rest of Europe: 3, farther or unknown: 1. */
 export const originScore = (code: string | null) =>
 	code === null
-		? null
+		? 1
 		: code === 'CH'
 			? 5
 			: NEIGHBOURS.includes(code)
@@ -35,8 +35,8 @@ export const originScore = (code: string | null) =>
 					? 3
 					: 1;
 
-// It's a filet de perche ranking: the fillets count double, the origin half. Fries, price and
-// origin only when known.
+// It's a filet de perche ranking: the fillets count double, the origin half. Fries only when
+// served. Price and origin always count, at the lowest when unknown.
 const WEIGHTS = { fish: 2, fries: 1, sides: 1, quantity: 1, service: 1, price: 1, origin: 0.5 };
 type Criterion = keyof typeof WEIGHTS;
 
@@ -73,7 +73,7 @@ export function visitResult(
 		score: round1(ratings.reduce((a, r) => a + ratingScore(r, facts), 0) / ratings.length),
 		criteria: (Object.keys(WEIGHTS) as Criterion[])
 			.map((key) => ({ key, average: average(ratings.map((r) => criteriaOf(r, facts)[key])) }))
-			.filter((c) => c.average > 0), // fries, price and origin only when known
+			.filter((c) => c.average > 0), // fries only when scored
 		wouldReturn: { yes: count('yes'), maybe: count('maybe'), no: count('no') }
 	};
 }
