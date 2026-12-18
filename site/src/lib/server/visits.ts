@@ -1,6 +1,8 @@
 import { error } from '@sveltejs/kit';
 import { and, asc, eq, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm';
-import { toDayText } from '../labels.js';
+import { expectedRatings, toDayText } from '../labels.js';
+import { visitResult, type Scores } from '../scores.js';
+import { canRate } from './rules.js';
 import { db } from './db/index.js';
 import { member, restaurant, visit, visitAttendee } from './db/schema.js';
 
@@ -100,3 +102,27 @@ export function replaceAttendees(visitId: number, memberIds: number[]) {
 			] as const)
 		: ([clear] as const);
 }
+
+/** A visit as its card shows it: rating count, the viewer's part, and the score once closed. */
+export const visitCard = (
+	v: {
+		id: number;
+		date: string;
+		status: 'draft' | 'open' | 'closed';
+		priceChf: number | null;
+		perchOrigin: string | null;
+		ratings: (Scores & { memberId: number })[];
+		attendees: { memberId: number }[];
+		guests: { memberId: number }[];
+	},
+	me: number
+) => ({
+	id: v.id,
+	date: v.date,
+	status: v.status,
+	ratings: v.ratings.length,
+	expected: expectedRatings(v),
+	ratedByMe: v.ratings.some((r) => r.memberId === me),
+	canRate: canRate(v, me),
+	score: v.status === 'closed' && v.ratings.length ? visitResult(v.ratings, v).score : null
+});
