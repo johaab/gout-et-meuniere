@@ -22,6 +22,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		visit: {
 			date: v.date,
 			price: v.priceChf,
+			origin: v.perchOrigin,
 			open: v.status === 'open',
 			friesApply: friesApply(v.sides),
 			restaurant: v.restaurant.name

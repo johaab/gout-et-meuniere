@@ -25,3 +25,7 @@ docs/
 .wrangler/
 node_modules/
 .pnpm-store/
+
+# Database exports (personal data)
+*.sql
+!site/drizzle/*.sql

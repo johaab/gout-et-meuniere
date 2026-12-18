@@ -138,7 +138,6 @@ export const ratingSchema = z.object({
 	fries: optional(score),
 	sides: score,
 	quantity: score,
-	value: score,
 	service: score,
 	filletCount: z.preprocess(
 		(v) => (v === '' ? undefined : v), // empty = missing, not 0

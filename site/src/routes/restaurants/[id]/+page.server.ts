@@ -3,12 +3,22 @@ import { eq } from 'drizzle-orm';
 import { restaurantsCrumb } from '#lib/crumbs.js';
 import { db } from '#lib/server/db/index.js';
 import { restaurant, visit } from '#lib/server/db/schema.js';
+import { currentMember } from '#lib/server/member.js';
+import { visitCard } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const r = await db.query.restaurant.findFirst({
 		where: eq(restaurant.id, Number(params.id)),
-		with: { visits: { with: { ratings: { columns: { id: true } } } } }
+		with: {
+			visits: {
+				with: {
+					ratings: true,
+					attendees: { columns: { memberId: true } },
+					guests: { columns: { memberId: true } }
+				}
+			}
+		}
 	});
 	if (!r) error(404, 'Restaurant introuvable');
 	return {
@@ -17,7 +27,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		deletable: locals.isAdmin && r.visits.length === 0, // drafts count too
 		visits: r.visits
 			.filter((v) => v.status !== 'draft')
-			.map((v) => ({ id: v.id, date: v.date, status: v.status, ratings: v.ratings.length }))
+			.map((v) => visitCard(v, currentMember(locals).id))
 			.sort((a, b) => b.date.localeCompare(a.date))
 	};
 };

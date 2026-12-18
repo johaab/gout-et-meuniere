@@ -1,12 +1,10 @@
 import { desc, ne } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { visit } from '#lib/server/db/schema.js';
-import { canRate } from '#lib/server/rules.js';
+import { visitCard } from '#lib/server/visits.js';
 import { currentMember } from '#lib/server/member.js';
 import type { PageServerLoad } from './$types';
 import { visitsCrumb } from '#lib/crumbs.js';
-import { expectedRatings } from '#lib/labels.js';
-import { visitResult } from '#lib/scores.js';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const visits = await db.query.visit.findMany({
@@ -22,17 +20,6 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const me = currentMember(locals).id;
 	return {
 		crumbs: [visitsCrumb],
-		visits: visits.map((v) => ({
-			id: v.id,
-			date: v.date,
-			status: v.status,
-			restaurant: v.restaurant.name,
-			ratings: v.ratings.length,
-			expected: expectedRatings(v),
-			ratedByMe: v.ratings.some((r) => r.memberId === me),
-			canRate: canRate(v, me),
-			// Finished visits: their overall score.
-			score: v.status === 'closed' && v.ratings.length ? visitResult(v.ratings).score : null
-		}))
+		visits: visits.map((v) => ({ ...visitCard(v, me), restaurant: v.restaurant.name }))
 	};
 };

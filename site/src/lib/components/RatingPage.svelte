@@ -16,6 +16,7 @@
 		restaurant,
 		date,
 		price,
+		origin,
 		guest,
 		blocked,
 		notice,
@@ -28,6 +29,7 @@
 		restaurant: string;
 		date: string;
 		price?: number | null;
+		origin?: string | null;
 		guest?: string; // the guest's nickname: they rate under it, it can't be changed
 		blocked?: string; // why this person can't rate: replaces the form
 		notice?: Snippet; // message above the form
@@ -131,13 +133,7 @@
 
 <main class="page narrow">
 	<PageHeader title="Mon avis">
-		<Facts
-			facts={[
-				{ text: restaurant, strong: true },
-				{ text: formatDate(date) },
-				price != null && { text: `CHF ${price}` }
-			]}
-		/>
+		<Facts facts={[{ text: restaurant, strong: true }, { text: formatDate(date) }]} />
 		{#if guest}<p class="hint">
 				Bienvenue à la table de Goût&amp;Meunière. Tu donnes ton avis sous le surnom {guest}, le
 				seul nom visible sur le site.
@@ -164,7 +160,13 @@
 			onchange={refresh}
 			use:enhance={guard}
 		>
-			<RatingFields {values} errors={shown} {destinyAnswers} {friesApply} />
+			<RatingFields
+				{values}
+				errors={shown}
+				{destinyAnswers}
+				{friesApply}
+				visit={{ price: price ?? null, origin: origin ?? null }}
+			/>
 			<div class="wide-only save">
 				<Button>Enregistrer mon avis</Button>
 				{#if remaining}<p class="hint">{@render left()}</p>{/if}

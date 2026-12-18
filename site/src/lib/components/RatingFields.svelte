@@ -3,21 +3,22 @@
 	import ScorePicker from './ScorePicker.svelte';
 	import TextArea from './TextArea.svelte';
 	import { wouldReturnAnswers } from '#lib/enums.js';
-	import { scoreLabels, wouldReturnLabels } from '#lib/labels.js';
+	import { countryName, pointsHint, scoreLabels, wouldReturnLabels } from '#lib/labels.js';
+	import { originScore, priceScore } from '#lib/scores.js';
 
-	// The rating form's fields, editable (Mon avis) or read only (admin).
+	// The rating form's fields.
 	let {
 		values = {},
 		errors = {},
 		destinyAnswers,
 		friesApply,
-		readonly = false
+		visit
 	}: {
 		values?: Record<string, string>;
 		errors?: Record<string, string>;
 		destinyAnswers: { id: number; label: string }[];
 		friesApply: boolean;
-		readonly?: boolean;
+		visit?: { price: number | null; origin: string | null }; // shown, not editable
 	} = $props();
 
 	const uid = $props.id();
@@ -48,8 +49,7 @@
 	);
 </script>
 
-<!-- A disabled fieldset disables every control inside it. -->
-<fieldset class="fields" disabled={readonly}>
+<fieldset class="fields">
 	<section>
 		<h2>Les indiscutables</h2>
 		<div class="field">
@@ -57,17 +57,17 @@
 				Nombre de filets dans l’assiette
 			</label>
 			<span class="stepper">
-				{#if !readonly}<IconButton
-						icon="minus"
-						label="Un filet de moins"
-						type="button"
-						onpointerdown={(e) => press(-1, e.currentTarget as HTMLButtonElement)}
-						onpointerup={release}
-						onpointerleave={release}
-						onpointercancel={release}
-						oncontextmenu={(e) => e.preventDefault()}
-						onclick={(e) => e.detail === 0 && step(-1, e.currentTarget as HTMLButtonElement)}
-					/>{/if}
+				<IconButton
+					icon="minus"
+					label="Un filet de moins"
+					type="button"
+					onpointerdown={(e) => press(-1, e.currentTarget as HTMLButtonElement)}
+					onpointerup={release}
+					onpointerleave={release}
+					onpointercancel={release}
+					oncontextmenu={(e) => e.preventDefault()}
+					onclick={(e) => e.detail === 0 && step(-1, e.currentTarget as HTMLButtonElement)}
+				/>
 				<input
 					id="{uid}-count"
 					name="filletCount"
@@ -80,22 +80,45 @@
 					required
 					bind:value={fillets}
 				/>
-				{#if !readonly}<IconButton
-						icon="plus"
-						label="Un filet de plus"
-						type="button"
-						onpointerdown={(e) => press(1, e.currentTarget as HTMLButtonElement)}
-						onpointerup={release}
-						onpointerleave={release}
-						onpointercancel={release}
-						oncontextmenu={(e) => e.preventDefault()}
-						onclick={(e) => e.detail === 0 && step(1, e.currentTarget as HTMLButtonElement)}
-					/>{/if}
+				<IconButton
+					icon="plus"
+					label="Un filet de plus"
+					type="button"
+					onpointerdown={(e) => press(1, e.currentTarget as HTMLButtonElement)}
+					onpointerup={release}
+					onpointerleave={release}
+					onpointercancel={release}
+					oncontextmenu={(e) => e.preventDefault()}
+					onclick={(e) => e.detail === 0 && step(1, e.currentTarget as HTMLButtonElement)}
+				/>
 			</span>
 			{#if errors.filletCount}<span id="{uid}-fillets" class="error">
 					{errors.filletCount}
 				</span>{/if}
 		</div>
+		{#if visit}
+			<dl class="given">
+				<div class="field">
+					<dt>Prix du menu</dt>
+					<dd class="value">{visit.price === null ? 'Inconnu' : `CHF ${visit.price}`}</dd>
+					<dd class="hint">
+						{pointsHint(priceScore(visit.price), visit.price !== null, 'du prix', 'Prix inconnu')}
+					</dd>
+				</div>
+				<div class="field">
+					<dt>Provenance des perches</dt>
+					<dd class="value">{visit.origin ? countryName(visit.origin) : 'Inconnue'}</dd>
+					<dd class="hint">
+						{pointsHint(
+							originScore(visit.origin),
+							!!visit.origin,
+							'de la provenance',
+							'Provenance inconnue'
+						)}
+					</dd>
+				</div>
+			</dl>
+		{/if}
 	</section>
 
 	<section>
@@ -177,7 +200,7 @@
 			value={values.comment}
 			maxlength={2000}
 			error={errors.comment}
-			placeholder={readonly ? '' : 'Cuisson, sauce, frites, ambiance… tout ce qui t’a marqué.'}
+			placeholder="Cuisson, sauce, frites, ambiance… tout ce qui t’a marqué."
 		/>
 	</section>
 </fieldset>
@@ -223,6 +246,32 @@
 	}
 	.invalid {
 		color: var(--danger);
+	}
+	/* Set with the visit: read only, like a locked field. */
+	.given {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+		gap: var(--space-4) var(--space-3);
+		margin: 0;
+	}
+	.given dd {
+		margin: 0;
+	}
+	/* Label, box and hint share rows, so the two fields line up side by side. */
+	.given .field {
+		grid-row: span 3;
+		grid-template-rows: subgrid;
+		align-items: start;
+	}
+	.given .value {
+		min-height: var(--tap);
+		display: flex;
+		align-items: center;
+		padding-inline: 0.75rem;
+		border: 1px dashed var(--line-strong);
+		border-radius: var(--radius);
+		background: var(--panel);
+		color: var(--muted);
 	}
 	.stepper {
 		user-select: none; /* a long press must not select text */

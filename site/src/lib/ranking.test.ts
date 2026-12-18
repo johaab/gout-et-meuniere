@@ -6,8 +6,8 @@ const avis = (all: number) => ({
 	fries: null,
 	sides: all,
 	quantity: all,
-	value: all,
-	service: all
+	service: all,
+	wouldReturn: 'maybe' as const
 });
 const visit = (id: number, ...scores: number[]) => ({
 	restaurant: { id, name: `R${id}` },
@@ -15,7 +15,8 @@ const visit = (id: number, ...scores: number[]) => ({
 });
 
 it('averages visits first, so a big table does not outweigh a small one', () => {
-	const [r] = rankRestaurants([visit(1, 5, 5, 5, 5, 5, 5), visit(1, 3)]);
+	const fish = (r: { fish: number }) => r.fish; // price and origin aside
+	const [r] = rankRestaurants([visit(1, 5, 5, 5, 5, 5, 5), visit(1, 3)], fish);
 	expect(r.score).toBe(4); // (5 + 3) / 2, not (6 × 5 + 3) / 7
 	expect(r.ratings).toBe(7);
 });

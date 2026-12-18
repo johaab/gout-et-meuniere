@@ -12,10 +12,12 @@
 		dipSauceLabels,
 		fishSauceLabels,
 		perchOrigins,
+		pointsHint,
 		preparationLabels,
 		sideLabels,
 		starterLabels
 	} from '#lib/labels.js';
+	import { originScore, priceScore } from '#lib/scores.js';
 
 	type Values = Record<string, string | string[] | undefined>;
 	let {
@@ -36,6 +38,21 @@
 	const v = (key: string) => (values[key] as string | undefined) ?? '';
 	const list = (key: string) => (values[key] as string[] | undefined) ?? [];
 	const other = (key: string) => ({ name: key, value: v(key), error: errors[key] });
+
+	// What the price and origin will bring to the score, updated as they are filled in.
+	let price = $state(v('priceChf'));
+	let origin = $state(v('perchOrigin'));
+	let priceHint = $derived(
+		pointsHint(
+			priceScore(price === '' ? null : Number(price)),
+			price !== '',
+			'du prix',
+			'Prix inconnu'
+		)
+	);
+	let originHint = $derived(
+		pointsHint(originScore(origin || null), !!origin, 'de la provenance', 'Provenance inconnue')
+	);
 </script>
 
 <form id={formId} method="POST" class="stack" use:enhance>
@@ -90,8 +107,10 @@
 					step="0.05"
 					inputmode="decimal"
 					value={v('priceChf')}
+					oninput={(e) => (price = e.currentTarget.value)}
 				/>
 			{/snippet}
+			{#snippet after()}<span class="hint">{priceHint}</span>{/snippet}
 		</Field>
 		<ChoiceGroup
 			type="checkbox"
@@ -107,15 +126,21 @@
 
 	<fieldset>
 		<legend>Le plat</legend>
-		<Field label="Origine des perches" error={errors.perchOrigin}>
+		<Field label="Provenance des perches" error={errors.perchOrigin}>
 			{#snippet children(a)}
-				<select name="perchOrigin" value={v('perchOrigin')} {...a}>
+				<select
+					name="perchOrigin"
+					value={v('perchOrigin')}
+					{...a}
+					onchange={(e) => (origin = e.currentTarget.value)}
+				>
 					<option value="">On ne sait pas</option>
 					{#each perchOrigins as code (code)}
 						<option value={code}>{countryName(code)}</option>
 					{/each}
 				</select>
 			{/snippet}
+			{#snippet after()}<span class="hint">{originHint}</span>{/snippet}
 		</Field>
 		<ChoiceGroup
 			type="radio"

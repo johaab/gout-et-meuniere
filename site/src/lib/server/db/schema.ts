@@ -139,7 +139,6 @@ export const rating = sqliteTable(
 		fries: score('fries'), // only if the plate has fries (see friesApply)
 		sides: score('sides').notNull(),
 		quantity: score('quantity').notNull(),
-		value: score('value').notNull(),
 		service: score('service').notNull(),
 		filletCount: integer('fillet_count'),
 		wouldReturn: text('would_return', { enum: wouldReturnAnswers }).notNull(),
@@ -149,7 +148,7 @@ export const rating = sqliteTable(
 	},
 	(t) => [
 		unique().on(t.visitId, t.memberId),
-		...['fish', 'fries', 'sides', 'quantity', 'value', 'service'].map((c) =>
+		...['fish', 'fries', 'sides', 'quantity', 'service'].map((c) =>
 			check(`${c}_range`, scoreCheck(c))
 		)
 	]

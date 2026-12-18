@@ -18,6 +18,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			id: v.id,
 			date: v.date,
 			price: v.priceChf,
+			origin: v.perchOrigin,
 			status: v.status,
 			canRate: canRate(v, currentMember(locals).id),
 			friesApply: friesApply(v.sides),

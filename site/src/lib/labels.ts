@@ -56,6 +56,11 @@ export const wouldReturnLabels: Record<(typeof wouldReturnAnswers)[number], stri
 export const accessLabels = { add: 'Accès à ajouter', remove: 'Accès à retirer' };
 
 // Each score: a short title and the points it covers.
+// Scored by the site from the visit, not by the tasters.
+export const returnLabel = 'Y retourner';
+
+export const factLabels = { price: 'Prix', origin: 'Provenance des perches' };
+
 export const scoreLabels = {
 	fish: { label: 'Filets de perche', points: ['Fraîcheur', 'Cuisson', 'Texture', 'Goût'] },
 	fries: { label: 'Frites', points: ['Cuisson', 'Croustillant', 'Assaisonnement'] },
@@ -64,7 +69,6 @@ export const scoreLabels = {
 		points: ['Sauce', 'Légumes', 'Équilibre de l’assiette']
 	},
 	quantity: { label: 'Quantité', points: ['Portion', 'Satiété'] },
-	value: { label: 'Rapport qualité-prix', points: ['Le repas vaut-il son prix ?'] },
 	service: { label: 'Service et ambiance', points: ['Accueil', 'Rapidité', 'Cadre'] }
 } as const;
 
@@ -160,3 +164,9 @@ export const mapsUrl = (name: string, address: string) =>
 /** Public name of a member, before they picked a nickname. */
 export const displayName = (nickname: string | null, kind = 'member') =>
 	(nickname ?? 'Sans surnom') + (kind === 'guest' ? ' (invité)' : '');
+
+/** "Note du prix : 4 sur 5.", or "Prix inconnu : note la plus basse, 1 sur 5." */
+export const pointsHint = (points: number, known: boolean, of: string, unknown: string) =>
+	known
+		? `Note ${of}\u00a0: ${points} sur 5.`
+		: `${unknown}\u00a0: note la plus basse, ${points} sur 5.`;

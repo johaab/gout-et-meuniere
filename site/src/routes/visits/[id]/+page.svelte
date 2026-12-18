@@ -12,6 +12,7 @@
 	import Alert from '#lib/components/ui/Alert.svelte';
 	import Facts from '#lib/components/ui/Facts.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
+	import Gauges from '#lib/components/Gauges.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import CardList from '#lib/components/ui/CardList.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
@@ -28,21 +29,12 @@
 		ratingCount,
 		starterLabels,
 		wouldReturnLabels,
-		scoreLabels,
 		scoreWords
 	} from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	let v = $derived(data.visit);
-	// "Oui, 3 avis sur 5", ties together: "Mouais ou Non, 2 avis sur 4 chacun".
-	function majority(counts: Record<keyof typeof wouldReturnLabels, number>) {
-		const total = counts.yes + counts.maybe + counts.no;
-		const top = Math.max(counts.yes, counts.maybe, counts.no);
-		const answers = (['yes', 'maybe', 'no'] as const).filter((a) => counts[a] === top);
-		const names = answers.map((a) => wouldReturnLabels[a]).join(' ou ');
-		return `${names}, ${top} avis sur ${total}${answers.length > 1 ? ' chacun' : ''}`;
-	}
 	// Unknown rows read « Non renseigné », and are left out once the visit is over.
 	const unset = 'Non renseigné';
 	let menu = $derived(
@@ -50,7 +42,7 @@
 			[
 				['Prix', v.priceChf === null ? unset : `CHF ${v.priceChf}`],
 				[
-					'Origine des perches',
+					'Provenance des perches',
 					v.perchOrigin ? countryName(v.perchOrigin) : v.result ? unset : 'On ne sait pas'
 				],
 				['Préparation', describe(v.preparation, preparationLabels, v.preparationOther)],
@@ -174,18 +166,9 @@
 						</a>
 					{/if}
 				</p>
-				<dl class="criteria">
-					{#each r.criteria as c (c.key)}
-						<div class="criterion">
-							<dt>{scoreLabels[c.key].label}</dt>
-							<dd class="bar" style:--share={c.average / 5} aria-hidden="true"></dd>
-							<dd class="value">{formatScore(c.average)}</dd>
-						</div>
-					{/each}
-				</dl>
-				<p class="return">Y retourner&nbsp;: {majority(r.wouldReturn)}</p>
+				<Gauges criteria={r.criteria} />
 				{#if r.mine}
-					<p class="hint">
+					<p class="hint mine">
 						Ta note&nbsp;: {formatScore(r.mine.average)} · Y retourner&nbsp;: {wouldReturnLabels[
 							r.mine.wouldReturn
 						]}
@@ -293,49 +276,7 @@
 		color: var(--muted);
 		font-weight: 400;
 	}
-	/* Label, gauge, value; on phones the gauge gets its own full-width row. */
-	.criteria {
-		display: grid;
-		grid-template-columns: max-content 1fr 3ch;
-		gap: var(--space-2) var(--space-3);
-		margin-block: var(--space-2);
-	}
-	.criterion {
-		display: grid;
-		grid-column: 1 / -1;
-		grid-template-columns: subgrid;
-		align-items: center;
-	}
-	.criteria dd {
-		margin: 0;
-	}
-	.criteria .value {
-		text-align: right;
-		font-variant-numeric: tabular-nums;
-	}
-	.bar {
-		height: 0.375rem;
-		border-radius: 1rem;
-		background: linear-gradient(
-			to right,
-			var(--accent) calc(var(--share) * 100%),
-			var(--line-strong) 0
-		);
-	}
-	@media (max-width: 30rem) {
-		.criteria {
-			grid-template-columns: 1fr 3ch;
-			row-gap: var(--space-3);
-		}
-		.criterion {
-			row-gap: var(--space-1);
-		}
-		.criterion .bar {
-			grid-row: 2;
-			grid-column: 1 / -1;
-		}
-	}
-	.return {
+	.mine {
 		padding-top: var(--space-2);
 		border-top: 1px solid var(--line);
 	}

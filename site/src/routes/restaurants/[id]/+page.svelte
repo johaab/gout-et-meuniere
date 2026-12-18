@@ -2,17 +2,15 @@
 	import Address from '#lib/components/Address.svelte';
 	import ListCount from '#lib/components/ListCount.svelte';
 	import RestaurantLinks from '#lib/components/RestaurantLinks.svelte';
-	import StatusBadge from '#lib/components/StatusBadge.svelte';
+	import VisitCard from '#lib/components/VisitCard.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import ActionBar from '#lib/components/ActionBar.svelte';
 	import DeleteButton from '#lib/components/DeleteButton.svelte';
 	import EditLink from '#lib/components/EditLink.svelte';
 	import Alert from '#lib/components/ui/Alert.svelte';
-	import Card from '#lib/components/ui/Card.svelte';
 	import CardList from '#lib/components/ui/CardList.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
-	import { formatDate } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -44,11 +42,7 @@
 		<h2>Visites</h2>
 		<CardList items={data.visits} key={(v) => v.id} empty="Pas encore visité.">
 			{#snippet card(v)}
-				<Card href="/visits/{v.id}">
-					<strong>{formatDate(v.date)}</strong>
-					<span class="hint">{v.ratings} avis</span>
-					<StatusBadge status={v.status} />
-				</Card>
+				<VisitCard {v} />
 			{/snippet}
 		</CardList>
 		<ListCount count={data.visits.length} one="visite" many="visites" />

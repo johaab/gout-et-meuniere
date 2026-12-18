@@ -1,7 +1,7 @@
-import { ratingScore, type Scores } from './scores.js';
+import { ratingScore, type Scores, type VisitFacts } from './scores.js';
 
 type Destiny = { position: number; label: string };
-type Visit = {
+type Visit = Partial<VisitFacts> & {
 	restaurant: { id: number; name: string };
 	ratings: (Scores & { destiny?: Destiny | null })[];
 };
@@ -28,10 +28,20 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
  * Restaurants ranked from the given visits: each visit averages its avis, each restaurant
  * its visits. `score` picks what is ranked (the overall score, or later a single criterion).
  */
-export function rankRestaurants(visits: Visit[], score: (r: Scores) => number = ratingScore) {
+export function rankRestaurants(
+	visits: Visit[],
+	score: (r: Scores, facts: VisitFacts) => number = ratingScore
+) {
 	const rated = visits
 		.filter((v) => v.ratings.length)
-		.map((v) => ({ ...v, mean: mean(v.ratings.map(score)) }));
+		.map((v) => ({
+			...v,
+			mean: mean(
+				v.ratings.map((r) =>
+					score(r, { priceChf: v.priceChf ?? null, perchOrigin: v.perchOrigin ?? null })
+				)
+			)
+		}));
 	if (!rated.length) return [];
 
 	const byRestaurant = Map.groupBy(rated, (v) => v.restaurant.id);

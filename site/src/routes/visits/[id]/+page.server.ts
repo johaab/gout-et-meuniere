@@ -73,7 +73,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			// Revealed once the visit is closed: the ratings are blind until then.
 			result: closed
 				? {
-						...visitResult(v.ratings),
+						...visitResult(v.ratings, v),
 						count: v.ratings.length,
 						rank,
 						destiny: verdict(v.ratings.map((r) => r.destiny))?.label,
