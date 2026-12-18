@@ -15,8 +15,8 @@ export const statusLabels: Record<VisitStatus, string> = {
 	closed: 'Terminée'
 };
 export const preparationLabels: Record<(typeof preparations)[number], string> = {
-	meuniere: 'Meunière (farinés et poêlés au beurre)',
-	fried: 'Frits (panés ou en beignets)',
+	meuniere: 'Meunière',
+	fried: 'En beignets',
 	other: 'Autre'
 };
 export const fishSauceLabels: Record<(typeof fishSauces)[number], string> = {
