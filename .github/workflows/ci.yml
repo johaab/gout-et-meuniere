@@ -17,9 +17,11 @@ jobs:
     outputs:
       site: ${{ steps.diff.outputs.site }}
       infra: ${{ steps.diff.outputs.infra }}
+      workflows: ${{ steps.diff.outputs.workflows }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - id: diff
         env:
@@ -27,20 +29,22 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           case "$EVENT" in
-            schedule) site=false; infra=true ;;
-            workflow_dispatch) site=true; infra=true ;;
+            schedule) site=false; infra=true; workflows=false ;;
+            workflow_dispatch) site=true; infra=true; workflows=true ;;
             *)
               files=$(git diff --name-only "$BASE" HEAD)
-              site=false; infra=false
+              site=false; infra=false; workflows=false
               # Markdown alone changes nothing that runs.
               if echo "$files" | grep '^site/' | grep -qv '\.md$'; then site=true; fi
               if echo "$files" | grep '^infra/' | grep -qv '\.md$'; then infra=true; fi
               if echo "$files" | grep -qx '.github/workflows/ci.yml'; then site=true; infra=true; fi
+              if echo "$files" | grep -q '^\.github/'; then workflows=true; fi
               ;;
           esac
           echo "site=$site" >> "$GITHUB_OUTPUT"
           echo "infra=$infra" >> "$GITHUB_OUTPUT"
-          echo "site: $site, infra: $infra"
+          echo "workflows=$workflows" >> "$GITHUB_OUTPUT"
+          echo "site: $site, infra: $infra, workflows: $workflows"
 
   site:
     needs: changes
@@ -51,6 +55,8 @@ jobs:
         working-directory: site
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -89,6 +95,8 @@ jobs:
       TF_VAR_admin_emails: ${{ secrets.ADMIN_EMAILS }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
@@ -149,8 +157,24 @@ jobs:
           echo "::error::Drift detected: live Cloudflare config differs from infra/. Review the plan above."
           exit 1
 
+  # zizmor: a linter for GitHub workflows (template injection, token permissions, unpinned
+  # actions, credentials left on disk). Findings show as annotations on the PR.
+  workflows:
+    needs: changes
+    if: needs.changes.outputs.workflows == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false # no upload to the Security tab
+          annotations: true
+          version: 1.33.1
+
   gate:
-    needs: [changes, site, infra]
+    needs: [changes, site, infra, workflows]
     if: always()
     runs-on: ubuntu-latest
     steps:
