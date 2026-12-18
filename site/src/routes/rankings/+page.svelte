@@ -17,8 +17,8 @@
 				<li>Nos critiques répondent à une série de questions et attribuent des notes sur 5.</li>
 				<li>Les filets de perche comptent double.</li>
 				<li>
-					Le prix et l’origine des perches comptent aussi : un plat bon marché et des perches d’ici
-					font monter la note, un prix ou une origine inconnus la font baisser.
+					Le prix et la provenance des perches comptent aussi : un plat bon marché et des perches
+					d’ici font monter la note, un prix ou une provenance inconnus la font baisser.
 				</li>
 				<li>La moyenne des avis des critiques forme la note d’une visite.</li>
 				<li>

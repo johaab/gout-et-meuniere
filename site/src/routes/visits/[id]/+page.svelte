@@ -51,7 +51,7 @@
 			[
 				['Prix', v.priceChf === null ? unset : `CHF ${v.priceChf}`],
 				[
-					'Origine des perches',
+					'Provenance des perches',
 					v.perchOrigin ? countryName(v.perchOrigin) : v.result ? unset : 'On ne sait pas'
 				],
 				['Préparation', describe(v.preparation, preparationLabels, v.preparationOther)],
@@ -177,7 +177,7 @@
 				</p>
 				<dl class="criteria">
 					{#each r.criteria as c (c.key)}
-						<div class="criterion">
+						<div class="criterion" class:fact={c.key === 'price' || c.key === 'origin'}>
 							<dt>
 								{c.key === 'price' || c.key === 'origin'
 									? factLabels[c.key]
@@ -313,6 +313,11 @@
 	}
 	.criteria dd {
 		margin: 0;
+	}
+	/* Price and origin, scored by the site: apart from the tasters' notes. */
+	.criterion:not(.fact) + .fact {
+		padding-top: var(--space-2);
+		border-top: 1px solid var(--line);
 	}
 	.criteria .value {
 		text-align: right;

@@ -105,7 +105,7 @@
 					<dt>Prix du menu</dt>
 					<dd class="value">{visit.price === null ? 'Inconnu' : `CHF ${visit.price}`}</dd>
 					<dd class="hint">
-						{pointsHint(priceScore(visit.price), visit.price !== null, 'Ce prix', 'Prix inconnu')}
+						{pointsHint(priceScore(visit.price), visit.price !== null, 'du prix', 'Prix inconnu')}
 					</dd>
 				</div>
 				<div class="field">
@@ -115,7 +115,7 @@
 						{pointsHint(
 							originScore(visit.origin),
 							!!visit.origin,
-							'Cette provenance',
+							'de la provenance',
 							'Provenance inconnue'
 						)}
 					</dd>

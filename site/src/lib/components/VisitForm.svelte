@@ -46,12 +46,12 @@
 		pointsHint(
 			priceScore(price === '' ? null : Number(price)),
 			price !== '',
-			'Ce prix',
+			'du prix',
 			'Prix inconnu'
 		)
 	);
 	let originHint = $derived(
-		pointsHint(originScore(origin || null), !!origin, 'Cette origine', 'Origine inconnue')
+		pointsHint(originScore(origin || null), !!origin, 'de la provenance', 'Provenance inconnue')
 	);
 </script>
 
@@ -126,7 +126,7 @@
 
 	<fieldset>
 		<legend>Le plat</legend>
-		<Field label="Origine des perches" error={errors.perchOrigin}>
+		<Field label="Provenance des perches" error={errors.perchOrigin}>
 			{#snippet children(a)}
 				<select
 					name="perchOrigin"
