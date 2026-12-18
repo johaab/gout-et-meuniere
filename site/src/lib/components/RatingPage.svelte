@@ -138,7 +138,7 @@
 				{ text: restaurant, strong: true },
 				{ text: formatDate(date) },
 				price != null && { text: `CHF ${price}` },
-				!!origin && { text: `Perches : ${countryName(origin)}` }
+				{ text: `Provenance\u00a0: ${origin ? countryName(origin) : 'Inconnue'}` }
 			]}
 		/>
 		{#if guest}<p class="hint">
