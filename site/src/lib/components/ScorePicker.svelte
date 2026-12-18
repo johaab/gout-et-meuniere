@@ -50,7 +50,7 @@
 	aria-describedby={error ? `${uid}-error` : undefined}
 >
 	<legend>
-		{label}{#if note}<span class="note">{note}</span>{/if}
+		{label}{#if note}&nbsp;<span class="note">{note}</span>{/if}
 	</legend>
 	{#if points.length}
 		<ul class="points hint">
@@ -100,7 +100,7 @@
 		padding: 0 var(--space-2);
 	}
 	.note {
-		margin-left: var(--space-2);
+		margin-left: var(--space-1); /* plus the space, read by screen readers */
 		color: var(--muted);
 		font-size: var(--text-sm);
 		font-weight: 400;

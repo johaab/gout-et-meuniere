@@ -6,21 +6,19 @@
 	import { countryName, pointsHint, scoreLabels, wouldReturnLabels } from '#lib/labels.js';
 	import { originScore, priceScore } from '#lib/scores.js';
 
-	// The rating form's fields, editable (Mon avis) or read only (admin).
+	// The rating form's fields.
 	let {
 		values = {},
 		errors = {},
 		destinyAnswers,
 		friesApply,
-		visit,
-		readonly = false
+		visit
 	}: {
 		values?: Record<string, string>;
 		errors?: Record<string, string>;
 		destinyAnswers: { id: number; label: string }[];
 		friesApply: boolean;
 		visit?: { price: number | null; origin: string | null }; // shown, not editable
-		readonly?: boolean;
 	} = $props();
 
 	const uid = $props.id();
@@ -51,8 +49,7 @@
 	);
 </script>
 
-<!-- A disabled fieldset disables every control inside it. -->
-<fieldset class="fields" disabled={readonly}>
+<fieldset class="fields">
 	<section>
 		<h2>Les indiscutables</h2>
 		<div class="field">
@@ -60,17 +57,17 @@
 				Nombre de filets dans l’assiette
 			</label>
 			<span class="stepper">
-				{#if !readonly}<IconButton
-						icon="minus"
-						label="Un filet de moins"
-						type="button"
-						onpointerdown={(e) => press(-1, e.currentTarget as HTMLButtonElement)}
-						onpointerup={release}
-						onpointerleave={release}
-						onpointercancel={release}
-						oncontextmenu={(e) => e.preventDefault()}
-						onclick={(e) => e.detail === 0 && step(-1, e.currentTarget as HTMLButtonElement)}
-					/>{/if}
+				<IconButton
+					icon="minus"
+					label="Un filet de moins"
+					type="button"
+					onpointerdown={(e) => press(-1, e.currentTarget as HTMLButtonElement)}
+					onpointerup={release}
+					onpointerleave={release}
+					onpointercancel={release}
+					oncontextmenu={(e) => e.preventDefault()}
+					onclick={(e) => e.detail === 0 && step(-1, e.currentTarget as HTMLButtonElement)}
+				/>
 				<input
 					id="{uid}-count"
 					name="filletCount"
@@ -83,17 +80,17 @@
 					required
 					bind:value={fillets}
 				/>
-				{#if !readonly}<IconButton
-						icon="plus"
-						label="Un filet de plus"
-						type="button"
-						onpointerdown={(e) => press(1, e.currentTarget as HTMLButtonElement)}
-						onpointerup={release}
-						onpointerleave={release}
-						onpointercancel={release}
-						oncontextmenu={(e) => e.preventDefault()}
-						onclick={(e) => e.detail === 0 && step(1, e.currentTarget as HTMLButtonElement)}
-					/>{/if}
+				<IconButton
+					icon="plus"
+					label="Un filet de plus"
+					type="button"
+					onpointerdown={(e) => press(1, e.currentTarget as HTMLButtonElement)}
+					onpointerup={release}
+					onpointerleave={release}
+					onpointercancel={release}
+					oncontextmenu={(e) => e.preventDefault()}
+					onclick={(e) => e.detail === 0 && step(1, e.currentTarget as HTMLButtonElement)}
+				/>
 			</span>
 			{#if errors.filletCount}<span id="{uid}-fillets" class="error">
 					{errors.filletCount}
@@ -203,7 +200,7 @@
 			value={values.comment}
 			maxlength={2000}
 			error={errors.comment}
-			placeholder={readonly ? '' : 'Cuisson, sauce, frites, ambiance… tout ce qui t’a marqué.'}
+			placeholder="Cuisson, sauce, frites, ambiance… tout ce qui t’a marqué."
 		/>
 	</section>
 </fieldset>
