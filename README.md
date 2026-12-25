@@ -60,20 +60,22 @@ This repository holds the website and its infrastructure. Members prepare a visi
 
 ```mermaid
 flowchart LR
-    visitor((Visitor)) --> edge
-    member((Member)) --> edge
-    subgraph edge[Cloudflare edge]
-        access[Access login on private pages]
-        waf[WAF rate limit]
+    subgraph cf[Cloudflare]
+        subgraph protect[Protections]
+            access[Access login on private pages]
+            waf[WAF rate limit]
+        end
+        protect --> worker[Worker: SvelteKit app]
+        cron[Cron trigger, daily] --> worker
+        worker --> d1[(D1 database, EU)]
+        worker --> turnstile[Turnstile API]
     end
-    edge --> worker[Worker: SvelteKit app]
-    worker --> d1[(D1 database, EU)]
-    worker --> turnstile[Turnstile API]
+    worker -->|review reminders| smtp[SMTP server]
     gh[GitHub Actions] -->|deploy, migrations| worker
-    gh -->|OpenTofu| edge
+    gh -->|OpenTofu| protect
 ```
 
-The detailed diagram, with every page and server module, is in [ARCHITECTURE.md](ARCHITECTURE.md).
+[ARCHITECTURE.md](ARCHITECTURE.md) details the pieces, down to the server modules, and who reaches which pages.
 
 ## Project Structure
 

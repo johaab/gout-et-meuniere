@@ -26,7 +26,7 @@ flowchart LR
     plan --> gate[CI / gate, required on main]
     merge[Merge to main] --> apply[CD / infra: tofu apply, automatic<br/>env: infra, write tokens]
     apply --> deploy[CD / site, if site/ changed]
-    cron[Mondays 06:00 UTC] --> drift[CI / infra: plan -detailed-exitcode]
+    cron[Sundays 06:00 UTC] --> drift[CI / infra: plan -detailed-exitcode]
     drift -->|changes| fail[Run fails: drift]
 ```
 
