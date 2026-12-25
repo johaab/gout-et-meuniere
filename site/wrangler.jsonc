@@ -3,13 +3,15 @@
 	"name": "gout-et-meuniere",
 	"compatibility_date": "2026-11-01",
 	"compatibility_flags": ["nodejs_als"],
-	"main": ".svelte-kit/cloudflare/_worker.js",
+	"main": ".svelte-kit/cloudflare/_worker.js", // written by the build. Deploy uses worker.js
+	"triggers": { "crons": ["0 7,8 * * *"] }, // 9:00 in Lausanne, summer and winter
 	"assets": { "binding": "ASSETS", "directory": ".svelte-kit/cloudflare" },
 	"workers_dev": false, // only reachable via our domain, behind Access
 	"preview_urls": false,
 	"routes": [{ "pattern": "goutetmeuniere.ch", "custom_domain": true }],
 	"vars": {
 		"ACCESS_TEAM_DOMAIN": "https://goutetmeuniere.cloudflareaccess.com",
+		"SMTP_HOST": "mail.infomaniak.com", // reminders, port 465
 		// Public site key of the suggestion form's bot check (infra output turnstile_sitekey).
 		"TURNSTILE_SITEKEY": "0x4AAAAAAGeu_-dx6qpTdnXs",
 		"ACCESS_AUD": "de7bc449d7a0a87e6d2b76b38210334758478f2a3558b0a5cef7b9ea3b98b8b9" // infra output access_aud

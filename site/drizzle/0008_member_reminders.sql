@@ -1,0 +1,1 @@
+ALTER TABLE `member` ADD `reminders` integer DEFAULT true NOT NULL;

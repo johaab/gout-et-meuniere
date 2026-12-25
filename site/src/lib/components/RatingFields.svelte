@@ -1,5 +1,6 @@
 <script lang="ts">
 	import IconButton from './ui/IconButton.svelte';
+	import LockedField from './ui/LockedField.svelte';
 	import ScorePicker from './ScorePicker.svelte';
 	import TextArea from './TextArea.svelte';
 	import { wouldReturnAnswers } from '#lib/enums.js';
@@ -98,25 +99,26 @@
 		</div>
 		{#if visit}
 			<dl class="given">
-				<div class="field">
-					<dt>Prix du menu</dt>
-					<dd class="value">{visit.price === null ? 'Inconnu' : `CHF ${visit.price}`}</dd>
-					<dd class="hint">
-						{pointsHint(priceScore(visit.price), visit.price !== null, 'du prix', 'Prix inconnu')}
-					</dd>
-				</div>
-				<div class="field">
-					<dt>Provenance des perches</dt>
-					<dd class="value">{visit.origin ? countryName(visit.origin) : 'Inconnue'}</dd>
-					<dd class="hint">
-						{pointsHint(
-							originScore(visit.origin),
-							!!visit.origin,
-							'de la provenance',
-							'Provenance inconnue'
-						)}
-					</dd>
-				</div>
+				<LockedField
+					label="Prix du menu"
+					value={visit.price === null ? 'Inconnu' : `CHF ${visit.price}`}
+					hint={pointsHint(
+						priceScore(visit.price),
+						visit.price !== null,
+						'du prix',
+						'Prix inconnu'
+					)}
+				/>
+				<LockedField
+					label="Provenance des perches"
+					value={visit.origin ? countryName(visit.origin) : 'Inconnue'}
+					hint={pointsHint(
+						originScore(visit.origin),
+						!!visit.origin,
+						'de la provenance',
+						'Provenance inconnue'
+					)}
+				/>
 			</dl>
 		{/if}
 	</section>
@@ -254,24 +256,11 @@
 		gap: var(--space-4) var(--space-3);
 		margin: 0;
 	}
-	.given dd {
-		margin: 0;
-	}
 	/* Label, box and hint share rows, so the two fields line up side by side. */
-	.given .field {
+	.given > :global(.locked) {
 		grid-row: span 3;
 		grid-template-rows: subgrid;
 		align-items: start;
-	}
-	.given .value {
-		min-height: var(--tap);
-		display: flex;
-		align-items: center;
-		padding-inline: 0.75rem;
-		border: 1px dashed var(--line-strong);
-		border-radius: var(--radius);
-		background: var(--panel);
-		color: var(--muted);
 	}
 	.stepper {
 		user-select: none; /* a long press must not select text */

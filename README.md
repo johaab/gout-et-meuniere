@@ -35,9 +35,10 @@ This repository holds the website and its infrastructure. Members prepare a visi
 
 | Feature | Description |
 |---|---|
-| Le Perchomètre | Public ranking as a fish race. Each review scores six criteria from 1 to 5, the fillets counting double. A visit's score is the mean of its reviews, a restaurant's the mean of its closed visits. Each fish shows the critics' most common answer about the perches' destiny |
+| Le Perchomètre | Public ranking as a fish race. Each review scores the plate from 1 to 5, the fillets counting double, and the site adds the price and the perches' provenance. A visit's score is the mean of its reviews, a restaurant's the mean of its closed visits. Each fish shows the critics' most common answer about the perches' destiny |
 | Visits | Draft, opened on the day, closed by its organiser to freeze it. Restaurant, date, menu, price and participants |
-| Reviews | Six scores, a comment and the destiny question, editable until the visit closes |
+| Reviews | Scores, would return, a comment and the destiny question, editable until the visit closes |
+| Reminders | A daily email to members whose review is awaited, 2 and 5 days after the lunch then weekly |
 | Guests | A friend without an account rates one visit through a personal link |
 | Restaurants | Public list, suggestions from anyone (bot check and rate limit), reviewed by admins |
 | Administration | Members, nicknames, deactivation, suggestions and a to-do list of what needs attention |
@@ -117,7 +118,8 @@ Values live in GitHub secrets and variables, never in the repository. Names only
 | Name | Where | Used for |
 |---|---|---|
 | `MEMBER_EMAILS`, `ADMIN_EMAILS` | Repo secrets | Who may log in, pushed to the Worker and to Access |
-| `TURNSTILE_SECRET` | GitHub secret | Bot check of the suggestion form |
+| `TURNSTILE_SECRET` | `site` environment | Bot check of the suggestion form |
+| `SMTP_USER`, `SMTP_PASSWORD` | `site` environment | Mailbox sending the review reminders as `no-reply@`, via `SMTP_HOST` in `site/wrangler.jsonc` |
 | `CLOUDFLARE_API_TOKEN` | `site` and `infra` environments | Deploys, and `tofu apply` |
 | `CLOUDFLARE_API_TOKEN_RO`, `R2_*_RO` | Repo secrets | `tofu plan` on pull requests |
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | `infra` environment | OpenTofu state in R2 |

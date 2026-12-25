@@ -27,6 +27,7 @@ pnpm test    # unit tests for the pure logic (dates, validation, permissions, ra
 
 - **Cloudflare Access** asks for the email code on `/visits`, `/me`, `/admin` and the pages under `/restaurants`, not the list itself (see `infra/access.tf`). The Worker verifies its token again in `src/hooks.server.ts`.
 - **Members**: emails in the `MEMBER_EMAILS` GitHub secret (comma-separated). **Admins**: `ADMIN_EMAILS`. Both are pushed to the Worker as secrets on each deploy, with `TURNSTILE_SECRET` (bot check of the public suggestion form), so removing someone takes effect on their next request.
+- **Reminders**: a daily cron (`worker.js`, the deployed entry) emails members whose avis is awaited, 2 and 5 days after the lunch, then weekly. They can turn it off on their profile.
 - **Guests** rate one visit through `/invite/<token>`, no login: the link is the key, only its SHA-256 hash is stored (`src/lib/server/guests.ts`).
 - Permission rules (who manages a visit, who may rate, who sees a draft) live in `src/lib/server/rules.ts`.
 
