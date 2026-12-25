@@ -7,6 +7,8 @@ declare global {
 			ADMIN_EMAILS?: string; // Worker secrets, set on deploy
 			MEMBER_EMAILS?: string;
 			TURNSTILE_SECRET?: string;
+			SMTP_USER?: string; // mailbox sending the reminders as no-reply@
+			SMTP_PASSWORD?: string;
 		}
 	}
 

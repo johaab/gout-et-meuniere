@@ -57,6 +57,13 @@
       "when": 1797610935263,
       "tag": "0007_drop_rating_value",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798204650038,
+      "tag": "0008_member_reminders",
+      "breakpoints": true
     }
   ]
 }

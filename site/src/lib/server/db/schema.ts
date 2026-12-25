@@ -35,6 +35,7 @@ export const member = sqliteTable('member', {
 	nickname: text('nickname').unique(), // public; null until set on /me (guests: set at creation)
 	kind: text('kind', { enum: memberKinds }).notNull().default('member'),
 	deactivatedAt: integer('deactivated_at', { mode: 'timestamp' }), // left the group: avis kept, no access
+	reminders: integer('reminders', { mode: 'boolean' }).notNull().default(true), // emails for awaited avis
 	...timestamps
 });
 

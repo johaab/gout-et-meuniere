@@ -109,7 +109,9 @@ jobs:
           ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
           MEMBER_EMAILS: ${{ secrets.MEMBER_EMAILS }}
           TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
         run: |
           # Wrangler expands ${VAR} from the environment: values never touch disk.
-          printf 'ADMIN_EMAILS=${ADMIN_EMAILS}\nMEMBER_EMAILS=${MEMBER_EMAILS}\nTURNSTILE_SECRET=${TURNSTILE_SECRET}\n' > "$RUNNER_TEMP/secrets.env"
+          printf 'ADMIN_EMAILS=${ADMIN_EMAILS}\nMEMBER_EMAILS=${MEMBER_EMAILS}\nTURNSTILE_SECRET=${TURNSTILE_SECRET}\nSMTP_USER=${SMTP_USER}\nSMTP_PASSWORD=${SMTP_PASSWORD}\n' > "$RUNNER_TEMP/secrets.env"
           pnpm run deploy --secrets-file "$RUNNER_TEMP/secrets.env"

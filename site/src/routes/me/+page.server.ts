@@ -2,7 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { safeNext } from '#lib/server/redirect.js';
-import { rating, visit } from '#lib/server/db/schema.js';
+import { rating, visit, member } from '#lib/server/db/schema.js';
 import { currentMember, saveNickname } from '#lib/server/member.js';
 import type { Actions, PageServerLoad } from './$types';
 import { profileCrumb } from '#lib/crumbs.js';
@@ -24,6 +24,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return {
 		crumbs: [profileCrumb],
 		nickname: me.nickname,
+		email: me.email,
+		reminders: me.reminders,
 		ratings: ratings
 			.map((r) => ({
 				visitId: r.visitId,
@@ -45,7 +47,14 @@ export const load: PageServerLoad = async ({ locals }) => {
 export const actions: Actions = {
 	default: async ({ request, locals, url }) => {
 		const me = currentMember(locals);
-		const nickname = String((await request.formData()).get('nickname') ?? '');
+		const data = await request.formData();
+		// The reminders switch posts here too, with its own marker field.
+		if (data.has('remindersForm')) {
+			const reminders = data.has('reminders');
+			await db.update(member).set({ reminders }).where(eq(member.id, me.id));
+			return { reminders };
+		}
+		const nickname = String(data.get('nickname') ?? '');
 		const problem = await saveNickname(me.id, nickname);
 		if (problem) return fail(400, { nickname, error: problem });
 
