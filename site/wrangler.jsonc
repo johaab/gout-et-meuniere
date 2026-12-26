@@ -5,6 +5,7 @@
 	"compatibility_flags": ["nodejs_als"],
 	"main": ".svelte-kit/cloudflare/_worker.js", // written by the build. Deploy uses worker.js
 	"triggers": { "crons": ["0 7,8 * * *"] }, // 9:00 in Lausanne, summer and winter
+	"observability": { "enabled": true }, // Workers Logs, free tier keeps 3 days
 	"assets": { "binding": "ASSETS", "directory": ".svelte-kit/cloudflare" },
 	"workers_dev": false, // only reachable via our domain, behind Access
 	"preview_urls": false,
