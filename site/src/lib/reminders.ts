@@ -20,31 +20,49 @@ export const reminderDue = (days: number) =>
 
 export type AwaitedVisit = { id: number; restaurant: string; date: string };
 
-/** One email per member, listing every visit still awaiting their avis. */
+const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** One email per member, listing every visit still awaiting their avis. Text and HTML. */
 export function reminderMail(site: string, nickname: string | null, visits: AwaitedVisit[]) {
-	const link = (v: AwaitedVisit) => `${site}/visits/${v.id}/rating`;
+	const url = (v: AwaitedVisit) => `${site}/visits/${v.id}/rating`;
+	const label = (v: AwaitedVisit) => `${v.restaurant} du ${formatDate(v.date)}`;
+	const a = (href: string, text: string) => `<a href="${href}">${escape(text)}</a>`;
 	const [first] = visits;
-	const intro =
-		visits.length === 1
-			? [
-					`La perche de ${first.restaurant} du ${formatDate(first.date)} attend encore ton avis :`,
-					link(first)
-				]
+	const single = visits.length === 1;
+	const hello = nickname ? `Salut ${nickname},` : 'Salut,';
+	const optOut = `${site}/me#rappels`;
+
+	const text = [
+		hello,
+		'',
+		...(single
+			? [`La perche de ${label(first)} attend encore ton avis :`, url(first)]
 			: [
 					'Ces perches attendent encore ton avis :',
-					...visits.map((v) => `${v.restaurant} du ${formatDate(v.date)} : ${link(v)}`)
-				];
+					...visits.map((v) => `• ${label(v)} : ${url(v)}`)
+				]),
+		'',
+		`Pour ne plus recevoir ces rappels : ${optOut}`
+	].join('\n');
+
+	// Inline styles only: mail apps drop <style> blocks and classes.
+	const html = [
+		'<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5">',
+		`<p>${escape(hello)}</p>`,
+		single
+			? `<p>La perche de ${a(url(first), label(first))} attend encore ton avis.</p>`
+			: '<p>Ces perches attendent encore ton avis :</p><ul>' +
+				visits.map((v) => `<li>${a(url(v), label(v))}</li>`).join('') +
+				'</ul>',
+		`<p style="font-size:13px;color:#888">Pour ne plus recevoir ces rappels, ${a(optOut, 'désactive-les sur ton profil')}.</p>`,
+		'</div>'
+	].join('');
+
 	return {
-		subject:
-			visits.length === 1
-				? `Ton avis sur ${first.restaurant} est attendu`
-				: `${visits.length} perches attendent ton avis`,
-		text: [
-			nickname ? `Salut ${nickname},` : 'Salut,',
-			'',
-			...intro,
-			'',
-			`Pour ne plus recevoir ces rappels : ${site}/me#rappels`
-		].join('\n')
+		subject: single
+			? `Ton avis sur ${first.restaurant} est attendu`
+			: `${visits.length} perches attendent ton avis`,
+		text,
+		html
 	};
 }
