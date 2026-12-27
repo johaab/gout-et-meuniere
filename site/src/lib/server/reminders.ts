@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { dev } from '$app/env';
 import { eq } from 'drizzle-orm';
 import { db } from './db/index.js';
 import { visit } from './db/schema.js';
@@ -49,11 +50,14 @@ export async function dueReminders(today: string) {
 		);
 }
 
-/** Sends today's reminders. Without SMTP credentials (dev), only lists them. */
+/** Sends today's reminders. Without SMTP credentials, only counts them (an error outside dev). */
 export async function sendReminders(today: string) {
 	const mails = await dueReminders(today);
-	if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASSWORD || !mails.length)
+	if (!mails.length) return { due: 0, sent: 0 };
+	if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASSWORD) {
+		if (!dev) console.error('Reminders not sent: SMTP_HOST, SMTP_USER or SMTP_PASSWORD missing');
 		return { due: mails.length, sent: 0 };
+	}
 	// Loaded here: it needs cloudflare:sockets, which the build (in Node) can't load.
 	const { WorkerMailer } = await import('worker-mailer');
 	const mailer = await WorkerMailer.connect({
