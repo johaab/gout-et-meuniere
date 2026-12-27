@@ -24,6 +24,7 @@
 	// The switch shows its own state at once, and goes back if saving fails.
 	let reminders = $derived(data.reminders);
 	let remindersFailed = $state(false);
+	let moved = $state(false); // squash only after a click, not on page load
 	const saveReminders: SubmitFunction = ({ formData }) => {
 		const control = document.activeElement as HTMLElement | null;
 		const wanted = formData.has('reminders');
@@ -85,10 +86,14 @@
 							type="checkbox"
 							role="switch"
 							class="switch"
+							class:moved
 							name="reminders"
 							checked={reminders}
 							aria-describedby="reminders-status"
-							onchange={(e) => e.currentTarget.form?.requestSubmit()}
+							onchange={(e) => {
+								moved = true;
+								e.currentTarget.form?.requestSubmit();
+							}}
 						/>
 						<p id="reminders-status" class={remindersFailed ? 'error' : 'hint'} role="status">
 							{remindersFailed ? 'Pas enregistré, réessaie' : reminders ? 'Activés' : 'Désactivés'}
@@ -179,16 +184,48 @@
 		position: absolute;
 		inset: 0.1875rem auto 0.1875rem 0.1875rem;
 		aspect-ratio: 1;
-		border-radius: 50%;
+		border-radius: 999px;
 		background: var(--surface);
 		box-shadow: 0 1px 2px var(--shadow);
-		transition: translate 0.15s;
 	}
 	.switch:checked {
 		background: var(--accent);
 	}
 	.switch:checked::before {
 		translate: 1.25rem 0;
+	}
+	/* Toggle squash: the knob stretches toward where it goes, then lands round. */
+	.moved::before {
+		animation: squash-off 0.25s ease-in-out;
+		transform-origin: right;
+	}
+	.moved:checked::before {
+		animation-name: squash-on;
+		transform-origin: left;
+	}
+	@keyframes squash-on {
+		from {
+			translate: 0 0;
+		}
+		50% {
+			translate: 0.625rem 0;
+			scale: 1.4 1;
+		}
+		to {
+			translate: 1.25rem 0;
+		}
+	}
+	@keyframes squash-off {
+		from {
+			translate: 1.25rem 0;
+		}
+		50% {
+			translate: 0.625rem 0;
+			scale: 1.4 1;
+		}
+		to {
+			translate: 0 0;
+		}
 	}
 	.switch:focus-visible {
 		outline: 2px solid var(--accent);
@@ -198,6 +235,7 @@
 		.switch,
 		.switch::before {
 			transition: none;
+			animation: none;
 		}
 	}
 	/* Avis and visits weigh the same. */
