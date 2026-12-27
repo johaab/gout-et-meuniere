@@ -83,6 +83,8 @@
 						<input
 							id="reminders"
 							type="checkbox"
+							role="switch"
+							class="switch"
 							name="reminders"
 							checked={reminders}
 							aria-describedby="reminders-status"
@@ -159,6 +161,44 @@
 	}
 	.reminders p {
 		margin: 0;
+	}
+	/* A checkbox drawn as a switch: same input, same form, only the look changes. */
+	.switch {
+		appearance: none;
+		position: relative;
+		width: 2.75rem;
+		height: 1.5rem;
+		margin: 0;
+		border-radius: 999px;
+		background: var(--line-strong);
+		cursor: pointer;
+		transition: background-color 0.15s;
+	}
+	.switch::before {
+		content: '';
+		position: absolute;
+		inset: 0.1875rem auto 0.1875rem 0.1875rem;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: var(--surface);
+		box-shadow: 0 1px 2px var(--shadow);
+		transition: translate 0.15s;
+	}
+	.switch:checked {
+		background: var(--accent);
+	}
+	.switch:checked::before {
+		translate: 1.25rem 0;
+	}
+	.switch:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.switch,
+		.switch::before {
+			transition: none;
+		}
 	}
 	/* Avis and visits weigh the same. */
 	@media (min-width: 48rem) {
