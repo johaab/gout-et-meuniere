@@ -112,6 +112,10 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
         run: |
+          # A missing secret would deploy as empty and fail quietly at runtime.
+          for name in ADMIN_EMAILS MEMBER_EMAILS TURNSTILE_SECRET SMTP_USER SMTP_PASSWORD; do
+            [ -n "${!name}" ] || { echo "::error::Secret $name is missing"; exit 1; }
+          done
           # Wrangler expands ${VAR} from the environment: values never touch disk.
           printf 'ADMIN_EMAILS=${ADMIN_EMAILS}\nMEMBER_EMAILS=${MEMBER_EMAILS}\nTURNSTILE_SECRET=${TURNSTILE_SECRET}\nSMTP_USER=${SMTP_USER}\nSMTP_PASSWORD=${SMTP_PASSWORD}\n' > "$RUNNER_TEMP/secrets.env"
           pnpm run deploy --secrets-file "$RUNNER_TEMP/secrets.env"
