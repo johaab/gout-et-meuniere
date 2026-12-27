@@ -26,21 +26,28 @@ const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)}
 export function reminderMail(site: string, nickname: string | null, visits: AwaitedVisit[]) {
 	const url = (v: AwaitedVisit) => `${site}/visits/${v.id}/rating`;
 	const label = (v: AwaitedVisit) => `${v.restaurant} du ${formatDate(v.date)}`;
-	const a = (href: string, text: string) => `<a href="${href}">${escape(text)}</a>`;
+	const a = (href: string, text: string) =>
+		`<a href="${href}" style="color:#1d6b73;font-weight:600;text-decoration:none">${escape(text)}</a>`; // the site's accent
 	const [first] = visits;
 	const single = visits.length === 1;
 	const hello = nickname ? `Salut ${nickname},` : 'Salut,';
 	const optOut = `${site}/me#rappels`;
+	const fish = `<img src="${site}/email-fish.png" width="20" height="10" alt="" style="display:block">`;
+	const intro = single
+		? 'Ton avis est attendu pour la visite suivante :'
+		: 'Ton avis est attendu pour les visites suivantes :';
+	const eager = 'On se réjouit de le recevoir pour mettre à jour le Perchomètre.';
 
 	const text = [
 		hello,
 		'',
-		...(single
-			? [`La perche de ${label(first)} attend encore ton avis :`, url(first)]
-			: [
-					'Ces perches attendent encore ton avis :',
-					...visits.map((v) => `• ${label(v)} : ${url(v)}`)
-				]),
+		intro,
+		...visits.map((v) => `• ${label(v)} : ${url(v)}`),
+		'',
+		eager,
+		'',
+		'À vendredi,',
+		'Goût&Meunière',
 		'',
 		`Pour ne plus recevoir ces rappels : ${optOut}`
 	].join('\n');
@@ -49,11 +56,17 @@ export function reminderMail(site: string, nickname: string | null, visits: Awai
 	const html = [
 		'<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5">',
 		`<p>${escape(hello)}</p>`,
-		single
-			? `<p>La perche de ${a(url(first), label(first))} attend encore ton avis.</p>`
-			: '<p>Ces perches attendent encore ton avis :</p><ul>' +
-				visits.map((v) => `<li>${a(url(v), label(v))}</li>`).join('') +
-				'</ul>',
+		`<p>${intro}</p>`,
+		// The site's fish as bullets, a PNG: mail apps ignore list-style-image and often SVG.
+		// A table centres it on the line in every mail app.
+		'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px">',
+		...visits.map(
+			(v) =>
+				`<tr><td style="vertical-align:middle;padding:2px 8px 2px 0">${fish}</td><td style="vertical-align:middle">${a(url(v), label(v))}</td></tr>`
+		),
+		'</table>',
+		`<p>${eager}</p>`,
+		'<p>À vendredi,<br>Goût&amp;Meunière</p>',
 		`<p style="font-size:13px;color:#888">Pour ne plus recevoir ces rappels, ${a(optOut, 'désactive-les sur ton profil')}.</p>`,
 		'</div>'
 	].join('');

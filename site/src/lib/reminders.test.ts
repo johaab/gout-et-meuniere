@@ -34,7 +34,9 @@ it('links each visit in the HTML version and escapes names', () => {
 		{ id: 1, restaurant: "Le P'tit <Central>", date: '2026-12-18' },
 		{ id: 2, restaurant: 'La Gare', date: '2026-11-20' }
 	]);
-	expect(html).toContain('<li><a href="S/visits/1/rating">Le P&#39;tit &#60;Central&#62; du');
-	expect(html).toContain('<li><a href="S/visits/2/rating">La Gare du');
+	expect(html).toMatch(
+		/<td[^>]*><a href="S\/visits\/1\/rating"[^>]*>Le P&#39;tit &#60;Central&#62; du/
+	);
+	expect(html).toMatch(/<td[^>]*><a href="S\/visits\/2\/rating"[^>]*>La Gare du/);
 	expect(html).toContain('href="S/me#rappels"');
 });
