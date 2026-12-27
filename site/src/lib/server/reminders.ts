@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { dev } from '$app/env';
-import { eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { db } from './db/index.js';
 import { visit } from './db/schema.js';
 import { isAllowed } from './member.js';
@@ -13,6 +13,7 @@ const FROM = { name: 'Goût&Meunière', email: 'no-reply@goutetmeuniere.ch' };
 export async function dueReminders(today: string) {
 	const visits = await db.query.visit.findMany({
 		where: eq(visit.status, 'open'),
+		orderBy: desc(visit.date), // most recent first in each email
 		columns: { id: true, date: true },
 		with: {
 			restaurant: { columns: { name: true } },
@@ -28,12 +29,10 @@ export async function dueReminders(today: string) {
 		for (const { member: m } of v.attendees) {
 			const waiting =
 				m.kind === 'member' &&
-				!!m.email &&
 				!m.deactivatedAt &&
 				m.reminders &&
-				isAllowed(m.email) &&
 				!v.ratings.some((r) => r.memberId === m.id);
-			if (!waiting || !m.email) continue;
+			if (!waiting || !m.email || !isAllowed(m.email)) continue;
 			const entry = awaited.get(m.id) ?? { email: m.email, nickname: m.nickname, visits: [] };
 			entry.visits.push({ id: v.id, restaurant: v.restaurant.name, date: v.date });
 			awaited.set(m.id, entry);
@@ -41,11 +40,7 @@ export async function dueReminders(today: string) {
 	}
 	return [...awaited.values()].map((a) => ({
 		to: a.email,
-		...reminderMail(
-			SITE,
-			a.nickname,
-			a.visits.sort((x, y) => y.date.localeCompare(x.date))
-		)
+		...reminderMail(SITE, a.nickname, a.visits)
 	}));
 }
 

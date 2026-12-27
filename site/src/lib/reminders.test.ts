@@ -15,7 +15,7 @@ it('counts days and reads the time in Lausanne', () => {
 	expect(zurichDay(new Date('2026-12-24T23:30:00Z'))).toBe('2026-12-25');
 });
 
-it('groups every awaited visit in one email', () => {
+it('writes one email for one or several visits', () => {
 	const one = reminderMail('S', 'Jo', [{ id: 1, restaurant: 'Le Port', date: '2026-12-18' }]);
 	expect(one.subject).toBe('Ton avis sur Le Port est attendu');
 	expect(one.text).toContain('S/visits/1/rating');

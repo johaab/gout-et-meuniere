@@ -167,17 +167,12 @@
 	.reminders p {
 		margin: 0;
 	}
-	/* A checkbox drawn as a switch: same input, same form, only the look changes. */
+	/* The global checkbox look (app.css), drawn as a switch. */
 	.switch {
-		appearance: none;
 		position: relative;
 		width: 2.75rem;
-		height: 1.5rem;
-		margin: 0;
 		border-radius: 999px;
 		background: var(--line-strong);
-		cursor: pointer;
-		transition: background-color 0.15s;
 	}
 	.switch::before {
 		content: '';
@@ -227,14 +222,8 @@
 			translate: 0 0;
 		}
 	}
-	.switch:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
 	@media (prefers-reduced-motion: reduce) {
-		.switch,
 		.switch::before {
-			transition: none;
 			animation: none;
 		}
 	}
