@@ -4,7 +4,7 @@
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
-	import { formatScore, accessLabels, statusLabels } from '#lib/labels.js';
+	import { formatScore, accessLabels, restaurantTodoLabels, statusLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -17,7 +17,7 @@
 			short: 'Membres',
 			count: data.adminTodo?.access
 		},
-		{ id: 'restaurants', label: 'Restaurants' },
+		{ id: 'restaurants', label: 'Restaurants', count: data.adminTodo?.restaurants },
 		{ id: 'visits', label: 'Visites' },
 		{ id: 'ratings', label: 'Avis' },
 		{ id: 'suggestions', label: 'Suggestions', count: data.adminTodo?.suggestions }
@@ -109,9 +109,9 @@
 			<table>
 				<thead>
 					<tr>
-						<th>Nom</th><th class="wide">Adresse</th><th class="num">Visites</th><th>
-							<span class="sr-only">Ouvrir</span>
-						</th>
+						<th>Nom</th><th class="wide">Adresse</th><th class="num">Visites</th><th class="flag">
+							<span class="sr-only">À traiter</span>
+						</th><th><span class="sr-only">Ouvrir</span></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -120,6 +120,11 @@
 							<td>{r.name}</td>
 							<td class="wide">{r.address ?? 'Non renseignée'}</td>
 							<td class="num">{r.visits}</td>
+							<td class="flag">
+								{#if r.todo}<span class="dot" title={restaurantTodoLabels[r.todo]}>
+										<span class="sr-only">{restaurantTodoLabels[r.todo]}</span>
+									</span>{/if}
+							</td>
 							<td class="row-actions">
 								{@render open(`/restaurants/${r.id}`, r.name)}
 							</td>

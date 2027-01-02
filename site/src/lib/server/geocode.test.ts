@@ -21,8 +21,7 @@ it('accepts an address the map knows, rejects one it does not', async () => {
 	});
 });
 
-it('lets the restaurant through when there is no address or the service is down', async () => {
-	expect(await checkAddress('')).toEqual({ coordinates: null });
+it('lets the restaurant through when the service is down', async () => {
 	answer({}, 503);
 	expect(await checkAddress('Rue Centrale 9, 1003 Lausanne')).toEqual({ coordinates: null });
 });

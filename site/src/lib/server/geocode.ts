@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { db } from './db/index.js';
 import { restaurant } from './db/schema.js';
 
@@ -29,9 +29,8 @@ export const NOT_FOUND = 'Adresse introuvable sur la carte. Vérifie le nom de l
  * is down, the restaurant is saved without them and the daily run places it later.
  */
 export async function checkAddress(
-	address: string | null | undefined
+	address: string
 ): Promise<{ coordinates: Coordinates | null; error?: string }> {
-	if (!address) return { coordinates: null };
 	try {
 		const coordinates = await geocode(address);
 		return coordinates ? { coordinates } : { coordinates: null, error: NOT_FOUND };
@@ -40,21 +39,27 @@ export async function checkAddress(
 	}
 }
 
-/** Daily catch-up: restaurants with an address but no coordinates yet, a few at a time. */
+/** Daily catch-up: restaurants without coordinates, a few at a time. Not found: flagged for admins. */
 export async function locateMissing(limit = 10) {
 	const missing = await db.query.restaurant.findMany({
-		where: and(isNotNull(restaurant.address), isNull(restaurant.lat)),
+		where: and(
+			isNotNull(restaurant.address),
+			isNull(restaurant.lat),
+			eq(restaurant.unplaced, false)
+		),
 		columns: { id: true, address: true },
-		orderBy: sql`random()`, // addresses never found don't block the others
 		limit
 	});
 	let located = 0;
 	for (const [i, r] of missing.entries()) {
 		if (i) await new Promise((done) => setTimeout(done, 1100));
-		const found = await geocode(r.address!).catch(() => null);
-		if (!found) continue;
-		await db.update(restaurant).set(found).where(eq(restaurant.id, r.id));
-		located++;
+		const found = await geocode(r.address!).catch(() => undefined); // down: retried tomorrow
+		if (found === undefined) continue;
+		await db
+			.update(restaurant)
+			.set(found ?? { unplaced: true })
+			.where(eq(restaurant.id, r.id));
+		if (found) located++;
 	}
 	return located;
 }

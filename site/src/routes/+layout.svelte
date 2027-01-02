@@ -66,6 +66,8 @@
 <SiteHeader
 	isAdmin={data.isAdmin}
 	loggedIn={data.loggedIn}
-	todo={data.adminTodo ? data.adminTodo.access + data.adminTodo.suggestions : 0}
+	todo={data.adminTodo
+		? data.adminTodo.access + data.adminTodo.restaurants + data.adminTodo.suggestions
+		: 0}
 />
 {@render children()}

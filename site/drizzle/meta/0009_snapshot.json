@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "2cf2bc6f-f46b-4a09-9bb7-2fa8b1230cad",
+  "id": "81027efe-cdee-4cec-ab7c-655d1a9618c1",
   "prevId": "a9ef63cc-2a4a-4467-8b98-d47ef10cd61f",
   "tables": {
     "destiny_answer": {
@@ -458,6 +458,14 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "unplaced": {
+          "name": "unplaced",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
         },
         "created_at": {
           "name": "created_at",

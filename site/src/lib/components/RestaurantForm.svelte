@@ -29,6 +29,7 @@
 				value={values.address ?? ''}
 				maxlength="200"
 				placeholder="Rue, numéro, NPA localité"
+				required
 				{...a}
 			/>
 		{/snippet}

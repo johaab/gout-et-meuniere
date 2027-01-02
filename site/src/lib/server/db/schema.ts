@@ -47,6 +47,8 @@ export const restaurant = sqliteTable('restaurant', {
 	// From the address (OpenStreetMap's geocoder), for the map. Null until found.
 	lat: real('lat'),
 	lng: real('lng'),
+	// The daily run couldn't find the address: an admin has to fix it.
+	unplaced: integer('unplaced', { mode: 'boolean' }).notNull().default(false),
 	...timestamps
 });
 

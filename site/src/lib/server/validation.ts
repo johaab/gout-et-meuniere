@@ -73,7 +73,7 @@ export const suggestionSchema = z.object({
 
 export const restaurantSchema = z.object({
 	name: z.string().trim().min(2, 'Au moins 2 caractères.').max(100, '100 caractères maximum.'),
-	address: optional(swissAddress),
+	address: swissAddress,
 	website
 });
 

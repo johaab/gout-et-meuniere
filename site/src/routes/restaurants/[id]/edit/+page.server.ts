@@ -37,7 +37,7 @@ export const actions: Actions = {
 		}
 
 		// Checked again only when the address changed or has no coordinates yet.
-		const address = parsed.data.address || null;
+		const { address } = parsed.data;
 		let coordinates = r.lat === null || r.lng === null ? null : { lat: r.lat, lng: r.lng };
 		if (address !== r.address || !coordinates) {
 			const checked = await checkAddress(address);
@@ -46,7 +46,12 @@ export const actions: Actions = {
 		}
 		await db
 			.update(restaurant)
-			.set({ ...parsed.data, lat: coordinates?.lat ?? null, lng: coordinates?.lng ?? null })
+			.set({
+				...parsed.data,
+				lat: coordinates?.lat ?? null,
+				lng: coordinates?.lng ?? null,
+				unplaced: false
+			})
 			.where(eq(restaurant.id, r.id));
 		redirect(303, `/restaurants/${r.id}`);
 	}
