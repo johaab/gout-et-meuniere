@@ -6,7 +6,7 @@ import { restaurant } from './db/schema.js';
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const HEADERS = { 'User-Agent': 'goutetmeuniere.ch restaurant map' };
 
-export type Coordinates = { lat: number; lng: number };
+type Coordinates = { lat: number; lng: number };
 
 /** Coordinates of a Swiss address, null when not found. Throws when the service fails. */
 export async function geocode(address: string): Promise<Coordinates | null> {
@@ -53,18 +53,19 @@ export async function locateMissing({ retryFlagged = false, limit = 10 } = {}) {
 		columns: { id: true, address: true },
 		limit
 	});
-	let located = 0;
-	let unplaced = 0;
+	const result = { located: 0, unplaced: 0, unreachable: 0 };
 	for (const [i, r] of missing.entries()) {
 		if (i) await new Promise((done) => setTimeout(done, 1100));
-		const found = await geocode(r.address!).catch(() => undefined); // down: retried tomorrow
-		if (found === undefined) continue;
+		const found = await geocode(r.address!).catch(() => undefined);
+		if (found === undefined) {
+			result.unreachable++; // retried on the next run
+			continue;
+		}
 		await db
 			.update(restaurant)
 			.set(found ?? { unplaced: true })
 			.where(eq(restaurant.id, r.id));
-		if (found) located++;
-		else unplaced++;
+		result[found ? 'located' : 'unplaced']++;
 	}
-	return { located, unplaced };
+	return result;
 }

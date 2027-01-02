@@ -101,5 +101,5 @@ export const load: PageServerLoad = async ({ url }) => {
 
 export const actions: Actions = {
 	// « Rafraîchir la carte »: places the restaurants still missing from the map, flagged ones too.
-	locate: async () => ({ located: await locateMissing({ retryFlagged: true }) })
+	locate: async () => ({ placement: await locateMissing({ retryFlagged: true }) })
 };

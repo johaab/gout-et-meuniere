@@ -4,9 +4,9 @@
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
-	import { formatScore, accessLabels, restaurantTodoLabels, statusLabels } from '#lib/labels.js';
 	import { enhance } from '$app/forms';
 	import Button from '#lib/components/ui/Button.svelte';
+	import { formatScore, accessLabels, restaurantTodoLabels, statusLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -42,10 +42,14 @@
 		}[data.tab]
 	);
 	const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
-	const locateResult = ({ located, unplaced }: { located: number; unplaced: number }) =>
-		located + unplaced === 0
+	const placementText = (p: { located: number; unplaced: number; unreachable: number }) =>
+		p.located + p.unplaced + p.unreachable === 0
 			? 'Tous les restaurants sont déjà sur la carte'
-			: [located && plural(located, 'placé'), unplaced && plural(unplaced, 'introuvable')]
+			: [
+					p.located && plural(p.located, 'placé'),
+					p.unplaced && plural(p.unplaced, 'introuvable'),
+					p.unreachable && 'service de cartes injoignable, réessaie plus tard'
+				]
 					.filter(Boolean)
 					.join(', ');
 	const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-CH');
@@ -131,7 +135,7 @@
 				<Button variant="secondary" class={locating ? 'progress' : undefined} disabled={locating}>
 					{locating ? 'Recherche des adresses…' : 'Rafraîchir la carte'}
 				</Button>
-				<p class="hint" role="status">{form?.located ? locateResult(form.located) : ''}</p>
+				<p class="hint" role="status">{form?.placement ? placementText(form.placement) : ''}</p>
 			</form>
 			<table>
 				<thead>
