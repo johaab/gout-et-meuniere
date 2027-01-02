@@ -8,9 +8,16 @@
 	import CardList from '#lib/components/ui/CardList.svelte';
 	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
+	import RestaurantMap, { type MapRestaurant } from '#lib/components/RestaurantMap.svelte';
+	import ViewSwitch from '#lib/components/ViewSwitch.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	const located = $derived(
+		data.restaurants.filter((r): r is typeof r & MapRestaurant => r.lat !== null && r.lng !== null)
+	);
+	const unlocated = $derived(data.restaurants.length - located.length);
 </script>
 
 <main class="page">
@@ -24,33 +31,55 @@
 		{/snippet}
 	</PageHeader>
 
-	<section>
-		<CardList items={data.restaurants} key={(r) => r.id}>
-			{#snippet card(r)}
-				<Card class={data.loggedIn ? 'linked' : undefined}>
-					{#if data.loggedIn}
-						<!-- The whole tile opens the details, except the icons (their own links). -->
-						<a class="stretched" href="/restaurants/{r.id}"><strong>{r.name}</strong></a>
-					{:else}
-						<strong>{r.name}</strong>
-					{/if}
-					<!-- Address left, links right, level with its last line. -->
-					<div class="address-row">
-						{#if r.address}<Address address={r.address} muted />{:else}<span></span>{/if}
-						<div class="icon-actions">
-							<RestaurantLinks name={r.name} address={r.address} website={r.website} />
+	<ViewSwitch
+		label="Affichage"
+		current={data.view}
+		views={[
+			{ id: 'list', label: 'Liste' },
+			{ id: 'map', label: 'Carte' }
+		]}
+	/>
+
+	{#if data.view === 'map'}
+		<section>
+			<RestaurantMap restaurants={located} linked={data.loggedIn} />
+			{#if unlocated}
+				<p class="hint">
+					{unlocated === 1
+						? '1 restaurant pas encore placé sur la carte'
+						: `${unlocated} restaurants pas encore placés sur la carte`}
+				</p>
+			{/if}
+		</section>
+	{:else}
+		<section>
+			<CardList items={data.restaurants} key={(r) => r.id}>
+				{#snippet card(r)}
+					<Card class={data.loggedIn ? 'linked' : undefined}>
+						{#if data.loggedIn}
+							<!-- The whole tile opens the details, except the icons (their own links). -->
+							<a class="stretched" href="/restaurants/{r.id}"><strong>{r.name}</strong></a>
+						{:else}
+							<strong>{r.name}</strong>
+						{/if}
+						<!-- Address left, links right, level with its last line. -->
+						<div class="address-row">
+							{#if r.address}<Address address={r.address} muted />{:else}<span></span>{/if}
+							<div class="icon-actions">
+								<RestaurantLinks name={r.name} address={r.address} website={r.website} />
+							</div>
 						</div>
-					</div>
-					{#if r.visits !== null}
-						<span class="hint">
-							{r.visits ? `${r.visits} visite${r.visits === 1 ? '' : 's'}` : 'Pas encore visité'}
-						</span>
-					{/if}
-				</Card>
-			{/snippet}
-		</CardList>
-		<ListCount count={data.restaurants.length} one="restaurant" many="restaurants" />
-	</section>
+						{#if r.visits !== null}
+							<span class="hint">
+								{r.visits ? `${r.visits} visite${r.visits === 1 ? '' : 's'}` : 'Pas encore visité'}
+							</span>
+						{/if}
+					</Card>
+				{/snippet}
+			</CardList>
+			<ListCount count={data.restaurants.length} one="restaurant" many="restaurants" />
+		</section>
+	{/if}
 	{#if data.loggedIn}
 		<ActionBar>
 			<IconButton

@@ -44,6 +44,9 @@ export const restaurant = sqliteTable('restaurant', {
 	name: text('name').notNull(),
 	address: text('address'),
 	website: text('website'),
+	// From the address (OpenStreetMap's geocoder), for the map. Null until found.
+	lat: real('lat'),
+	lng: real('lng'),
 	...timestamps
 });
 

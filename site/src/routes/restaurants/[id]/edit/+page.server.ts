@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { restaurantsCrumb } from '#lib/crumbs.js';
 import { db } from '#lib/server/db/index.js';
 import { restaurant } from '#lib/server/db/schema.js';
+import { locateRestaurant } from '#lib/server/geocode.js';
 import { nameTaken } from '#lib/server/restaurants.js';
 import { fieldErrors, formValues, restaurantSchema } from '#lib/server/validation.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -36,6 +37,8 @@ export const actions: Actions = {
 		}
 
 		await db.update(restaurant).set(parsed.data).where(eq(restaurant.id, r.id));
+		const address = parsed.data.address ?? null;
+		if (address !== r.address || r.lat === null) await locateRestaurant(r.id, address);
 		redirect(303, `/restaurants/${r.id}`);
 	}
 };

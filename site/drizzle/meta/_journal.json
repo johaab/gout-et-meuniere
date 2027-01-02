@@ -64,6 +64,13 @@
       "when": 1798204650038,
       "tag": "0008_member_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798883533696,
+      "tag": "0009_restaurant_coordinates",
+      "breakpoints": true
     }
   ]
 }

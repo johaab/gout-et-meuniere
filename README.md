@@ -40,7 +40,7 @@ This repository holds the website and its infrastructure. Members prepare a visi
 | Reviews | Scores, would return, a comment and the destiny question, editable until the visit closes |
 | Reminders | A daily email to members whose review is awaited, 2 and 5 days after the lunch then weekly |
 | Guests | A friend without an account rates one visit through a personal link |
-| Restaurants | Public list, suggestions from anyone (bot check and rate limit), reviewed by admins |
+| Restaurants | Public list and OpenStreetMap map, suggestions from anyone (bot check and rate limit), reviewed by admins |
 | Administration | Members, nicknames, deactivation, suggestions and a to-do list of what needs attention |
 
 ## Tech Stack
@@ -71,6 +71,7 @@ flowchart LR
         worker --> turnstile[Turnstile API]
     end
     worker -->|review reminders| smtp[SMTP server]
+    worker -->|restaurant coordinates| nominatim[Nominatim geocoder]
     gh[GitHub Actions] -->|deploy, migrations| worker
     gh -->|OpenTofu| protect
 ```

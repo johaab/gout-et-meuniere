@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { restaurant, restaurantSuggestion } from '#lib/server/db/schema.js';
 import { restaurantsCrumb } from '#lib/crumbs.js';
 import { safeNext } from '#lib/server/redirect.js';
+import { locateRestaurant } from '#lib/server/geocode.js';
 import { nameTaken } from '#lib/server/restaurants.js';
 import { fieldErrors, formValues, restaurantSchema } from '#lib/server/validation.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -32,6 +33,7 @@ export const actions: Actions = {
 			.insert(restaurant)
 			.values(parsed.data)
 			.returning({ id: restaurant.id });
+		await locateRestaurant(created.id, parsed.data.address ?? null);
 		if (fromSuggestion && locals.isAdmin) {
 			await db.delete(restaurantSuggestion).where(eq(restaurantSuggestion.id, fromSuggestion));
 		}
