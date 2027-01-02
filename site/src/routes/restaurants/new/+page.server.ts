@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { restaurant, restaurantSuggestion } from '#lib/server/db/schema.js';
 import { restaurantsCrumb } from '#lib/crumbs.js';
 import { safeNext } from '#lib/server/redirect.js';
+import { checkAddress } from '#lib/server/geocode.js';
 import { nameTaken } from '#lib/server/restaurants.js';
 import { fieldErrors, formValues, restaurantSchema } from '#lib/server/validation.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -27,10 +28,13 @@ export const actions: Actions = {
 		if (await nameTaken(parsed.data.name))
 			return fail(400, { values, errors: { name: 'Ce restaurant existe déjà.' } });
 
+		const { coordinates, error } = await checkAddress(parsed.data.address);
+		if (error) return fail(400, { values, errors: { address: error } });
+
 		const fromSuggestion = Number(url.searchParams.get('suggestion'));
 		const [created] = await db
 			.insert(restaurant)
-			.values(parsed.data)
+			.values({ ...parsed.data, ...coordinates })
 			.returning({ id: restaurant.id });
 		if (fromSuggestion && locals.isAdmin) {
 			await db.delete(restaurantSuggestion).where(eq(restaurantSuggestion.id, fromSuggestion));

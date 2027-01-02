@@ -3,10 +3,11 @@ import { db } from '#lib/server/db/index.js';
 import { ratingAverage } from '#lib/scores.js';
 import { member, restaurant, restaurantSuggestion, visit } from '#lib/server/db/schema.js';
 import { deleteExpiredSuggestions } from '#lib/server/suggestions.js';
-import { accessTodo } from '#lib/server/todo.js';
+import { accessTodo, restaurantTodo } from '#lib/server/todo.js';
 import { displayName, expectedRatings } from '#lib/labels.js';
 import { adminCrumb } from '#lib/crumbs.js';
-import type { PageServerLoad } from './$types';
+import { locateMissing } from '#lib/server/geocode.js';
+import type { Actions, PageServerLoad } from './$types';
 
 const tabs = ['members', 'restaurants', 'visits', 'ratings', 'suggestions'] as const;
 
@@ -65,7 +66,8 @@ export const load: PageServerLoad = async ({ url }) => {
 			id: r.id,
 			name: r.name,
 			address: r.address,
-			visits: r.visits.length
+			visits: r.visits.length,
+			todo: restaurantTodo(r) // address to fix
 		})),
 		visits: visits.map((v) => ({
 			id: v.id,
@@ -95,4 +97,9 @@ export const load: PageServerLoad = async ({ url }) => {
 			}))
 		)
 	};
+};
+
+export const actions: Actions = {
+	// « Rafraîchir la carte »: places the restaurants still missing from the map, flagged ones too.
+	locate: async () => ({ placement: await locateMissing({ retryFlagged: true }) })
 };

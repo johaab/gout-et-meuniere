@@ -54,6 +54,10 @@ export const wouldReturnLabels: Record<(typeof wouldReturnAnswers)[number], stri
 };
 // What MEMBER_EMAILS still needs for a member.
 export const accessLabels = { add: 'Accès à ajouter', remove: 'Accès à retirer' };
+export const restaurantTodoLabels = {
+	address: 'Adresse manquante',
+	unplaced: 'Adresse introuvable sur la carte'
+};
 
 // Each score: a short title and the points it covers.
 // Scored by the site from the visit, not by the tasters.

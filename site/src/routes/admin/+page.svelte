@@ -4,10 +4,13 @@
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
-	import { formatScore, accessLabels, statusLabels } from '#lib/labels.js';
+	import { enhance } from '$app/forms';
+	import Button from '#lib/components/ui/Button.svelte';
+	import { formatScore, accessLabels, restaurantTodoLabels, statusLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
+	let locating = $state(false);
 
 	// Counts show what waits for an admin, the same total as on the gear.
 	let tabs = $derived([
@@ -17,7 +20,7 @@
 			short: 'Membres',
 			count: data.adminTodo?.access
 		},
-		{ id: 'restaurants', label: 'Restaurants' },
+		{ id: 'restaurants', label: 'Restaurants', count: data.adminTodo?.restaurants },
 		{ id: 'visits', label: 'Visites' },
 		{ id: 'ratings', label: 'Avis' },
 		{ id: 'suggestions', label: 'Suggestions', count: data.adminTodo?.suggestions }
@@ -38,6 +41,17 @@
 			suggestions: data.suggestions.length
 		}[data.tab]
 	);
+	const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
+	const placementText = (p: { located: number; unplaced: number; unreachable: number }) =>
+		p.located + p.unplaced + p.unreachable === 0
+			? 'Tous les restaurants sont déjà sur la carte'
+			: [
+					p.located && plural(p.located, 'placé'),
+					p.unplaced && plural(p.unplaced, 'introuvable'),
+					p.unreachable && 'service de cartes injoignable, réessaie plus tard'
+				]
+					.filter(Boolean)
+					.join(', ');
 	const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-CH');
 </script>
 
@@ -106,12 +120,29 @@
 				</EmptyState>
 			{/if}
 		{:else if data.tab === 'restaurants'}
+			<form
+				class="refresh"
+				method="POST"
+				action="?/locate&tab=restaurants"
+				use:enhance={() => {
+					locating = true;
+					return async ({ update }) => {
+						await update();
+						locating = false;
+					};
+				}}
+			>
+				<Button variant="secondary" class={locating ? 'progress' : undefined} disabled={locating}>
+					{locating ? 'Recherche des adresses…' : 'Rafraîchir la carte'}
+				</Button>
+				<p class="hint" role="status">{form?.placement ? placementText(form.placement) : ''}</p>
+			</form>
 			<table>
 				<thead>
 					<tr>
-						<th>Nom</th><th class="wide">Adresse</th><th class="num">Visites</th><th>
-							<span class="sr-only">Ouvrir</span>
-						</th>
+						<th>Nom</th><th class="wide">Adresse</th><th class="num">Visites</th><th class="flag">
+							<span class="sr-only">À traiter</span>
+						</th><th><span class="sr-only">Ouvrir</span></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -120,6 +151,11 @@
 							<td>{r.name}</td>
 							<td class="wide">{r.address ?? 'Non renseignée'}</td>
 							<td class="num">{r.visits}</td>
+							<td class="flag">
+								{#if r.todo}<span class="dot" title={restaurantTodoLabels[r.todo]}>
+										<span class="sr-only">{restaurantTodoLabels[r.todo]}</span>
+									</span>{/if}
+							</td>
 							<td class="row-actions">
 								{@render open(`/restaurants/${r.id}`, r.name)}
 							</td>
@@ -206,6 +242,44 @@
 </main>
 
 <style>
+	.refresh {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2) var(--space-3);
+		margin-bottom: var(--space-3);
+	}
+	.refresh p {
+		margin: 0;
+	}
+	/* Button to progress: while it works, a bar runs along its bottom edge. */
+	.refresh :global(.progress) {
+		position: relative;
+		overflow: hidden;
+	}
+	.refresh :global(.progress)::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 0;
+		height: 3px;
+		background: var(--accent);
+		transform-origin: left;
+		animation: progress 1.2s ease-in-out infinite;
+	}
+	@keyframes progress {
+		from {
+			transform: translateX(-100%) scaleX(0.4);
+		}
+		to {
+			transform: translateX(100%) scaleX(0.4);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.refresh :global(.progress)::after {
+			animation: none;
+			opacity: 0.4;
+		}
+	}
 	/* Members and guests: two lists in one tab, spaced like page blocks. */
 	h2:not(:first-child) {
 		margin-top: calc(var(--space-5) - var(--space-3));

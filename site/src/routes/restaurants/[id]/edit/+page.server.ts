@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { restaurantsCrumb } from '#lib/crumbs.js';
 import { db } from '#lib/server/db/index.js';
 import { restaurant } from '#lib/server/db/schema.js';
+import { checkAddress } from '#lib/server/geocode.js';
 import { nameTaken } from '#lib/server/restaurants.js';
 import { fieldErrors, formValues, restaurantSchema } from '#lib/server/validation.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -35,7 +36,23 @@ export const actions: Actions = {
 			return fail(400, { values, errors: { name: 'Ce restaurant existe déjà.' } });
 		}
 
-		await db.update(restaurant).set(parsed.data).where(eq(restaurant.id, r.id));
+		// Checked again only when the address changed or has no coordinates yet.
+		const { address } = parsed.data;
+		let coordinates = r.lat === null || r.lng === null ? null : { lat: r.lat, lng: r.lng };
+		if (address !== r.address || !coordinates) {
+			const checked = await checkAddress(address);
+			if (checked.error) return fail(400, { values, errors: { address: checked.error } });
+			coordinates = checked.coordinates;
+		}
+		await db
+			.update(restaurant)
+			.set({
+				...parsed.data,
+				lat: coordinates?.lat ?? null,
+				lng: coordinates?.lng ?? null,
+				unplaced: false
+			})
+			.where(eq(restaurant.id, r.id));
 		redirect(303, `/restaurants/${r.id}`);
 	}
 };
