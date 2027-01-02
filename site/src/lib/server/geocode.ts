@@ -6,26 +6,38 @@ import { restaurant } from './db/schema.js';
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const HEADERS = { 'User-Agent': 'goutetmeuniere.ch restaurant map' };
 
-/** Coordinates of a Swiss address, or null when not found or the service fails. */
-export async function geocode(address: string) {
-	const url = `${NOMINATIM}?${new URLSearchParams({ q: address, format: 'jsonv2', limit: '1', countrycodes: 'ch' })}`;
-	try {
-		const res = await fetch(url, { headers: HEADERS });
-		if (!res.ok) return null;
-		const [hit]: { lat: string; lon: string }[] = await res.json();
-		return hit ? { lat: Number(hit.lat), lng: Number(hit.lon) } : null;
-	} catch {
-		return null;
-	}
+export type Coordinates = { lat: number; lng: number };
+
+/** Coordinates of a Swiss address, null when not found. Throws when the service fails. */
+export async function geocode(address: string): Promise<Coordinates | null> {
+	const query = new URLSearchParams({
+		q: address,
+		format: 'jsonv2',
+		limit: '1',
+		countrycodes: 'ch'
+	});
+	const res = await fetch(`${NOMINATIM}?${query}`, { headers: HEADERS });
+	if (!res.ok) throw new Error(`Nominatim ${res.status}`);
+	const [hit]: { lat: string; lon: string }[] = await res.json();
+	return hit ? { lat: Number(hit.lat), lng: Number(hit.lon) } : null;
 }
 
-/** Saves a restaurant's coordinates from its address (cleared when there's none or it's not found). */
-export async function locateRestaurant(id: number, address: string | null) {
-	const found = address ? await geocode(address) : null;
-	await db
-		.update(restaurant)
-		.set({ lat: found?.lat ?? null, lng: found?.lng ?? null })
-		.where(eq(restaurant.id, id));
+export const NOT_FOUND = 'Adresse introuvable sur la carte. Vérifie le nom de la rue, en entier.';
+
+/**
+ * Coordinates for a restaurant form: an error when the address isn't found. When the service
+ * is down, the restaurant is saved without them and the daily run places it later.
+ */
+export async function checkAddress(
+	address: string | null | undefined
+): Promise<{ coordinates: Coordinates | null; error?: string }> {
+	if (!address) return { coordinates: null };
+	try {
+		const coordinates = await geocode(address);
+		return coordinates ? { coordinates } : { coordinates: null, error: NOT_FOUND };
+	} catch {
+		return { coordinates: null };
+	}
 }
 
 /** Daily catch-up: restaurants with an address but no coordinates yet, a few at a time. */
@@ -36,9 +48,13 @@ export async function locateMissing(limit = 10) {
 		orderBy: sql`random()`, // addresses never found don't block the others
 		limit
 	});
+	let located = 0;
 	for (const [i, r] of missing.entries()) {
 		if (i) await new Promise((done) => setTimeout(done, 1100));
-		await locateRestaurant(r.id, r.address);
+		const found = await geocode(r.address!).catch(() => null);
+		if (!found) continue;
+		await db.update(restaurant).set(found).where(eq(restaurant.id, r.id));
+		located++;
 	}
-	return missing.length;
+	return located;
 }
