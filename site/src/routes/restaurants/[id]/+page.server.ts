@@ -4,6 +4,7 @@ import { restaurantsCrumb } from '#lib/crumbs.js';
 import { db } from '#lib/server/db/index.js';
 import { restaurant, visit } from '#lib/server/db/schema.js';
 import { currentMember } from '#lib/server/member.js';
+import { restaurantTodo } from '#lib/server/todo.js';
 import { visitCard } from '#lib/server/visits.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -24,6 +25,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	return {
 		crumbs: [restaurantsCrumb, { href: `/restaurants/${r.id}`, label: r.name }],
 		restaurant: { id: r.id, name: r.name, address: r.address, website: r.website },
+		todo: restaurantTodo(r), // the same as the admin's dot
 		deletable: locals.isAdmin && r.visits.length === 0, // drafts count too
 		visits: r.visits
 			.filter((v) => v.status !== 'draft')
