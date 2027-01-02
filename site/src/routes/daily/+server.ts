@@ -11,5 +11,8 @@ export const POST: RequestHandler = async ({ request }) => {
 	if (!token || request.headers.get('x-cron-token') !== token) error(404);
 	const now = new Date();
 	if (zurichHour(now) !== 9) return json({ skipped: true });
-	return json({ reminders: await sendReminders(zurichDay(now)), located: await locateMissing() });
+	return json({
+		reminders: await sendReminders(zurichDay(now)),
+		restaurants: await locateMissing()
+	});
 };

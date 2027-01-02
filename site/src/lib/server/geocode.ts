@@ -39,18 +39,22 @@ export async function checkAddress(
 	}
 }
 
-/** Daily catch-up: restaurants without coordinates, a few at a time. Not found: flagged for admins. */
-export async function locateMissing(limit = 10) {
+/**
+ * Places restaurants without coordinates, a few at a time. Not found: flagged for admins.
+ * The daily run skips those already flagged, an admin's refresh tries them again.
+ */
+export async function locateMissing({ retryFlagged = false, limit = 10 } = {}) {
 	const missing = await db.query.restaurant.findMany({
 		where: and(
 			isNotNull(restaurant.address),
 			isNull(restaurant.lat),
-			eq(restaurant.unplaced, false)
+			retryFlagged ? undefined : eq(restaurant.unplaced, false)
 		),
 		columns: { id: true, address: true },
 		limit
 	});
 	let located = 0;
+	let unplaced = 0;
 	for (const [i, r] of missing.entries()) {
 		if (i) await new Promise((done) => setTimeout(done, 1100));
 		const found = await geocode(r.address!).catch(() => undefined); // down: retried tomorrow
@@ -60,6 +64,7 @@ export async function locateMissing(limit = 10) {
 			.set(found ?? { unplaced: true })
 			.where(eq(restaurant.id, r.id));
 		if (found) located++;
+		else unplaced++;
 	}
-	return located;
+	return { located, unplaced };
 }

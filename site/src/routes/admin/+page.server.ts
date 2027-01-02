@@ -6,7 +6,8 @@ import { deleteExpiredSuggestions } from '#lib/server/suggestions.js';
 import { accessTodo, restaurantTodo } from '#lib/server/todo.js';
 import { displayName, expectedRatings } from '#lib/labels.js';
 import { adminCrumb } from '#lib/crumbs.js';
-import type { PageServerLoad } from './$types';
+import { locateMissing } from '#lib/server/geocode.js';
+import type { Actions, PageServerLoad } from './$types';
 
 const tabs = ['members', 'restaurants', 'visits', 'ratings', 'suggestions'] as const;
 
@@ -96,4 +97,9 @@ export const load: PageServerLoad = async ({ url }) => {
 			}))
 		)
 	};
+};
+
+export const actions: Actions = {
+	// « Rafraîchir la carte »: places the restaurants still missing from the map, flagged ones too.
+	locate: async () => ({ located: await locateMissing({ retryFlagged: true }) })
 };
