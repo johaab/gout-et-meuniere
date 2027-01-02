@@ -11,6 +11,7 @@
 	import Alert from '#lib/components/ui/Alert.svelte';
 	import CardList from '#lib/components/ui/CardList.svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
+	import { restaurantTodoLabels } from '#lib/labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -36,6 +37,12 @@
 	<div class="actions wide-only">
 		<Button href="/visits/new?restaurant={r.id}">Organiser une visite ici</Button>
 	</div>
+	{#if data.todo}
+		<Alert>
+			{restaurantTodoLabels[data.todo]}.
+			<a class="fix" href="/restaurants/{r.id}/edit">Modifier l’adresse</a>
+		</Alert>
+	{/if}
 	{#if form?.error}<Alert>{form.error}</Alert>{/if}
 
 	<section>
@@ -62,6 +69,11 @@
 </main>
 
 <style>
+	.fix {
+		color: inherit;
+		font-weight: 600;
+		text-decoration: underline;
+	}
 	/* Address left, icons level with its first line. */
 	.place {
 		display: flex;
